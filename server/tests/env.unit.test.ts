@@ -13,6 +13,9 @@ describe('env config loader', () => {
       DB_PATH: './data/gemini-clone.sqlite',
       UPLOADS_DIR: './uploads',
       UPSTREAM_TIMEOUT_MS: 30000,
+      RATE_LIMIT_WINDOW_MS: 60000,
+      RATE_LIMIT_GENERAL_MAX: 120,
+      RATE_LIMIT_CHAT_MAX: 15,
     });
   });
 

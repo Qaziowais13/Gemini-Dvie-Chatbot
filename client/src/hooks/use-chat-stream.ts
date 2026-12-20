@@ -1,7 +1,7 @@
 import type { Conversation, Message, VerifiedModelId } from '@gemini-clone/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { DEFAULT_ATTACHMENT_PROMPT, type ChatErrorState } from './chat-stream-helpers';
-import { executeRegenerateTurn, executeSendTurn } from './stream-actions';
+import { executeRegenerateTurn, executeSendTurn, type LastStreamAction } from './stream-actions';
 import type { StreamRunnerDeps } from './stream-runner';
 import { useThreadLoader } from './use-thread-loader';
 
@@ -19,23 +19,33 @@ export function useChatStream(options: UseChatStreamOptions) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<ChatErrorState | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const inFlightRef = useRef(false);
   const skipNextFetchRef = useRef<string | null>(null);
-  const lastActionRef = useRef<(() => Promise<void>) | null>(null);
+  const lastActionRef = useRef<LastStreamAction | null>(null);
 
-  useThreadLoader({ activeId, abortRef, skipNextFetchRef, setMessages, setIsStreaming, setError });
   const deps = useMemo<StreamRunnerDeps>(
-    () => ({ abortRef, setMessages, setDraft, setError, setIsStreaming, onConversationTouched }),
+    () => ({
+      abortRef,
+      inFlightRef,
+      setMessages,
+      setDraft,
+      setError,
+      setIsStreaming,
+      onConversationTouched,
+    }),
     [onConversationTouched],
   );
 
+  useThreadLoader(activeId, skipNextFetchRef, deps);
+
   const sendMessage = useCallback(
     async (rawText: string, files: readonly File[] = []) => {
-      const trimmed = rawText.trim();
-      const content = trimmed || (files.length > 0 ? DEFAULT_ATTACHMENT_PROMPT : '');
-      if (!content || isStreaming) return;
+      const content = rawText.trim() || (files.length > 0 ? DEFAULT_ATTACHMENT_PROMPT : '');
+      if (!content || inFlightRef.current || isStreaming) return;
+      inFlightRef.current = true;
       setError(null);
       setIsStreaming(true);
-      lastActionRef.current = () => sendMessage(content, files);
+      lastActionRef.current = { kind: 'send', content, files };
       await executeSendTurn({
         content,
         files,
@@ -51,10 +61,11 @@ export function useChatStream(options: UseChatStreamOptions) {
   );
 
   const regenerate = useCallback(async () => {
-    if (!activeId || isStreaming) return;
+    if (!activeId || inFlightRef.current || isStreaming) return;
+    inFlightRef.current = true;
     setError(null);
     setIsStreaming(true);
-    lastActionRef.current = () => regenerate();
+    lastActionRef.current = { kind: 'regenerate' };
     await executeRegenerateTurn({
       activeId,
       modelId: selectedModelId,
@@ -64,8 +75,12 @@ export function useChatStream(options: UseChatStreamOptions) {
   }, [activeId, deps, isStreaming, messages.length, selectedModelId]);
 
   const stopStreaming = useCallback(() => abortRef.current?.abort(), []);
-  const retry = useCallback(() => void lastActionRef.current?.(), []);
   const clearError = useCallback(() => setError(null), []);
+  const retry = useCallback(() => {
+    const action = lastActionRef.current;
+    if (!action) return;
+    void (action.kind === 'send' ? sendMessage(action.content, action.files) : regenerate());
+  }, [regenerate, sendMessage]);
 
   return {
     messages,

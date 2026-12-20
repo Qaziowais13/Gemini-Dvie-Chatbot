@@ -8,6 +8,7 @@ import { createApp } from '../../src/app.js';
 import { loadEnv } from '../../src/config/env.js';
 import { createLogger } from '../../src/config/logger.js';
 import { openDatabase } from '../../src/db/database.js';
+import type { RateLimitConfig } from '../../src/middleware/rate-limiter.js';
 import { AttachmentRepo } from '../../src/repositories/attachment-repo.js';
 import { ConversationRepo } from '../../src/repositories/conversation-repo.js';
 import { MessageRepo } from '../../src/repositories/message-repo.js';
@@ -30,7 +31,10 @@ export interface TestAppHarness {
   readonly cleanup: () => Promise<void>;
 }
 
-export async function createTestAppHarness(aiProvider?: IAiProvider): Promise<TestAppHarness> {
+export async function createTestAppHarness(
+  aiProvider?: IAiProvider,
+  rateLimit?: RateLimitConfig,
+): Promise<TestAppHarness> {
   const db = openDatabase(':memory:');
   const uploadsDir = await mkdtemp(path.join(os.tmpdir(), 'gemini-test-uploads-'));
   const logger = createLogger(() => undefined);
@@ -65,6 +69,7 @@ export async function createTestAppHarness(aiProvider?: IAiProvider): Promise<Te
     conversationService,
     chatOrchestrator,
     regenerateService,
+    rateLimit,
   });
 
   return {

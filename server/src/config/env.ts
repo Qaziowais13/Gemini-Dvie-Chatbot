@@ -14,6 +14,9 @@ const serverEnvSchema = z.object({
   DB_PATH: z.string().trim().min(1).default('./data/gemini-clone.sqlite'),
   UPLOADS_DIR: z.string().trim().min(1).default('./uploads'),
   UPSTREAM_TIMEOUT_MS: z.coerce.number().int().positive().default(30000),
+  RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60000),
+  RATE_LIMIT_GENERAL_MAX: z.coerce.number().int().positive().default(120),
+  RATE_LIMIT_CHAT_MAX: z.coerce.number().int().positive().default(15),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

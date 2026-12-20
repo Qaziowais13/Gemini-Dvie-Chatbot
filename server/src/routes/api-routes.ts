@@ -8,6 +8,11 @@ import {
   createModelsController,
   type ModelsControllerRegistry,
 } from '../controllers/models-controller.js';
+import {
+  createChatRateLimiter,
+  createGeneralRateLimiter,
+  type RateLimitConfig,
+} from '../middleware/rate-limiter.js';
 import { conditionalUploadMiddleware } from '../middleware/upload-middleware.js';
 import type { ChatOrchestrator } from '../services/chat-orchestrator.js';
 import type { ConversationService } from '../services/conversation-service.js';
@@ -18,6 +23,7 @@ export interface ApiRouterDependencies {
   readonly conversationService?: ConversationService;
   readonly chatOrchestrator?: ChatOrchestrator;
   readonly regenerateService?: RegenerateService;
+  readonly rateLimit?: RateLimitConfig;
 }
 
 export function createApiRouter({
@@ -25,6 +31,7 @@ export function createApiRouter({
   conversationService,
   chatOrchestrator,
   regenerateService,
+  rateLimit,
 }: ApiRouterDependencies = {}): Router {
   const router = Router();
   const registry: ModelsControllerRegistry = aiProvider
@@ -35,6 +42,7 @@ export function createApiRouter({
     : defaultModelRegistry;
 
   router.get('/health', getHealth);
+  router.use(createGeneralRateLimiter(rateLimit));
   router.get('/models', createModelsController(registry));
 
   if (conversationService) {
@@ -48,12 +56,14 @@ export function createApiRouter({
 
   if (conversationService || chatOrchestrator || regenerateService) {
     const chat = createChatController({ chatOrchestrator, regenerateService });
+    const chatLimiter = createChatRateLimiter(rateLimit);
     router.post(
       '/conversations/:id/messages/stream',
+      chatLimiter,
       conditionalUploadMiddleware,
       chat.streamMessage,
     );
-    router.post('/conversations/:id/regenerate', chat.regenerate);
+    router.post('/conversations/:id/regenerate', chatLimiter, chat.regenerate);
   }
 
   return router;

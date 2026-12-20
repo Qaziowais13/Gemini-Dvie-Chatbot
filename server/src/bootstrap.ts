@@ -61,6 +61,11 @@ export function buildServerRuntime(env: ServerEnv, logger: ILogger): ServerRunti
     conversationService,
     chatOrchestrator: runnerDeps ? new ChatOrchestrator(runnerDeps) : undefined,
     regenerateService: runnerDeps ? new RegenerateService(runnerDeps) : undefined,
+    rateLimit: {
+      windowMs: env.RATE_LIMIT_WINDOW_MS,
+      generalMax: env.RATE_LIMIT_GENERAL_MAX,
+      chatMax: env.RATE_LIMIT_CHAT_MAX,
+    },
   });
 
   return { app, db };

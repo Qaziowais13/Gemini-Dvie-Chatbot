@@ -6,7 +6,9 @@ import type { ChatErrorState } from './chat-stream-helpers';
 export interface StreamHandlerConfig {
   readonly conversationId: string;
   readonly tempAssistantId: string;
+  readonly draftToRestore?: string;
   readonly setMessages: Dispatch<SetStateAction<Message[]>>;
+  readonly setDraft?: Dispatch<SetStateAction<string>>;
   readonly setError: Dispatch<SetStateAction<ChatErrorState | null>>;
   readonly onConversationTouched: (id: string, title?: string) => void;
 }
@@ -17,7 +19,15 @@ export interface BoundStreamHandlers {
 }
 
 export function createChatStreamHandlers(config: StreamHandlerConfig): BoundStreamHandlers {
-  const { conversationId, tempAssistantId, setMessages, setError, onConversationTouched } = config;
+  const {
+    conversationId,
+    tempAssistantId,
+    draftToRestore,
+    setMessages,
+    setDraft,
+    setError,
+    onConversationTouched,
+  } = config;
   let currentId = tempAssistantId;
   let metaReceived = false;
 
@@ -49,10 +59,14 @@ export function createChatStreamHandlers(config: StreamHandlerConfig): BoundStre
     onError: (err) => {
       const targetId = currentId;
       setError({ message: err.message, retryable: err.retryable });
+      if (draftToRestore && setDraft) {
+        setDraft(draftToRestore);
+      }
       setMessages((prev) =>
-        prev.map((m) =>
-          m.id === targetId ? { ...m, status: m.content ? 'stopped' : 'error' } : m,
-        ),
+        prev.flatMap((m) => {
+          if (m.id !== targetId) return [m];
+          return m.content ? [{ ...m, status: 'stopped' as const }] : [];
+        }),
       );
     },
   };

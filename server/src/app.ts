@@ -5,6 +5,7 @@ import type { IAiProvider } from './ai/ai-provider.js';
 import type { ServerEnv } from './config/env.js';
 import type { ILogger } from './config/logger.js';
 import { createErrorMiddleware, notFoundMiddleware } from './middleware/error-middleware.js';
+import type { RateLimitConfig } from './middleware/rate-limiter.js';
 import { createApiRouter } from './routes/api-routes.js';
 import type { ChatOrchestrator } from './services/chat-orchestrator.js';
 import type { ConversationService } from './services/conversation-service.js';
@@ -17,6 +18,7 @@ export interface AppDependencies {
   readonly conversationService?: ConversationService;
   readonly chatOrchestrator?: ChatOrchestrator;
   readonly regenerateService?: RegenerateService;
+  readonly rateLimit?: RateLimitConfig;
 }
 
 export function createApp({
@@ -26,6 +28,7 @@ export function createApp({
   conversationService,
   chatOrchestrator,
   regenerateService,
+  rateLimit,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -34,7 +37,13 @@ export function createApp({
   app.use(express.json({ limit: '1mb' }));
   app.use(
     '/api/v1',
-    createApiRouter({ aiProvider, conversationService, chatOrchestrator, regenerateService }),
+    createApiRouter({
+      aiProvider,
+      conversationService,
+      chatOrchestrator,
+      regenerateService,
+      rateLimit,
+    }),
   );
   app.use(notFoundMiddleware);
   app.use(createErrorMiddleware(logger));

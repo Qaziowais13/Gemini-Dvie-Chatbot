@@ -6,6 +6,7 @@ import { extractErrorState, isAbortError, type ChatErrorState } from './chat-str
 
 export interface StreamRunnerDeps {
   readonly abortRef: MutableRefObject<AbortController | null>;
+  readonly inFlightRef: MutableRefObject<boolean>;
   readonly setMessages: Dispatch<SetStateAction<Message[]>>;
   readonly setDraft: Dispatch<SetStateAction<string>>;
   readonly setError: Dispatch<SetStateAction<ChatErrorState | null>>;
@@ -28,7 +29,9 @@ export async function runChatStream(deps: StreamRunnerDeps, target: StreamTarget
   const bound = createChatStreamHandlers({
     conversationId: target.convId,
     tempAssistantId: target.assistantId,
+    draftToRestore: target.draftToRestore,
     setMessages: deps.setMessages,
+    setDraft: deps.setDraft,
     setError: deps.setError,
     onConversationTouched: deps.onConversationTouched,
   });
@@ -55,6 +58,7 @@ export async function runChatStream(deps: StreamRunnerDeps, target: StreamTarget
     }
   } finally {
     deps.abortRef.current = null;
+    deps.inFlightRef.current = false;
     deps.setIsStreaming(false);
   }
 }

@@ -9,6 +9,10 @@ import {
 } from './chat-stream-helpers';
 import { runChatStream, type StreamRunnerDeps } from './stream-runner';
 
+export type LastStreamAction =
+  | { readonly kind: 'send'; readonly content: string; readonly files: readonly File[] }
+  | { readonly kind: 'regenerate' };
+
 export interface SendTurnInput {
   readonly content: string;
   readonly files: readonly File[];
@@ -46,6 +50,7 @@ export async function executeSendTurn(input: SendTurnInput): Promise<void> {
       skipNextFetchRef.current = convId;
     } catch (err) {
       deps.setError(extractErrorState(err));
+      deps.inFlightRef.current = false;
       deps.setIsStreaming(false);
       return;
     }

@@ -1,19 +1,14 @@
-import type { Message } from '@gemini-clone/shared';
-import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { useEffect, type MutableRefObject } from 'react';
 import { getConversation } from '../services/conversation-api';
-import { extractErrorState, type ChatErrorState } from './chat-stream-helpers';
+import { extractErrorState } from './chat-stream-helpers';
+import type { StreamRunnerDeps } from './stream-runner';
 
-export interface ThreadLoaderParams {
-  readonly activeId: string | null;
-  readonly abortRef: MutableRefObject<AbortController | null>;
-  readonly skipNextFetchRef: MutableRefObject<string | null>;
-  readonly setMessages: Dispatch<SetStateAction<Message[]>>;
-  readonly setIsStreaming: Dispatch<SetStateAction<boolean>>;
-  readonly setError: Dispatch<SetStateAction<ChatErrorState | null>>;
-}
-
-export function useThreadLoader(params: ThreadLoaderParams): void {
-  const { activeId, abortRef, skipNextFetchRef, setMessages, setIsStreaming, setError } = params;
+export function useThreadLoader(
+  activeId: string | null,
+  skipNextFetchRef: MutableRefObject<string | null>,
+  deps: StreamRunnerDeps,
+): void {
+  const { abortRef, inFlightRef, setMessages, setIsStreaming, setError } = deps;
 
   useEffect(() => {
     if (activeId && skipNextFetchRef.current === activeId) {
@@ -21,6 +16,7 @@ export function useThreadLoader(params: ThreadLoaderParams): void {
       return;
     }
     abortRef.current?.abort();
+    inFlightRef.current = false;
     setIsStreaming(false);
     setError(null);
     if (!activeId) {
@@ -34,5 +30,5 @@ export function useThreadLoader(params: ThreadLoaderParams): void {
     return () => {
       active = false;
     };
-  }, [activeId, abortRef, skipNextFetchRef, setMessages, setIsStreaming, setError]);
+  }, [activeId, abortRef, inFlightRef, skipNextFetchRef, setMessages, setIsStreaming, setError]);
 }

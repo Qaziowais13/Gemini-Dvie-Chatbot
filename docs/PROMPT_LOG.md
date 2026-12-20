@@ -32,7 +32,8 @@
 | `PROMPT-011` | `5.3` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `SIGN-OFF-5.4` | `5.4` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-012` | `6.1` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-013` | `6.2` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-013` | `6.2` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-014` | `6.3` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -121,6 +122,10 @@
 - **Objective:** Implement backend `TitleService` (`title-service.ts`) with deterministic `429`/timeout fallback emitting Turn-1 SSE `event: title` before `done` and persisting to SQLite, implement frontend dynamic `ModelSelector` (`models-api.ts`, `use-models.ts`, `ModelSelector.tsx`, `model-selector.css`) wired into `TopBar` + `create`/`stream`/`regenerate`/`PATCH`, proactively split `use-conversations.ts`, `use-chat-stream.ts`, and `App.tsx` under 100 physical LOC, verify offline tests + 1 gated live multi-model & auto-title proof (`RUN_LIVE_API_TESTS=1`).
 - **Verified Output:** Atomic commit `320701a` (`163` tracked files, `0` LOC violations, `66` offline + `3` live tests green across all 3 verified Flash models + live auto-title, `0` secrets). Approved by Gemini Review & User Gate.
 
-### `PROMPT-013` — Sub-Part `6.2` (`Slice E`): Multimodal Input Processing Pipeline (Images & PDFs) (`IN PROGRESS`)
+### `PROMPT-013` — Sub-Part `6.2` (`Slice E`): Multimodal Input Processing Pipeline (Images & PDFs) (`APPROVED & ACHIEVED`)
 - **Objective:** Implement end-to-end multimodal image (`PNG`/`JPEG`/`WebP`) & `PDF` upload pipeline (`≤10 MB`, `≤3` files/message) reusing installed `multer`: strict magic-byte/MIME/extension validator (`magic-bytes.ts`, `file-validator.ts`), UUID `LocalUploadStore` (`saveFile`/`readFileBase64`), conditional `multer` middleware, `inlineData` AI context loading + rollback/cascade cleanup (`attachment-loader.ts`, `context-assembler.ts`, `chat-orchestrator.ts`), client `file-guards.ts`, `use-pending-files.ts`, `AttachmentChips`, `FileDropzone`, `ComposerActionButton`, `FormData` SSE, message attachment pills, 5 modular test suites, and gated live PNG + PDF smoke proof (`RUN_LIVE_API_TESTS=1`).
-- **Constraints Applied:** Slice E scope only (no `express-rate-limit` `6.3` or Stretch `6.4`); zero new packages (`package-lock.json` untouched); every handwritten `.ts`/`.tsx`/`.css`/`.html`/config file strictly `≤100` physical LOC; `<GEMINI_API_KEY>` never printed, logged, or committed.
+- **Verified Output:** Atomic commit `afabda5` (`180` tracked files, `0` LOC violations, `74` offline + `4/4` sequential live tests green including live PNG `'Red'` and live PDF `'AURORA-7319'`, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `PROMPT-014` — Sub-Part `6.3` (`Slice F`): Rate Limiting, Safety Resilience & Edge-Case Hardening (`IN PROGRESS`)
+- **Objective:** Reuse already-installed `express-rate-limit` to implement configurable general (`/api/v1/*`, excluding `GET /health`) and stricter chat/regenerate (`429 RATE_LIMITED`) rate limiters (`rate-limiter.ts`), harden synchronous duplicate-submit locking (`inFlightRef`), SSE error draft preservation & fresh-state Retry recovery (`chat-stream-handlers.ts`, `use-chat-stream.ts`), configure Vite vendor `manualChunks` (`client/vite.config.ts`) clearing the `>500 kB` chunk warning, and add `rate-limiter.api.test.ts`, `edge-resilience.api.test.ts`, and `error-recovery.test.tsx`.
+- **Constraints Applied:** Slice F scope only (no Stretch `6.4`); zero new packages (`package-lock.json` untouched); every handwritten `.ts`/`.tsx`/`.css`/`.html`/config file strictly `≤100` physical LOC; zero secrets or stack traces leaked.
