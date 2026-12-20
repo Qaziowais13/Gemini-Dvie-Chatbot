@@ -30,10 +30,11 @@
 | **6.1** | **Phase 6 — Multimodal, Models & Polish:** `Slice D` — Dynamic Verified Model Selector & Turn-1 Auto-Titling with Fallback (`F-03`, `F-05`, `F-07`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **6.2** | Phase 6: `Slice E` — Multimodal PNG/JPEG/WEBP & PDF Upload Pipeline (`F-04`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **6.3** | Phase 6: `Slice F` — Rate-Limit (`express-rate-limit`), Duplicate-Submit Lock, Safety Resilience & Vendor Chunk Polish (`F-07`, `F-08`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
-| **6.4** | Phase 6: `Slice G` — `F-09` Collapsed-by-Default Thinking Summary Accordion (`F-10` Canvas & `F-11` Local Tool Calling formally Deferred) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **7.1** | **Phase 7 — System Verification & QA:** Full Automated Unit, `:memory:` Integration & Component Regression Suite | PENDING | PENDING | PENDING |
-| **7.2** | Phase 7: OWASP Security & Negative Boundary Verification (XSS, SQLi, Magic-Byte, Traversal, `429`/`504`) | PENDING | PENDING | PENDING |
-| **7.3** | Phase 7: Opt-In Live Gemini API Smoke (`RUN_LIVE_API_TESTS=1`) & Empirical Perf Benchmark (`NFR-01` TTFC ≤ 3.0s) | PENDING | PENDING | PENDING |
+| **6.4** | Phase 6: `Slice G` — `F-09` Collapsed-by-Default Thinking Summary Accordion (`F-10` Canvas & `F-11` Local Tool Calling formally Deferred) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **6.5** | Phase 6: Phase 6 Exit Gate — Multimodal, Models, Hardening & `F-09` Review (`Phase 7` Authorization) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **7.1** | **Phase 7 — System Verification & QA:** Full Automated (`lint`/`format`/`typecheck`/`test`/`build`) & Gated Live (`RUN_LIVE_API_TESTS=1`) Suite | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
+| **7.2** | Phase 7: RTM Acceptance (`FR-01`–`FR-14`, `NFR-01`–`NFR-08`), OWASP/Boundary Audit & SRS↔RTM Drift Review | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
+| **7.3** | Phase 7: Empirical Performance Benchmark (File-Backed SQLite CRUD, Live SSE TTFC & Bundle) + `docs/QA_REPORT.md` | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
 | **7.4** | Phase 7: Cross-Slice E2E System & Acceptance Verification (`F-01`–`F-08`) | PENDING | PENDING | PENDING |
 | **8.1** | **Phase 8 — Compliance & RTM Closure:** Full Bidirectional RTM Closure (`FR-01`–`FR-14`, `NFR-01`–`NFR-08`) | PENDING | PENDING | PENDING |
 | **8.2** | Phase 8: Project-Wide 100-LOC Ledger Audit, Strict Typecheck & Prettier Verification | PENDING | PENDING | PENDING |
