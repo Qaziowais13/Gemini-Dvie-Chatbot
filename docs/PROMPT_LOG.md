@@ -13,7 +13,12 @@
 | `PROMPT-002` | `1.2` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `SIGN-OFF-1.3` | `1.3` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `SIGN-OFF-1.4` | `1.4` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-003` | `1.5` | Antigravity Builder (Ready for Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-003` | `1.5` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `SIGN-OFF-2.1` | `2.1` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `SIGN-OFF-2.2` | `2.2` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `SIGN-OFF-2.3` | `2.3` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `SIGN-OFF-2.4` | `2.4` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-004` | `2.5` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -35,6 +40,22 @@
 ### `SIGN-OFF-1.4` — Sub-Part `1.4`: SRS, Feature Catalogue & Initial RTM (`APPROVED & ACHIEVED`)
 - **Governance Decision:** Gemini Advisory & User Gate approved `FR-01`–`FR-14`, `NFR-01`–`NFR-08` (ISO/IEC 25010), Risks `R-01`–`R-04`, MVP `F-01`–`F-08`, Stretch `F-09`–`F-11`, Out-of-Scope `F-12`–`F-16`, and `RTM v1.0` grounded in verified `1.2` API constraints.
 
-### `PROMPT-003` — Sub-Part `1.5`: Clean Workspace, Git & Living Docs Setup (`IN PROGRESS`)
+### `PROMPT-003` — Sub-Part `1.5`: Clean Workspace, Git & Living Docs Setup (`APPROVED & ACHIEVED`)
 - **Objective:** First write action — initialize Git on `main`, create protected `.gitignore` (≤100 LOC), lean `README.md`, complete `docs/` living documentation suite, verify `.env` protection and exact physical LOC counts, and create one clean atomic initial commit.
-- **Constraints Applied:** Zero application code, zero `package.json`, zero packages installed, zero Phase 2 architecture/DB/streaming assumptions, strict secret hygiene (`<GEMINI_API_KEY>` placeholders only), and full `docs/LOC_LEDGER.md` synchronization.
+- **Verified Output:** Atomic commit `2d38804` (`9` tracked files, `462` physical LOC, all `≤100` LOC, `.env` ignore verified, `0` secrets, `0` source code). Approved by Gemini Review & User Gate.
+
+### `SIGN-OFF-2.1` — Sub-Part `2.1`: Layered Modular Monolith & Provider Isolation (`APPROVED & ACHIEVED`)
+- **Governance Decision:** Approved Layered Modular Monolith with Express/TS (`ADR-002`) and `IAiProvider` / `GeminiProvider` (`@google/genai`) adapter with curated verified Free-Tier allow-list, `part.thought` filtering, and centralized `ErrorClassifier` (`ADR-005`).
+
+### `SIGN-OFF-2.2` — Sub-Part `2.2`: SQLite (`node:sqlite`) Schema & Binary Storage Boundary (`APPROVED & ACHIEVED`)
+- **Governance Decision:** Approved Node.js v24 built-in `node:sqlite` (`DatabaseSync`, `WAL` + `foreign_keys = ON`) schema (`conversations`, `messages`, `attachments` + indexes/CHECKs), `server/uploads/` UUID + magic-byte boundary (≤10 MB, ≤3 files, cascade disk cleanup), and 20-turn (`status != 'error'`) context cap (`ADR-003`).
+
+### `SIGN-OFF-2.3` — Sub-Part `2.3`: REST `/api/v1`, POST SSE Contract & UML Blueprint (`APPROVED & ACHIEVED`)
+- **Governance Decision:** Approved all 9 `/api/v1` endpoints, formal SSE event contract (`meta`, `delta`, `title`, `done`, `error`), `AbortController` → `req.on('close')` stop persistence (`status='stopped'`), standardized non-leaking error envelope & HTTP status table (`ADR-004`), and 5 Mermaid UML diagrams.
+
+### `SIGN-OFF-2.4` — Sub-Part `2.4`: OWASP Trust Boundaries & Locked Coding Conventions (`APPROVED & ACHIEVED`)
+- **Governance Decision:** Approved 7 OWASP Top 10/ASVS trust-boundary controls and locked post-stack TypeScript/React/Node coding conventions (`ADR-006`: ESLint `max-lines: 100`, strict TS zero `any`, ESM named exports, Prettier `lf` + `.gitattributes` in `4.1`, Vitest + `supertest` + Testing Library, Conventional Commits).
+
+### `PROMPT-004` — Sub-Part `2.5`: Architecture Blueprint Sync & Living Docs Update (`IN PROGRESS`)
+- **Objective:** Inspect existing workspace, author 4 approved Phase 2 blueprint documents (`ARCHITECTURE.md`, `API_CONTRACTS.md`, `UML_DIAGRAMS.md`, `SECURITY_AND_CONVENTIONS.md`), synchronize `ADRS.md`, `TASK_CHECKLIST.md`, `PROMPT_LOG.md`, and `LOC_LEDGER.md`, verify zero secrets and exact physical LOC counts, and commit atomically.
+- **Constraints Applied:** Zero `package.json`, zero installed packages, zero application/test source code, PowerShell 5.1 safe commands, non-corrupted Mermaid UML syntax, and strict secret-free documentation.

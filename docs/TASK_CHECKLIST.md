@@ -1,7 +1,7 @@
-# Master Task Checklist (10 Phases — 41 Sub-Parts)
+# Master Task Checklist (10 Phases — Living Tracker)
 
-**Governance Status Key:** `APPROVED & ACHIEVED` | `IN PROGRESS` | `PENDING` | `BLOCKED`  
-**Total Scope:** 10 Phases, 41 Numbered Sub-Parts (`1.1` → `10.3`)
+**Governance Status Key:** `APPROVED & ACHIEVED` | `IN PROGRESS` | `AWAITING REVIEW` | `AWAITING GATE` | `PENDING` | `BLOCKED`  
+**Tracked Scope:** 10 Phases (`1.1` → `10.3`; Phase 1–2 finalized at `1.1`–`2.5`, Phases 3–10 queued)
 
 | ID | Phase & Sub-Part Deliverable | ANTIGRAVITY | GEMINI REVIEW | USER GATE |
 |---|---|---|---|---|
@@ -9,11 +9,12 @@
 | **1.2** | Phase 1: Gemini API & Model Access Verification (Live Read-Only) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **1.3** | Phase 1: Reference Baseline & Frozen Stack Selection (Option A) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **1.4** | Phase 1: SRS, Feature Catalogue & Initial RTM v1.0 Approval | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
-| **1.5** | Phase 1: Clean Workspace, Git & Living Docs Setup (First Write) | IN PROGRESS | IN PROGRESS | IN PROGRESS |
-| **2.1** | **Phase 2 — Architecture & ADRs:** Architectural Style & Module Boundaries (`ADR-002`) | PENDING | PENDING | PENDING |
-| **2.2** | Phase 2: Data Modeling & Persistence Strategy (`ADR-003`) | PENDING | PENDING | PENDING |
-| **2.3** | Phase 2: Streaming & Transport Protocol Design (`ADR-004`) | PENDING | PENDING | PENDING |
-| **2.4** | Phase 2: API Contracts, Error Taxonomy & Security Threat Controls | PENDING | PENDING | PENDING |
+| **1.5** | Phase 1: Clean Workspace, Git & Living Docs Setup (First Write) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **2.1** | **Phase 2 — Architecture & Blueprint:** Layered Modular Monolith & Core ADRs (`ADR-002`, `ADR-005`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **2.2** | Phase 2: SQLite (`node:sqlite`) Schema, Context Cap & Binary Upload Boundary (`ADR-003`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **2.3** | Phase 2: `/api/v1` REST & POST SSE Contracts, Error Schema & 5 UML Diagrams (`ADR-004`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **2.4** | Phase 2: OWASP Trust Boundaries & Locked TS/React/Node Coding Conventions (`ADR-006`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **2.5** | Phase 2: Architecture Blueprint Sync & Living Docs Update | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
 | **3.1** | **Phase 3 — Scaffolding & Tooling:** Workspace `package.json` & TypeScript Config | PENDING | PENDING | PENDING |
 | **3.2** | Phase 3: ESLint, Prettier, Vitest & 100-LOC Guardrails Setup | PENDING | PENDING | PENDING |
 | **3.3** | Phase 3: `.env.example` Template & Runtime Config Validation | PENDING | PENDING | PENDING |

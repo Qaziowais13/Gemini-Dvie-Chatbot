@@ -1,0 +1,150 @@
+# System Architecture Blueprint — Phase 2 (Approved Baseline)
+
+**Status:** Approved (`2.1`–`2.2`) | **Stack:** Frozen Option A (Full-Stack TypeScript — `ADR-001`)  
+**Repository State:** Blueprint documentation only (**zero application code or packages installed yet**).
+
+---
+
+## 1. High-Level Layered Modular Monolith (`ADR-002`)
+
+The system follows a strict **Layered Modular Monolith** with unidirectional downward dependencies and explicit port interfaces between orchestration and infrastructure:
+
+```text
+React + Vite SPA (Browser Client — Zero Secrets)
+   │  REST JSON (/api/v1/*) + POST SSE (text/event-stream)
+   ▼
+Express / TypeScript Edge Middleware
+   │  helmet, strict local CORS, express-rate-limit, JSON/multipart limits, Zod validation, req.on('close') abort hook
+   ▼
+Thin Controllers (HTTP Transport Adapters — Zero SQL / Zero SDK Calls)
+   │
+   ▼
+Orchestrator & Domain Services
+   │  ChatOrchestrator, ConversationService, AttachmentService, TitleService, ModelRegistry, ErrorClassifier
+   ├──► SQLite Repositories (Node.js v24 built-in node:sqlite DatabaseSync — Parameterized SQL only)
+   ├──► Local Binary Store (server/uploads/ — UUID filenames, magic-byte verified, cascade disk cleanup)
+   └──► IAiProvider Port ──► GeminiProvider Adapter (@google/genai, x-goog-api-key, part.thought filter, 30s timeout)
+                                 │
+                                 ▼
+                         Gemini Developer API (v1beta Free Tier)
+```
+
+### Planned Module Boundaries (Deferred to Scaffolding — ≤100 Physical LOC per `.ts`/`.tsx` File)
+- **`client/src/`**: React components (`PascalCase.tsx`), hooks, API/SSE client, sanitized Markdown renderer, theme state.
+- **`server/src/middleware/`**: `helmet`, CORS, `express-rate-limit`, multipart/upload guards, Zod validators, centralized error middleware.
+- **`server/src/controllers/`**: Thin route handlers for `/api/v1` endpoints.
+- **`server/src/services/`**: `ChatOrchestrator`, `ConversationService`, `AttachmentService`, `TitleService`, `ModelRegistry`, `ErrorClassifier`.
+- **`server/src/repositories/`**: `node:sqlite` (`DatabaseSync`) connection bootstrap, migrations, and parameterized repositories.
+- **`server/src/providers/`**: `IAiProvider` port interface and `GeminiProvider` implementation (`@google/genai`).
+- **`shared/`**: Shared TypeScript DTOs, Zod schemas, error codes, and verified model metadata constants.
+
+---
+
+## 2. Approved SQLite Schema (`ADR-003` — `node:sqlite` `DatabaseSync`)
+
+Database file resides in git-ignored `data/` (e.g., `data/gemini-clone.sqlite`) using Node.js v24's built-in `node:sqlite` (`DatabaseSync`) with zero native C++ build dependencies.
+
+### Mandatory Startup Pragmas
+```sql
+PRAGMA foreign_keys = ON;
+PRAGMA journal_mode = WAL;
+```
+
+### Normalized Tables, `CHECK` Constraints & Foreign Keys
+```sql
+CREATE TABLE IF NOT EXISTS conversations (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL DEFAULT 'New chat'
+    CHECK (length(trim(title)) BETWEEN 1 AND 120),
+  model_id TEXT NOT NULL DEFAULT 'gemini-3.5-flash-lite'
+    CHECK (model_id IN (
+      'gemini-3.5-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-3.1-flash-lite'
+    )),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id TEXT PRIMARY KEY,
+  conversation_id TEXT NOT NULL
+    REFERENCES conversations(id) ON DELETE CASCADE,
+  role TEXT NOT NULL
+    CHECK (role IN ('user', 'model')),
+  content TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'complete'
+    CHECK (status IN ('streaming', 'complete', 'stopped', 'error')),
+  model_id TEXT
+    CHECK (model_id IS NULL OR model_id IN (
+      'gemini-3.5-flash-lite',
+      'gemini-3-flash-preview',
+      'gemini-3.1-flash-lite'
+    )),
+  prompt_tokens INTEGER
+    CHECK (prompt_tokens IS NULL OR prompt_tokens >= 0),
+  output_tokens INTEGER
+    CHECK (output_tokens IS NULL OR output_tokens >= 0),
+  error_code TEXT,
+  turn_index INTEGER NOT NULL
+    CHECK (turn_index >= 0),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS attachments (
+  id TEXT PRIMARY KEY,
+  message_id TEXT NOT NULL
+    REFERENCES messages(id) ON DELETE CASCADE,
+  original_name TEXT NOT NULL
+    CHECK (length(trim(original_name)) BETWEEN 1 AND 255),
+  storage_name TEXT NOT NULL UNIQUE,
+  mime_type TEXT NOT NULL
+    CHECK (mime_type IN (
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+      'application/pdf'
+    )),
+  byte_size INTEGER NOT NULL
+    CHECK (byte_size > 0 AND byte_size <= 10485760),
+  created_at TEXT NOT NULL
+);
+```
+
+### Approved Indexes
+```sql
+CREATE INDEX IF NOT EXISTS idx_conversations_updated_at
+  ON conversations(updated_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_messages_conv_turn
+  ON messages(conversation_id, turn_index ASC);
+
+CREATE INDEX IF NOT EXISTS idx_messages_conv_status
+  ON messages(conversation_id, status);
+
+CREATE INDEX IF NOT EXISTS idx_attachments_message_id
+  ON attachments(message_id);
+```
+
+---
+
+## 3. Binary Storage Boundary (`server/uploads/`)
+
+- **Storage Root:** Git-ignored `server/uploads/` outside static web roots; never served directly as raw static HTML/JS.
+- **File Naming:** Server generates `<uuid>.<safeExt>` (`png`, `jpg`, `webp`, `pdf`) mapped from verified MIME type; user-supplied `original_name` is stored only as display metadata (never used in filesystem paths).
+- **Hard Limits:** Maximum **`10 MB` (`10,485,760` bytes) per file** and maximum **`3` files per message**.
+- **Dual Verification (MIME + Magic Bytes):** Every uploaded buffer is validated against both declared MIME type and binary file signature before persisting:
+  - `image/png`: `89 50 4E 47 0D 0A 1A 0A`
+  - `image/jpeg`: `FF D8 FF`
+  - `image/webp`: `52 49 46 46` (`RIFF`) at offset 0 and `57 45 42 50` (`WEBP`) at offset 8
+  - `application/pdf`: `25 50 44 46 2D` (`%PDF-`)
+- **Cascade Disk Cleanup:** Prior to `DELETE FROM conversations WHERE id = ?` (which triggers SQLite `ON DELETE CASCADE`), `ConversationService` queries all linked `attachments.storage_name` values, executes the DB delete transaction, and then unlinks each path-verified file inside `server/uploads/` (handling `ENOENT` safely and rolling back newly written files if request validation fails mid-upload).
+
+---
+
+## 4. Context Assembly Cap & Provider Isolation (`ADR-005`)
+
+- **Context Window Policy:** Before every generation or regenerate call, `ChatOrchestrator` queries the **latest `20` turns** for the conversation where **`status != 'error'`** (`ORDER BY turn_index DESC LIMIT 20`, reversed to ascending `turn_index` order).
+- **Multimodal Part Assembly:** Attachment bytes are read from `server/uploads/<storage_name>` and encoded in memory to base64 `inlineData` parts (`{ inlineData: { mimeType, data } }`) strictly within the `GeminiProvider` boundary.
+- **Thinking-Part Filtering:** `GeminiProvider` filters out internal thought parts (`part.thought === true`) so only user-facing answer text is streamed (`delta`), persisted to `messages.content`, and parsed for schema-constrained JSON auto-titling.
+- **Verified Free-Tier Allow-List:** Only empirically verified `HTTP 200` models are callable: `gemini-3.5-flash-lite` (default), `gemini-3-flash-preview`, and `gemini-3.1-flash-lite`. Deprecated (`gemini-2.5-flash`, `404`) and zero-quota Free-Tier models/tools (`gemini-3.1-pro`, `google_search`, `429`) are excluded at runtime.

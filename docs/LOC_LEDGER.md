@@ -1,28 +1,32 @@
 # Project-Wide Physical LOC Compliance Ledger
 
-**Policy:** Every repository file is tracked with its exact verified physical line count (`[IO.File]::ReadAllLines()` / `Get-Content`). All source and configuration files MUST stay strictly `≤ 100` physical lines; documentation files are also kept concise and audited transparently on every commit.
+**Policy (`ADR-006`):** Every repository file is tracked with its exact verified physical line count (`[System.IO.File]::ReadAllLines()`). All configuration files and all handwritten `.ts`/`.tsx` source & test files MUST stay strictly `≤ 100` physical lines (enforced via ESLint `max-lines: 100` with `skipBlankLines: false, skipComments: false` starting Phase 3/4). Architecture/UML documentation files are kept crisp and audited transparently without corrupting Mermaid diagrams.
 
-**Last Verified:** 2026-12-20 (Phase `1.5` — Initial Commit Baseline)  
-**Source / Application Code Files:** `0` (None permitted in Phase 1)
+**Last Verified:** 2026-12-20 (Phase `2.5` — Architecture Blueprint Sync)  
+**Handwritten Source / Test Files (`.ts`/`.tsx`):** `0` (None permitted in Phase 1–2)
 
-## Tracked File Audit
+## Tracked File Audit (13 Tracked Files)
 
-| File Path | Category | Physical LOC | Limit / Rule | Compliance Status |
+| File Path | Category | Physical LOC | Applicable Policy | Compliance Status |
 |---|---|---:|---|---|
-| `.gitignore` | `config` | 60 | ≤ 100 LOC (Hard Cap) | `PASS (≤100)` |
-| `README.md` | `documentation` | 59 | Tracked (≤ 100 LOC) | `PASS (≤100)` |
-| `docs/ADRS.md` | `documentation` | 41 | Tracked (≤ 100 LOC) | `PASS (≤100)` |
-| `docs/FEATURE_CATALOGUE.md` | `documentation` | 93 | Tracked (≤ 100 LOC) | `PASS (≤100)` |
-| `docs/LOC_LEDGER.md` | `documentation` | 28 | Tracked (≤ 100 LOC) | `PASS (≤100)` |
-| `docs/PROMPT_LOG.md` | `documentation` | 40 | Tracked (≤ 100 LOC) | `PASS (≤100)` |
-| `docs/RTM.md` | `documentation` | 35 | Tracked (≤ 100 LOC) | `PASS (≤100)` |
-| `docs/SRS.md` | `documentation` | 58 | Tracked (≤ 100 LOC) | `PASS (≤100)` |
-| `docs/TASK_CHECKLIST.md` | `documentation` | 48 | Tracked (≤ 100 LOC) | `PASS (≤100)` |
+| `.gitignore` | `config` | 60 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `README.md` | `documentation` | 59 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/ADRS.md` | `documentation` | 124 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/API_CONTRACTS.md` | `documentation` | 87 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/ARCHITECTURE.md` | `documentation` | 150 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/FEATURE_CATALOGUE.md` | `documentation` | 93 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/LOC_LEDGER.md` | `documentation` | 32 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/PROMPT_LOG.md` | `documentation` | 61 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/RTM.md` | `documentation` | 35 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/SECURITY_AND_CONVENTIONS.md` | `documentation` | 50 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/SRS.md` | `documentation` | 58 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/TASK_CHECKLIST.md` | `documentation` | 49 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/UML_DIAGRAMS.md` | `documentation` | 270 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 
 ## Summary Totals
 
-- **Total Tracked Files:** `9` (`1` config, `8` documentation, `0` source, `0` test)
-- **Total Physical Lines:** `462`
-- **Maximum Single-File Physical LOC:** `93` (`docs/FEATURE_CATALOGUE.md`)
-- **Violations (> 100 LOC):** `0`
+- **Total Tracked Files:** `13` (`1` config, `12` documentation, `0` handwritten source, `0` handwritten test)
+- **Total Physical Lines:** `1128`
+- **Config / Source / Test Violations (> 100 LOC):** `0`
+- **Documentation Files Audited:** `12` (`README.md` + `11` files in `docs/`, including 5 intact Mermaid UML diagrams)
 - **Secret-Scan Status:** `PASS` (`0` real keys/tokens; placeholders `<GEMINI_API_KEY>` only)
