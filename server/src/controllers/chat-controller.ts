@@ -11,6 +11,7 @@ const idParamSchema = z.object({ id: z.string().uuid() });
 const streamBodySchema = z.object({
   content: z.string().max(32000).optional().default(''),
   modelId: z.string().trim().min(1).optional(),
+  dvieMode: z.enum(['auto', 'explore', 'off']).optional(),
 });
 
 const regenerateBodySchema = z.object({
@@ -60,6 +61,7 @@ export function createChatController(deps: ChatControllerDeps): ChatHandlers {
           conversationId: id,
           content: body.content,
           modelId: body.modelId,
+          dvieMode: body.dvieMode,
           files,
           signal,
           beginStream,

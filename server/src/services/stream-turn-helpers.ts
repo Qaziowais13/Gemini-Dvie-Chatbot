@@ -42,3 +42,21 @@ export async function maybeApplyAutoTitle(
     });
   }
 }
+
+export async function maybeApplyVisuals(
+  deps: StreamRunnerDeps,
+  params: RunStreamTurnParams,
+  assistantMessageId: string,
+  assistantReply: string,
+): Promise<void> {
+  if (!deps.dvieService || !params.userPrompt || params.signal?.aborted) return;
+  await deps.dvieService.processTurn({
+    messageId: assistantMessageId,
+    prompt: params.userPrompt,
+    assistantReply,
+    modelId: params.modelId,
+    mode: params.dvieMode,
+    signal: params.signal,
+    emit: params.emit,
+  });
+}

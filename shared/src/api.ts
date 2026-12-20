@@ -1,3 +1,4 @@
+import type { DvieMode } from './dvie.js';
 import type { Conversation, Message, ModelInfo, VerifiedModelId } from './models.js';
 
 export type ApiErrorCode =
@@ -72,6 +73,7 @@ export interface ConversationDetailResponse {
 export interface StreamMessageRequest {
   readonly content: string;
   readonly modelId?: VerifiedModelId;
+  readonly dvieMode?: DvieMode;
 }
 
 export interface RegenerateRequest {

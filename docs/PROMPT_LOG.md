@@ -43,7 +43,8 @@
 | `PROMPT-019` | `9.1`–`9.3` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-020` | `9.4`, `10.1`–`10.3` | Antigravity Builder → Final Closure (`v1.0.0`) | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-021` | `DVIE-00` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-022` | `DVIE-01` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-022` | `DVIE-01` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-023` | `DVIE-02` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -174,6 +175,10 @@
 - **Objective:** Strictly read-only inspection of `v1.0.0` (`fb2edd2`) mapping all `39` prompt-to-response integration seams, `10` DVIE capability gaps, `@google/genai@0.14.1` `responseSchema` support, CSS/dual-panel coexistence, and all `≥85` LOC near-cap files.
 - **Verified Output:** Zero files modified (`git status` clean, `DOT_ENV_EXISTS=False`, `87/87` baseline tests verified).
 
-### `PROMPT-022` — `DVIE-01`: Shared Contracts, `message_visuals` Repo & Verified Self-Architecture API (`IN PROGRESS`)
+### `PROMPT-022` — `DVIE-01`: Shared Contracts, `message_visuals` Repo & Verified Self-Architecture API (`APPROVED & ACHIEVED`)
 - **Objective:** Implement zero-dependency DVIE foundation (`shared/src/dvie.ts`, `shared/src/dvie-events.ts`, additive `'visual_status'`/`'visual_plan'` SSE events in `shared/src/sse.ts`), isolated `message_visuals` SQLite table + idempotent `ensureVisualsTable(db)` + parameterized `VisualRepo`, live filesystem-backed `repo-scanner.ts` + `self-arch-builder.ts` (`sourceType: 'verified_self_arch'`), `GET /api/v1/dvie/self-architecture` & `GET /api/v1/conversations/:id/visuals` (`dvie-controller.ts`), 4 modular test suites, and `ADR-007`.
-- **Constraints Applied:** Zero new npm packages (`package-lock.json` untouched); zero edits to near-cap files (`models.ts`, `interfaces.ts`, `message-repo.ts`, `file-validator.ts`, `PromptComposer.tsx`, `use-chat-stream.ts`); every handwritten file `≤100` physical LOC; zero secrets leaked.
+- **Verified Output:** Atomic commit `d68c30c` (`209` tracked files, `188/188` handwritten files `≤100` LOC, `96/96` offline tests green, `0` new packages, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `PROMPT-023` — `DVIE-02`: AI Decision Engine, Structured Planner, Validator, Assets & Non-Fatal SSE Hook (`IN PROGRESS`)
+- **Objective:** Implement backend DVIE intelligence pipeline wired as a strictly non-fatal post-reply SSE side-channel (`visual_status` → `visual_plan` before `done`): optional `IAiProvider.generateStructuredJson?` + `gemini-json-runner.ts`, deterministic `visual-decision-engine.ts` (`0` AI calls on greetings & self-arch), strict Zod + graph-integrity `visual-plan-validator.ts` + `visual-plan-integrity.ts`, offline curated `asset-resolver.ts`, `visual-planner-schema.ts` + `visual-planner-service.ts`, fail-safe `dvie-service.ts`, optional `dvieMode` on `POST /messages/stream`, 4 offline + 1 gated live (`dvie-live.smoke.test.ts`) test suites.
+- **Constraints Applied:** Zero new packages (`package-lock.json` untouched); zero edits to prohibited near-cap files (`models.ts`, `interfaces.ts`, `message-repo.ts`, `file-validator.ts`, `self-arch-builder.ts`, `PromptComposer.tsx`, `use-chat-stream.ts`); every handwritten file `≤100` physical LOC; `105/105` offline + `6/6` live tests green; zero secrets leaked.

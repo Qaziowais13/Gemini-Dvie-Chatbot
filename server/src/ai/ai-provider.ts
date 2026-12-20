@@ -25,6 +25,14 @@ export interface AiChatRequest {
   readonly maxOutputTokens?: number;
 }
 
+export interface AiJsonRequest {
+  readonly modelId: string;
+  readonly systemInstruction: string;
+  readonly prompt: string;
+  readonly responseSchema: Record<string, unknown>;
+  readonly maxOutputTokens?: number;
+}
+
 export interface AiStreamChunk {
   readonly deltaText: string;
   readonly thinkingText?: string;
@@ -37,4 +45,5 @@ export interface IAiProvider {
   listVerifiedModels(): ModelInfo[];
   streamChat(request: AiChatRequest, signal?: AbortSignal): AsyncIterable<AiStreamChunk>;
   generateTitle(prompt: string, signal?: AbortSignal): Promise<string>;
+  generateStructuredJson?(request: AiJsonRequest, signal?: AbortSignal): Promise<string>;
 }

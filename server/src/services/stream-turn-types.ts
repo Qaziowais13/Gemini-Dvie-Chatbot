@@ -1,6 +1,7 @@
-import type { SseEventMap, SseEventName, VerifiedModelId } from '@gemini-clone/shared';
+import type { DvieMode, SseEventMap, SseEventName, VerifiedModelId } from '@gemini-clone/shared';
 import type { IAiProvider } from '../ai/ai-provider.js';
 import type { ILogger } from '../config/logger.js';
+import type { IDvieService } from '../dvie/dvie-service.js';
 import type {
   IAttachmentRepo,
   IConversationRepo,
@@ -19,6 +20,7 @@ export interface StreamRunnerDeps {
   readonly uploadStore?: IUploadStore;
   readonly logger: ILogger;
   readonly titleService?: ITitleService;
+  readonly dvieService?: IDvieService;
 }
 
 export interface RunStreamTurnParams {
@@ -27,6 +29,8 @@ export interface RunStreamTurnParams {
   readonly modelId: VerifiedModelId;
   readonly turnIndex: number;
   readonly autoTitlePrompt?: string;
+  readonly userPrompt?: string;
+  readonly dvieMode?: DvieMode;
   readonly signal?: AbortSignal;
   readonly emit: SseEmitFn;
 }

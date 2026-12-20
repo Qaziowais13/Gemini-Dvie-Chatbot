@@ -9,7 +9,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "test:live": "vitest run --no-file-parallelism tests/gemini-live.smoke.test.ts tests/chat-live.smoke.test.ts tests/multi-model-live.smoke.test.ts tests/multimodal-live.smoke.test.ts tests/thinking-live.smoke.test.ts"
+    "test:live": "vitest run --no-file-parallelism tests/gemini-live.smoke.test.ts tests/chat-live.smoke.test.ts tests/multi-model-live.smoke.test.ts tests/multimodal-live.smoke.test.ts tests/thinking-live.smoke.test.ts tests/dvie-live.smoke.test.ts"
   },
   "dependencies": {
     "@gemini-clone/shared": "*",

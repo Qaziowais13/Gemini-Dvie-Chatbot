@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { classifyError } from '../errors/error-classifier.js';
 import { loadInlineAttachments } from './attachment-loader.js';
 import { assembleContext, MAX_CONTEXT_MESSAGES } from './context-assembler.js';
-import { applyStreamChunk, maybeApplyAutoTitle } from './stream-turn-helpers.js';
+import { applyStreamChunk, maybeApplyAutoTitle, maybeApplyVisuals } from './stream-turn-helpers.js';
 import {
   persistAssistantReply,
   type RunStreamTurnParams,
@@ -57,6 +57,7 @@ export async function runStreamTurn(
 
     persistAssistantReply(deps, params, assistantMessageId, acc, 'completed', null);
     await maybeApplyAutoTitle(deps, params);
+    await maybeApplyVisuals(deps, params, assistantMessageId, acc.content);
     emit('done', {
       messageId: assistantMessageId,
       status: 'completed',

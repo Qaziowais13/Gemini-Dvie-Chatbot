@@ -5,6 +5,8 @@ import { createApp } from './app.js';
 import { type ServerEnv, requireGeminiApiKey } from './config/env.js';
 import type { ILogger } from './config/logger.js';
 import { openDatabase } from './db/database.js';
+import { DvieService } from './dvie/dvie-service.js';
+import { VisualPlannerService } from './dvie/visual-planner-service.js';
 import { VisualRepo } from './dvie/visual-repo.js';
 import { AttachmentRepo } from './repositories/attachment-repo.js';
 import { ConversationRepo } from './repositories/conversation-repo.js';
@@ -44,6 +46,9 @@ export function buildServerRuntime(env: ServerEnv, logger: ILogger): ServerRunti
   }
 
   const titleService = aiProvider ? new TitleService({ aiProvider, logger }) : undefined;
+  const dvieService = aiProvider
+    ? new DvieService({ visualRepo, planner: new VisualPlannerService(aiProvider), logger })
+    : undefined;
   const runnerDeps = aiProvider
     ? {
         aiProvider,
@@ -53,6 +58,7 @@ export function buildServerRuntime(env: ServerEnv, logger: ILogger): ServerRunti
         uploadStore,
         logger,
         titleService,
+        dvieService,
       }
     : undefined;
 

@@ -1,3 +1,4 @@
+import type { DvieMode } from '@gemini-clone/shared';
 import { assertAllowedModel } from '../ai/model-registry.js';
 import { AppError, badRequestError, notFoundError } from '../errors/app-error.js';
 import { validateUploadedFiles, type RawUploadedFile } from '../storage/file-validator.js';
@@ -11,6 +12,7 @@ export interface HandleStreamTurnInput {
   readonly conversationId: string;
   readonly content: string;
   readonly modelId?: string;
+  readonly dvieMode?: DvieMode;
   readonly files?: readonly RawUploadedFile[];
   readonly signal?: AbortSignal;
   readonly beginStream?: () => void;
@@ -82,6 +84,8 @@ export class ChatOrchestrator {
       modelId: resolvedModelId,
       turnIndex: userTurnIndex + 1,
       autoTitlePrompt: shouldAutoTitle ? content : undefined,
+      userPrompt: content,
+      dvieMode: input.dvieMode,
       signal: input.signal,
       emit: input.emit,
     });

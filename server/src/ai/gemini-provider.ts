@@ -1,7 +1,8 @@
 import { GoogleGenAI } from '@google/genai';
 import type { ModelInfo } from '@gemini-clone/shared';
-import type { AiChatRequest, AiStreamChunk, IAiProvider } from './ai-provider.js';
+import type { AiChatRequest, AiJsonRequest, AiStreamChunk, IAiProvider } from './ai-provider.js';
 import { extractVisibleChunk } from './chunk-filter.js';
+import { runGeminiStructuredJson } from './gemini-json-runner.js';
 import {
   buildGenerateStreamConfig,
   combineAbortSignals,
@@ -85,5 +86,9 @@ export class GeminiProvider implements IAiProvider {
     } catch (err) {
       throw toClassifiedAppError(err);
     }
+  }
+
+  public generateStructuredJson(request: AiJsonRequest, signal?: AbortSignal): Promise<string> {
+    return runGeminiStructuredJson(this.client, this.timeoutMs, request, signal);
   }
 }

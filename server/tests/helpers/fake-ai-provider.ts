@@ -1,5 +1,10 @@
 import type { ModelInfo } from '@gemini-clone/shared';
-import type { AiChatRequest, AiStreamChunk, IAiProvider } from '../../src/ai/ai-provider.js';
+import type {
+  AiChatRequest,
+  AiJsonRequest,
+  AiStreamChunk,
+  IAiProvider,
+} from '../../src/ai/ai-provider.js';
 import { listVerifiedModels } from '../../src/ai/model-registry.js';
 
 export interface ScriptedStreamBehavior {
@@ -14,12 +19,19 @@ export interface ScriptedTitleBehavior {
   readonly errorToThrow?: unknown;
 }
 
+export interface ScriptedJsonBehavior {
+  readonly json?: string;
+  readonly errorToThrow?: unknown;
+}
+
 export class FakeAiProvider implements IAiProvider {
   public readonly calls: AiChatRequest[] = [];
   public readonly titleCalls: string[] = [];
+  public readonly jsonCalls: AiJsonRequest[] = [];
   private readonly queue: ScriptedStreamBehavior[];
   private readonly fallback: ScriptedStreamBehavior;
   private titleBehavior: ScriptedTitleBehavior;
+  private jsonBehavior: ScriptedJsonBehavior = {};
 
   public constructor(
     behaviors: readonly ScriptedStreamBehavior[] = [
@@ -42,6 +54,10 @@ export class FakeAiProvider implements IAiProvider {
     this.titleBehavior = behavior;
   }
 
+  public setJsonBehavior(behavior: ScriptedJsonBehavior): void {
+    this.jsonBehavior = behavior;
+  }
+
   public listVerifiedModels(): ModelInfo[] {
     return listVerifiedModels();
   }
@@ -53,7 +69,6 @@ export class FakeAiProvider implements IAiProvider {
     this.calls.push(request);
     const behavior = this.queue.shift() ?? this.fallback;
     const chunks = behavior.chunks ?? [];
-
     for (let i = 0; i < chunks.length; i += 1) {
       behavior.onBeforeChunk?.(i, signal);
       if (signal?.aborted) return;
@@ -63,7 +78,6 @@ export class FakeAiProvider implements IAiProvider {
         throw behavior.errorToThrow;
       }
     }
-
     if (behavior.throwAfterChunk === undefined && behavior.errorToThrow !== undefined) {
       throw behavior.errorToThrow;
     }
@@ -71,9 +85,13 @@ export class FakeAiProvider implements IAiProvider {
 
   public async generateTitle(prompt: string): Promise<string> {
     this.titleCalls.push(prompt);
-    if (this.titleBehavior.errorToThrow !== undefined) {
-      throw this.titleBehavior.errorToThrow;
-    }
+    if (this.titleBehavior.errorToThrow !== undefined) throw this.titleBehavior.errorToThrow;
     return this.titleBehavior.title ?? (prompt.slice(0, 30).trim() || 'Generated Title');
+  }
+
+  public async generateStructuredJson(request: AiJsonRequest): Promise<string> {
+    this.jsonCalls.push(request);
+    if (this.jsonBehavior.errorToThrow !== undefined) throw this.jsonBehavior.errorToThrow;
+    return this.jsonBehavior.json ?? '';
   }
 }
