@@ -1,0 +1,46 @@
+.model-selector {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.model-selector__select {
+  appearance: none;
+  padding: 6px 30px 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  max-width: 240px;
+  text-overflow: ellipsis;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.model-selector__select:hover:not(:disabled) {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+.model-selector__select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.model-selector__chevron {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .model-selector__select {
+    max-width: 165px;
+    font-size: 0.78rem;
+  }
+}

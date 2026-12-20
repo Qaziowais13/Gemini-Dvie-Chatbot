@@ -30,9 +30,9 @@ describe('POST /api/v1/conversations/:id/messages/stream', () => {
     expect(r1.headers['content-type']).toContain('text/event-stream');
 
     const ev1 = parseSseStream(r1.text);
-    expect(ev1.map((e) => e.event)).toEqual(['meta', 'delta', 'delta', 'done']);
-    expect(ev1[3]?.data.status).toBe('completed');
-    expect(ev1[3]?.data.tokenCount).toBe(14);
+    expect(ev1.map((e) => e.event)).toEqual(['meta', 'delta', 'delta', 'title', 'done']);
+    expect(ev1[4]?.data.status).toBe('completed');
+    expect(ev1[4]?.data.tokenCount).toBe(14);
 
     const r2 = await request(harness.app)
       .post(`/api/v1/conversations/${convId}/messages/stream`)

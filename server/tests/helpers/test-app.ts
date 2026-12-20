@@ -14,6 +14,7 @@ import { MessageRepo } from '../../src/repositories/message-repo.js';
 import { ChatOrchestrator } from '../../src/services/chat-orchestrator.js';
 import { ConversationService } from '../../src/services/conversation-service.js';
 import { RegenerateService } from '../../src/services/regenerate-service.js';
+import { TitleService } from '../../src/services/title-service.js';
 import { LocalUploadStore } from '../../src/storage/upload-store.js';
 
 export interface TestAppHarness {
@@ -41,7 +42,10 @@ export async function createTestAppHarness(aiProvider?: IAiProvider): Promise<Te
     attachmentRepo,
     uploadStore: new LocalUploadStore(uploadsDir, logger),
   });
-  const runnerDeps = aiProvider ? { aiProvider, conversationRepo, messageRepo, logger } : undefined;
+  const titleService = aiProvider ? new TitleService({ aiProvider, logger }) : undefined;
+  const runnerDeps = aiProvider
+    ? { aiProvider, conversationRepo, messageRepo, logger, titleService }
+    : undefined;
   const chatOrchestrator = runnerDeps ? new ChatOrchestrator(runnerDeps) : undefined;
   const regenerateService = runnerDeps ? new RegenerateService(runnerDeps) : undefined;
   const app = createApp({

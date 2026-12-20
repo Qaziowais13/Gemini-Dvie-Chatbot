@@ -1,24 +1,19 @@
-import type { Conversation, Message } from '@gemini-clone/shared';
+import type { Conversation, Message, VerifiedModelId } from '@gemini-clone/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  buildStreamUrl,
-  createOptimisticMessage,
-  createTurnPair,
-  extractErrorState,
-  replaceTrailingAssistant,
-  type ChatErrorState,
-} from './chat-stream-helpers';
-import { runChatStream, type StreamRunnerDeps } from './stream-runner';
+import type { ChatErrorState } from './chat-stream-helpers';
+import { executeRegenerateTurn, executeSendTurn } from './stream-actions';
+import type { StreamRunnerDeps } from './stream-runner';
 import { useThreadLoader } from './use-thread-loader';
 
 export interface UseChatStreamOptions {
   readonly activeId: string | null;
-  readonly ensureConversation: () => Promise<Conversation>;
+  readonly selectedModelId: VerifiedModelId;
+  readonly ensureConversation: (modelId?: VerifiedModelId) => Promise<Conversation>;
   readonly onConversationTouched: (id: string, title?: string) => void;
 }
 
 export function useChatStream(options: UseChatStreamOptions) {
-  const { activeId, ensureConversation, onConversationTouched } = options;
+  const { activeId, selectedModelId, ensureConversation, onConversationTouched } = options;
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
@@ -40,32 +35,17 @@ export function useChatStream(options: UseChatStreamOptions) {
       setError(null);
       setIsStreaming(true);
       lastActionRef.current = () => sendMessage(content);
-
-      let convId = activeId;
-      if (!convId) {
-        try {
-          convId = (await ensureConversation()).id;
-          skipNextFetchRef.current = convId;
-        } catch (err) {
-          setError(extractErrorState(err));
-          setIsStreaming(false);
-          return;
-        }
-      }
-      const [userMsg, aiMsg] = createTurnPair(convId, content, messages.length);
-      setDraft('');
-      setMessages((prev) => [...prev, userMsg, aiMsg]);
-      const url = buildStreamUrl(convId, 'messages/stream');
-      await runChatStream(deps, {
-        convId,
-        url,
-        body: { content },
-        assistantId: aiMsg.id,
-        optimisticUserId: userMsg.id,
-        draftToRestore: content,
+      await executeSendTurn({
+        content,
+        activeId,
+        modelId: selectedModelId,
+        baseTurn: messages.length,
+        ensureConversation,
+        skipNextFetchRef,
+        deps,
       });
     },
-    [activeId, deps, ensureConversation, isStreaming, messages.length],
+    [activeId, deps, ensureConversation, isStreaming, messages.length, selectedModelId],
   );
 
   const regenerate = useCallback(async () => {
@@ -73,11 +53,13 @@ export function useChatStream(options: UseChatStreamOptions) {
     setError(null);
     setIsStreaming(true);
     lastActionRef.current = () => regenerate();
-    const aiMsg = createOptimisticMessage(activeId, 'model', '', messages.length, 'streaming');
-    setMessages((prev) => replaceTrailingAssistant(prev, aiMsg));
-    const url = buildStreamUrl(activeId, 'regenerate');
-    await runChatStream(deps, { convId: activeId, url, body: {}, assistantId: aiMsg.id });
-  }, [activeId, deps, isStreaming, messages.length]);
+    await executeRegenerateTurn({
+      activeId,
+      modelId: selectedModelId,
+      baseTurn: messages.length,
+      deps,
+    });
+  }, [activeId, deps, isStreaming, messages.length, selectedModelId]);
 
   const stopStreaming = useCallback(() => abortRef.current?.abort(), []);
   const retry = useCallback(() => void lastActionRef.current?.(), []);

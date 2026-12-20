@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { classifyError } from '../errors/error-classifier.js';
 import { assembleContext, MAX_CONTEXT_MESSAGES } from './context-assembler.js';
 import {
+  maybeApplyAutoTitle,
   persistAssistantReply,
   type RunStreamTurnParams,
   type SseEmitFn,
@@ -49,6 +50,7 @@ export async function runStreamTurn(
     }
 
     persistAssistantReply(deps, params, assistantMessageId, acc, 'completed', null);
+    await maybeApplyAutoTitle(deps, params);
     emit('done', {
       messageId: assistantMessageId,
       status: 'completed',

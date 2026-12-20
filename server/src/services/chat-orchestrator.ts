@@ -1,6 +1,7 @@
 import { assertAllowedModel } from '../ai/model-registry.js';
 import { badRequestError, notFoundError } from '../errors/app-error.js';
 import { runStreamTurn, type SseEmitFn, type StreamRunnerDeps } from './stream-turn-runner.js';
+import { isDefaultConversationTitle } from './title-service.js';
 
 export interface HandleStreamTurnInput {
   readonly conversationId: string;
@@ -31,6 +32,8 @@ export class ChatOrchestrator {
 
     const resolvedModelId = assertAllowedModel(input.modelId ?? conversation.modelId);
     const existing = this.deps.messageRepo.listByConversation(input.conversationId);
+    const priorUserCount = existing.filter((m) => m.role === 'user').length;
+    const shouldAutoTitle = priorUserCount === 0 && isDefaultConversationTitle(conversation.title);
     const lastTurn = existing.length === 0 ? -1 : (existing[existing.length - 1]?.turnIndex ?? -1);
     const userTurnIndex = lastTurn + 1;
 
@@ -48,6 +51,7 @@ export class ChatOrchestrator {
       userMessageId: userMsg.id,
       modelId: resolvedModelId,
       turnIndex: userTurnIndex + 1,
+      autoTitlePrompt: shouldAutoTitle ? trimmed : undefined,
       signal: input.signal,
       emit: input.emit,
     });

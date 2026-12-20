@@ -1,55 +1,47 @@
-import { useState } from 'react';
 import { EmptyWelcome } from './components/chat/EmptyWelcome';
 import { MessageList } from './components/chat/MessageList';
 import { ErrorBanner } from './components/common/ErrorBanner';
 import { PromptComposer } from './components/composer/PromptComposer';
 import { AppShell } from './components/layout/AppShell';
+import { ModelSelector } from './components/layout/ModelSelector';
 import { TopBar } from './components/layout/TopBar';
 import { Sidebar } from './components/sidebar/Sidebar';
-import { useChatStream } from './hooks/use-chat-stream';
-import { useConversations } from './hooks/use-conversations';
-import { useTheme } from './hooks/use-theme';
+import { useAppState } from './hooks/use-app-state';
 
 export function App() {
-  const { theme, toggleTheme } = useTheme();
-  const conv = useConversations();
-  const chat = useChatStream({
-    activeId: conv.activeId,
-    ensureConversation: conv.createNew,
-    onConversationTouched: conv.bump,
-  });
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  const activeConv = conv.conversations.find((c) => c.id === conv.activeId) ?? null;
-  const activeError = chat.error ?? (conv.error ? { message: conv.error, retryable: false } : null);
-
-  const selectThread = (id: string | null) => {
-    conv.setActiveId(id);
-    setSidebarOpen(false);
-  };
+  const state = useAppState();
+  const { conv, models, chat, activeConv, activeError } = state;
 
   return (
     <AppShell
-      sidebarOpen={sidebarOpen}
-      onCloseSidebar={() => setSidebarOpen(false)}
+      sidebarOpen={state.sidebarOpen}
+      onCloseSidebar={() => state.setSidebarOpen(false)}
       sidebar={
         <Sidebar
           conversations={conv.conversations}
           activeId={conv.activeId}
           isLoading={conv.isLoading}
-          onNewChat={() => selectThread(null)}
-          onSelect={(id) => selectThread(id)}
+          onNewChat={() => state.selectThread(null)}
+          onSelect={(id) => state.selectThread(id)}
           onRename={conv.rename}
           onDelete={conv.remove}
-          onCloseMobile={() => setSidebarOpen(false)}
+          onCloseMobile={() => state.setSidebarOpen(false)}
         />
       }
       topBar={
         <TopBar
           activeTitle={activeConv?.title ?? null}
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onToggleSidebar={() => setSidebarOpen((o) => !o)}
+          theme={state.theme}
+          onToggleTheme={state.toggleTheme}
+          onToggleSidebar={() => state.setSidebarOpen((o) => !o)}
+          modelSelector={
+            <ModelSelector
+              models={models.models}
+              selectedModelId={models.selectedModelId}
+              disabled={chat.isStreaming}
+              onSelect={models.selectModel}
+            />
+          }
         />
       }
       errorBanner={
@@ -58,10 +50,7 @@ export function App() {
             message={activeError.message}
             retryable={activeError.retryable}
             onRetry={chat.error ? chat.retry : undefined}
-            onDismiss={() => {
-              chat.clearError();
-              conv.clearError();
-            }}
+            onDismiss={state.dismissError}
           />
         ) : null
       }

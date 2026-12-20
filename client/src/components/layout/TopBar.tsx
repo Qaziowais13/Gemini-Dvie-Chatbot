@@ -1,15 +1,23 @@
 import { Menu, Sparkles } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { Theme } from '../../hooks/use-theme';
 import { ThemeToggle } from './ThemeToggle';
 
 export interface TopBarProps {
   readonly activeTitle: string | null;
   readonly theme: Theme;
+  readonly modelSelector?: ReactNode;
   readonly onToggleTheme: () => void;
   readonly onToggleSidebar: () => void;
 }
 
-export function TopBar({ activeTitle, theme, onToggleTheme, onToggleSidebar }: TopBarProps) {
+export function TopBar({
+  activeTitle,
+  theme,
+  modelSelector,
+  onToggleTheme,
+  onToggleSidebar,
+}: TopBarProps) {
   return (
     <header className="top-bar">
       <div className="top-bar__left">
@@ -33,6 +41,7 @@ export function TopBar({ activeTitle, theme, onToggleTheme, onToggleSidebar }: T
         ) : null}
       </div>
       <div className="top-bar__right">
+        {modelSelector}
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </div>
     </header>

@@ -29,7 +29,9 @@
 | `SIGN-OFF-4.4` | `4.4` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-009` | `5.1` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-010` | `5.2` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-011` | `5.3` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-011` | `5.3` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `SIGN-OFF-5.4` | `5.4` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-012` | `6.1` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -107,6 +109,13 @@
 - **Objective:** Implement conversational orchestration (`context-assembler.ts`, `sse-writer.ts`, DRY `stream-turn-runner.ts` + `stream-turn-types.ts`, `chat-orchestrator.ts`, `regenerate-service.ts`, `chat-controller.ts`, `bootstrap.ts`), mount `POST /conversations/:id/messages/stream` and `POST /conversations/:id/regenerate`, verify offline deterministic unit/API tests (`FakeAiProvider`), and pass gated live E2E streaming proof (`RUN_LIVE_API_TESTS=1`).
 - **Verified Output:** Atomic commit `a83a97f` (`105` tracked files, `0` LOC violations, `46` offline tests + `2` gated live smoke tests passing, `lint`/`format:check`/`typecheck`/`build` green, `0` secrets). Approved by Gemini Review & User Gate (including pre-approval of 5 Slice C client UI packages).
 
-### `PROMPT-011` — Sub-Part `5.3` (`Slice C`): Core Gemini-Inspired Client UI & Safe Output Rendering (`IN PROGRESS`)
+### `PROMPT-011` — Sub-Part `5.3` (`Slice C`): Core Gemini-Inspired Client UI & Safe Output Rendering (`APPROVED & ACHIEVED`)
 - **Objective:** Install ONLY the 5 approved `@gemini-clone/client` UI packages (`react-markdown`, `remark-gfm`, `rehype-sanitize`, `highlight.js`, `lucide-react`) and build the complete responsive Gemini-inspired SPA (Sidebar CRUD + `ConfirmDialog`, `EmptyWelcome`, optimistic `PromptComposer`, live `POST` SSE streaming client, Stop/Abort, Regenerate, incremental safe Markdown + `highlight.js/lib/core` AST React `CodeBlock` with 1-click Copy, non-destructive `ErrorBanner`, persistent Light/Dark theme) with 6 modular Vitest/Testing Library suites and updated `scaffold.test.tsx`.
-- **Constraints Applied:** Slice C scope only (no model dropdown `6.1`, backend auto-titling `6.1`, file upload UI `6.2`, or rate limiting `6.3`); zero `dangerouslySetInnerHTML`; every handwritten `.ts`/`.tsx`/`.css`/`.html`/config file strictly `≤100` physical LOC; zero secrets or `VITE_` keys in source or `client/dist/`.
+- **Verified Output:** Atomic commit `7e38282` (`150` tracked files, `0` LOC violations, `58` offline tests green across 3 workspaces, clean `vite build`, `0` `dangerouslySetInnerHTML`, `0` secrets in tracked files or `client/dist/`). Approved by Gemini Review & User Gate.
+
+### `SIGN-OFF-5.4` — Sub-Part `5.4`: Phase 5 Exit Gate (`APPROVED & ACHIEVED`)
+- **Governance Decision:** Phase 5 (`Slice A`–`C`: persistence, SSE streaming, core Gemini client UI) approved by Gemini Advisory & User Gate; Phase 6 (`Slice D` dynamic model selection & Turn-1 auto-titling) authorized.
+
+### `PROMPT-012` — Sub-Part `6.1` (`Slice D`): Dynamic Model Selection & Turn-1 Auto-Titling (`IN PROGRESS`)
+- **Objective:** Implement backend `TitleService` (`title-service.ts`) with deterministic `429`/timeout fallback emitting Turn-1 SSE `event: title` before `done` and persisting to SQLite, implement frontend dynamic `ModelSelector` (`models-api.ts`, `use-models.ts`, `ModelSelector.tsx`, `model-selector.css`) wired into `TopBar` + `create`/`stream`/`regenerate`/`PATCH`, proactively split `use-conversations.ts`, `use-chat-stream.ts`, and `App.tsx` under 100 physical LOC, verify offline tests + 1 gated live multi-model & auto-title proof (`RUN_LIVE_API_TESTS=1`).
+- **Constraints Applied:** Slice D scope only (no file uploads `6.2`, `express-rate-limit` `6.3`, or Stretch `6.4`); zero new packages (`package-lock.json` untouched); every handwritten `.ts`/`.tsx`/`.css`/`.html`/config file strictly `≤100` physical LOC; `<GEMINI_API_KEY>` never printed, logged, or committed.

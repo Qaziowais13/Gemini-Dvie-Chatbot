@@ -9,24 +9,37 @@ export interface ScriptedStreamBehavior {
   readonly onBeforeChunk?: (index: number, signal?: AbortSignal) => void;
 }
 
+export interface ScriptedTitleBehavior {
+  readonly title?: string;
+  readonly errorToThrow?: unknown;
+}
+
 export class FakeAiProvider implements IAiProvider {
   public readonly calls: AiChatRequest[] = [];
+  public readonly titleCalls: string[] = [];
   private readonly queue: ScriptedStreamBehavior[];
   private readonly fallback: ScriptedStreamBehavior;
+  private titleBehavior: ScriptedTitleBehavior;
 
   public constructor(
     behaviors: readonly ScriptedStreamBehavior[] = [
       { chunks: [{ deltaText: 'Hello', tokenCount: 5 }] },
     ],
+    titleBehavior: ScriptedTitleBehavior = {},
   ) {
     this.queue = [...behaviors];
     this.fallback = behaviors[behaviors.length - 1] ?? {
       chunks: [{ deltaText: 'Default reply', tokenCount: 5 }],
     };
+    this.titleBehavior = titleBehavior;
   }
 
   public enqueue(behavior: ScriptedStreamBehavior): void {
     this.queue.push(behavior);
+  }
+
+  public setTitleBehavior(behavior: ScriptedTitleBehavior): void {
+    this.titleBehavior = behavior;
   }
 
   public listVerifiedModels(): ModelInfo[] {
@@ -43,13 +56,9 @@ export class FakeAiProvider implements IAiProvider {
 
     for (let i = 0; i < chunks.length; i += 1) {
       behavior.onBeforeChunk?.(i, signal);
-      if (signal?.aborted) {
-        return;
-      }
+      if (signal?.aborted) return;
       const chunk = chunks[i];
-      if (chunk !== undefined) {
-        yield chunk;
-      }
+      if (chunk !== undefined) yield chunk;
       if (behavior.throwAfterChunk === i && behavior.errorToThrow !== undefined) {
         throw behavior.errorToThrow;
       }
@@ -61,6 +70,10 @@ export class FakeAiProvider implements IAiProvider {
   }
 
   public async generateTitle(prompt: string): Promise<string> {
-    return prompt.slice(0, 30).trim() || 'Generated Title';
+    this.titleCalls.push(prompt);
+    if (this.titleBehavior.errorToThrow !== undefined) {
+      throw this.titleBehavior.errorToThrow;
+    }
+    return this.titleBehavior.title ?? (prompt.slice(0, 30).trim() || 'Generated Title');
   }
 }

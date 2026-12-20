@@ -6,6 +6,7 @@ import './styles/global.css';
 import './styles/buttons.css';
 import './styles/layout.css';
 import './styles/topbar.css';
+import './styles/model-selector.css';
 import './styles/sidebar.css';
 import './styles/conv-item.css';
 import './styles/chat.css';

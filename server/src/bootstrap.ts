@@ -11,6 +11,7 @@ import { MessageRepo } from './repositories/message-repo.js';
 import { ChatOrchestrator } from './services/chat-orchestrator.js';
 import { ConversationService } from './services/conversation-service.js';
 import { RegenerateService } from './services/regenerate-service.js';
+import { TitleService } from './services/title-service.js';
 import { LocalUploadStore } from './storage/upload-store.js';
 
 export interface ServerRuntime {
@@ -40,7 +41,10 @@ export function buildServerRuntime(env: ServerEnv, logger: ILogger): ServerRunti
     logger.warn('GEMINI_API_KEY is not configured; AI generation routes will return 503');
   }
 
-  const runnerDeps = aiProvider ? { aiProvider, conversationRepo, messageRepo, logger } : undefined;
+  const titleService = aiProvider ? new TitleService({ aiProvider, logger }) : undefined;
+  const runnerDeps = aiProvider
+    ? { aiProvider, conversationRepo, messageRepo, logger, titleService }
+    : undefined;
 
   const app = createApp({
     env,
