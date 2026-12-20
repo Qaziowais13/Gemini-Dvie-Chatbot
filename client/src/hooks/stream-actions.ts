@@ -11,6 +11,7 @@ import { runChatStream, type StreamRunnerDeps } from './stream-runner';
 
 export interface SendTurnInput {
   readonly content: string;
+  readonly files: readonly File[];
   readonly activeId: string | null;
   readonly modelId: VerifiedModelId;
   readonly baseTurn: number;
@@ -19,8 +20,25 @@ export interface SendTurnInput {
   readonly deps: StreamRunnerDeps;
 }
 
+function buildStreamBody(
+  content: string,
+  modelId: VerifiedModelId,
+  files: readonly File[],
+): Record<string, unknown> | FormData {
+  if (files.length === 0) {
+    return { content, modelId };
+  }
+  const formData = new FormData();
+  formData.append('content', content);
+  formData.append('modelId', modelId);
+  for (const file of files) {
+    formData.append('files', file);
+  }
+  return formData;
+}
+
 export async function executeSendTurn(input: SendTurnInput): Promise<void> {
-  const { content, modelId, baseTurn, ensureConversation, skipNextFetchRef, deps } = input;
+  const { content, files, modelId, baseTurn, ensureConversation, skipNextFetchRef, deps } = input;
   let convId = input.activeId;
   if (!convId) {
     try {
@@ -32,13 +50,13 @@ export async function executeSendTurn(input: SendTurnInput): Promise<void> {
       return;
     }
   }
-  const [userMsg, aiMsg] = createTurnPair(convId, content, baseTurn);
+  const [userMsg, aiMsg] = createTurnPair(convId, content, baseTurn, files);
   deps.setDraft('');
   deps.setMessages((prev) => [...prev, userMsg, aiMsg]);
   await runChatStream(deps, {
     convId,
     url: buildStreamUrl(convId, 'messages/stream'),
-    body: { content, modelId },
+    body: buildStreamBody(content, modelId, files),
     assistantId: aiMsg.id,
     optimisticUserId: userMsg.id,
     draftToRestore: content,

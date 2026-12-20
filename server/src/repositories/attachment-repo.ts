@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
-import type { Attachment } from '@gemini-clone/shared';
-import type { CreateAttachmentInput, IAttachmentRepo } from './interfaces.js';
+import type { AllowedMimeType, Attachment } from '@gemini-clone/shared';
+import type {
+  CreateAttachmentInput,
+  IAttachmentRepo,
+  StoredAttachmentRecord,
+} from './interfaces.js';
 import { mapAttachmentRow } from './row-mappers.js';
 
 export class AttachmentRepo implements IAttachmentRepo {
@@ -40,19 +44,42 @@ export class AttachmentRepo implements IAttachmentRepo {
   public listByMessageIds(messageIds: readonly string[]): Map<string, Attachment[]> {
     const grouped = new Map<string, Attachment[]>();
     if (messageIds.length === 0) return grouped;
-
     const placeholders = messageIds.map(() => '?').join(', ');
     const rows = this.db
       .prepare(
         `SELECT id, message_id, original_name, mime_type, byte_size, created_at FROM attachments WHERE message_id IN (${placeholders}) ORDER BY created_at ASC`,
       )
       .all(...messageIds);
-
     for (const row of rows) {
-      const attachment = mapAttachmentRow(row);
-      const list = grouped.get(attachment.messageId) ?? [];
-      list.push(attachment);
-      grouped.set(attachment.messageId, list);
+      const att = mapAttachmentRow(row);
+      const list = grouped.get(att.messageId) ?? [];
+      list.push(att);
+      grouped.set(att.messageId, list);
+    }
+    return grouped;
+  }
+
+  public listStoredByMessageIds(
+    messageIds: readonly string[],
+  ): Map<string, StoredAttachmentRecord[]> {
+    const grouped = new Map<string, StoredAttachmentRecord[]>();
+    if (messageIds.length === 0) return grouped;
+    const placeholders = messageIds.map(() => '?').join(', ');
+    const rows = this.db
+      .prepare(
+        `SELECT id, message_id, stored_name, mime_type FROM attachments WHERE message_id IN (${placeholders}) ORDER BY created_at ASC`,
+      )
+      .all(...messageIds);
+    for (const row of rows) {
+      const rec: StoredAttachmentRecord = {
+        id: String(row.id),
+        messageId: String(row.message_id),
+        storedName: String(row.stored_name),
+        mimeType: String(row.mime_type) as AllowedMimeType,
+      };
+      const list = grouped.get(rec.messageId) ?? [];
+      list.push(rec);
+      grouped.set(rec.messageId, list);
     }
     return grouped;
   }
@@ -63,8 +90,6 @@ export class AttachmentRepo implements IAttachmentRepo {
         'SELECT a.stored_name FROM attachments a INNER JOIN messages m ON m.id = a.message_id WHERE m.conversation_id = ? ORDER BY a.created_at ASC',
       )
       .all(conversationId);
-    return rows
-      .map((row) => row.stored_name)
-      .filter((name): name is string => typeof name === 'string');
+    return rows.map((r) => r.stored_name).filter((n): n is string => typeof n === 'string');
   }
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { classifyError } from '../errors/error-classifier.js';
+import { loadInlineAttachments } from './attachment-loader.js';
 import { assembleContext, MAX_CONTEXT_MESSAGES } from './context-assembler.js';
 import {
   maybeApplyAutoTitle,
@@ -21,7 +22,13 @@ export async function runStreamTurn(
   emit('meta', { conversationId, userMessageId, assistantMessageId, modelId, turnIndex });
 
   const recent = deps.messageRepo.listRecentContext(conversationId, MAX_CONTEXT_MESSAGES);
-  const { systemInstruction, turns } = assembleContext(recent);
+  const inlineByMsg = await loadInlineAttachments(
+    recent,
+    deps.attachmentRepo,
+    deps.uploadStore,
+    deps.logger,
+  );
+  const { systemInstruction, turns } = assembleContext(recent, inlineByMsg);
   const acc: StreamAccumulation = {
     content: '',
     tokenCount: null,

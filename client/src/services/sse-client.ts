@@ -16,14 +16,19 @@ async function readErrorResponse(response: Response): Promise<ClientApiError> {
 
 export async function streamSsePost(
   url: string,
-  body: Record<string, unknown>,
+  body: Record<string, unknown> | FormData,
   handlers: SseStreamHandlers,
   signal?: AbortSignal,
 ): Promise<void> {
+  const isMultipart = body instanceof FormData;
+  const headers: Record<string, string> = isMultipart
+    ? { Accept: 'text/event-stream' }
+    : { 'Content-Type': 'application/json', Accept: 'text/event-stream' };
+
   const response = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-    body: JSON.stringify(body),
+    headers,
+    body: isMultipart ? body : JSON.stringify(body),
     signal,
   });
 

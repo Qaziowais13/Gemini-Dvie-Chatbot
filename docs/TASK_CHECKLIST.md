@@ -27,8 +27,8 @@
 | **5.2** | Phase 5: `Slice B` — Context Assembler, `POST` SSE Streaming, Stop/Abort (`status='stopped'`) & Regenerate API (`F-01`, `F-02`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **5.3** | Phase 5: `Slice C` — Core Gemini-Inspired Client UI, SSE Client, Sanitized Markdown, Code Highlight/Copy, Theme & Error Recovery (`F-01`–`F-03`, `F-06`–`F-08`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **5.4** | Phase 5: Phase 5 Exit Gate — Core Chat, Streaming & Client UI Review (`Phase 6` Authorization) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
-| **6.1** | **Phase 6 — Multimodal, Models & Polish:** `Slice D` — Dynamic Verified Model Selector & Turn-1 Auto-Titling with Fallback (`F-03`, `F-05`, `F-07`) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **6.2** | Phase 6: `Slice E` — Multimodal PNG/JPEG/WEBP & PDF Upload Pipeline (`F-04`) | PENDING | PENDING | PENDING |
+| **6.1** | **Phase 6 — Multimodal, Models & Polish:** `Slice D` — Dynamic Verified Model Selector & Turn-1 Auto-Titling with Fallback (`F-03`, `F-05`, `F-07`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **6.2** | Phase 6: `Slice E` — Multimodal PNG/JPEG/WEBP & PDF Upload Pipeline (`F-04`) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
 | **6.3** | Phase 6: `Slice F` — Rate-Limit (`express-rate-limit`), Duplicate-Submit Lock & Final Shell/A11y Polish (`F-07`, `F-08`) | PENDING | PENDING | PENDING |
 | **6.4** | Phase 6: `Slice G` *(Conditional Stretch)* — Post-MVP Search/Pin/Export/System Prompts (`F-09`–`F-11`) | CONDITIONAL | CONDITIONAL | CONDITIONAL |
 | **7.1** | **Phase 7 — System Verification & QA:** Full Automated Unit, `:memory:` Integration & Component Regression Suite | PENDING | PENDING | PENDING |

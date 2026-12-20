@@ -53,6 +53,13 @@ export interface CreateAttachmentInput {
   readonly createdAt?: string;
 }
 
+export interface StoredAttachmentRecord {
+  readonly id: string;
+  readonly messageId: string;
+  readonly storedName: string;
+  readonly mimeType: AllowedMimeType;
+}
+
 export interface IConversationRepo {
   create(input: CreateConversationInput): Conversation;
   list(limit?: number): Conversation[];
@@ -74,5 +81,6 @@ export interface IMessageRepo {
 export interface IAttachmentRepo {
   create(input: CreateAttachmentInput): Attachment;
   listByMessageIds(messageIds: readonly string[]): Map<string, Attachment[]>;
+  listStoredByMessageIds(messageIds: readonly string[]): Map<string, StoredAttachmentRecord[]>;
   listStoredNamesByConversation(conversationId: string): string[];
 }

@@ -1,6 +1,6 @@
 import type { Conversation, Message, VerifiedModelId } from '@gemini-clone/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { ChatErrorState } from './chat-stream-helpers';
+import { DEFAULT_ATTACHMENT_PROMPT, type ChatErrorState } from './chat-stream-helpers';
 import { executeRegenerateTurn, executeSendTurn } from './stream-actions';
 import type { StreamRunnerDeps } from './stream-runner';
 import { useThreadLoader } from './use-thread-loader';
@@ -29,14 +29,16 @@ export function useChatStream(options: UseChatStreamOptions) {
   );
 
   const sendMessage = useCallback(
-    async (rawText: string) => {
-      const content = rawText.trim();
+    async (rawText: string, files: readonly File[] = []) => {
+      const trimmed = rawText.trim();
+      const content = trimmed || (files.length > 0 ? DEFAULT_ATTACHMENT_PROMPT : '');
       if (!content || isStreaming) return;
       setError(null);
       setIsStreaming(true);
-      lastActionRef.current = () => sendMessage(content);
+      lastActionRef.current = () => sendMessage(content, files);
       await executeSendTurn({
         content,
+        files,
         activeId,
         modelId: selectedModelId,
         baseTurn: messages.length,

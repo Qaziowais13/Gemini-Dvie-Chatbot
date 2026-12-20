@@ -8,6 +8,7 @@ import {
   createModelsController,
   type ModelsControllerRegistry,
 } from '../controllers/models-controller.js';
+import { conditionalUploadMiddleware } from '../middleware/upload-middleware.js';
 import type { ChatOrchestrator } from '../services/chat-orchestrator.js';
 import type { ConversationService } from '../services/conversation-service.js';
 import type { RegenerateService } from '../services/regenerate-service.js';
@@ -47,7 +48,11 @@ export function createApiRouter({
 
   if (conversationService || chatOrchestrator || regenerateService) {
     const chat = createChatController({ chatOrchestrator, regenerateService });
-    router.post('/conversations/:id/messages/stream', chat.streamMessage);
+    router.post(
+      '/conversations/:id/messages/stream',
+      conditionalUploadMiddleware,
+      chat.streamMessage,
+    );
     router.post('/conversations/:id/regenerate', chat.regenerate);
   }
 

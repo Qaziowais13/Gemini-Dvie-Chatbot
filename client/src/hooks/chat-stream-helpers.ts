@@ -1,4 +1,12 @@
-import { DEFAULT_MODEL_ID, type Message, type MessageRole } from '@gemini-clone/shared';
+import {
+  DEFAULT_MODEL_ID,
+  type AllowedMimeType,
+  type Attachment,
+  type Message,
+  type MessageRole,
+} from '@gemini-clone/shared';
+
+export const DEFAULT_ATTACHMENT_PROMPT = 'Analyze the attached file(s).';
 
 export interface ChatErrorState {
   readonly message: string;
@@ -11,6 +19,7 @@ export function createOptimisticMessage(
   content: string,
   turnIndex: number,
   status: Message['status'],
+  attachments: readonly Attachment[] = [],
 ): Message {
   return {
     id: `temp-${role}-${Date.now()}-${turnIndex}`,
@@ -24,7 +33,7 @@ export function createOptimisticMessage(
     errorCode: null,
     turnIndex,
     createdAt: new Date().toISOString(),
-    attachments: [],
+    attachments,
   };
 }
 
@@ -32,11 +41,20 @@ export function createTurnPair(
   conversationId: string,
   content: string,
   baseTurn: number,
+  files: readonly File[] = [],
 ): readonly [Message, Message] {
-  return [
-    createOptimisticMessage(conversationId, 'user', content, baseTurn, 'completed'),
-    createOptimisticMessage(conversationId, 'model', '', baseTurn + 1, 'streaming'),
-  ];
+  const userMsg = createOptimisticMessage(conversationId, 'user', content, baseTurn, 'completed');
+  const optimisticAtts: Attachment[] = files.map((file, idx) => ({
+    id: `temp-att-${Date.now()}-${idx}`,
+    messageId: userMsg.id,
+    originalName: file.name,
+    mimeType: file.type as AllowedMimeType,
+    byteSize: file.size,
+    createdAt: userMsg.createdAt,
+  }));
+  const userWithAtts: Message = { ...userMsg, attachments: optimisticAtts };
+  const aiMsg = createOptimisticMessage(conversationId, 'model', '', baseTurn + 1, 'streaming');
+  return [userWithAtts, aiMsg];
 }
 
 export function replaceTrailingAssistant(prev: readonly Message[], next: Message): Message[] {

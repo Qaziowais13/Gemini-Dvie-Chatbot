@@ -24,6 +24,7 @@ export interface TestAppHarness {
   readonly conversationRepo: ConversationRepo;
   readonly messageRepo: MessageRepo;
   readonly attachmentRepo: AttachmentRepo;
+  readonly uploadStore: LocalUploadStore;
   readonly chatOrchestrator?: ChatOrchestrator;
   readonly regenerateService?: RegenerateService;
   readonly cleanup: () => Promise<void>;
@@ -36,15 +37,24 @@ export async function createTestAppHarness(aiProvider?: IAiProvider): Promise<Te
   const conversationRepo = new ConversationRepo(db);
   const messageRepo = new MessageRepo(db);
   const attachmentRepo = new AttachmentRepo(db);
+  const uploadStore = new LocalUploadStore(uploadsDir, logger);
   const conversationService = new ConversationService({
     conversationRepo,
     messageRepo,
     attachmentRepo,
-    uploadStore: new LocalUploadStore(uploadsDir, logger),
+    uploadStore,
   });
   const titleService = aiProvider ? new TitleService({ aiProvider, logger }) : undefined;
   const runnerDeps = aiProvider
-    ? { aiProvider, conversationRepo, messageRepo, logger, titleService }
+    ? {
+        aiProvider,
+        conversationRepo,
+        messageRepo,
+        attachmentRepo,
+        uploadStore,
+        logger,
+        titleService,
+      }
     : undefined;
   const chatOrchestrator = runnerDeps ? new ChatOrchestrator(runnerDeps) : undefined;
   const regenerateService = runnerDeps ? new RegenerateService(runnerDeps) : undefined;
@@ -64,6 +74,7 @@ export async function createTestAppHarness(aiProvider?: IAiProvider): Promise<Te
     conversationRepo,
     messageRepo,
     attachmentRepo,
+    uploadStore,
     chatOrchestrator,
     regenerateService,
     cleanup: async () => {

@@ -14,6 +14,8 @@ import './styles/messages.css';
 import './styles/markdown.css';
 import './styles/code-block.css';
 import './styles/composer.css';
+import './styles/attachments.css';
+import './styles/msg-attachments.css';
 import './styles/overlays.css';
 
 const rootEl = document.getElementById('root');

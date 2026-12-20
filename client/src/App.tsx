@@ -69,8 +69,11 @@ export function App() {
         <PromptComposer
           value={chat.draft}
           isStreaming={chat.isStreaming}
+          attachments={state.files.attachments}
           onChange={chat.setDraft}
-          onSubmit={(t) => void chat.sendMessage(t)}
+          onAddFiles={state.files.addFiles}
+          onRemoveFile={state.files.removeFile}
+          onSubmit={state.submitPrompt}
           onStop={chat.stopStreaming}
         />
       }

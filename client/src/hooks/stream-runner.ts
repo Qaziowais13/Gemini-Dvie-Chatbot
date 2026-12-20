@@ -16,7 +16,7 @@ export interface StreamRunnerDeps {
 export interface StreamTarget {
   readonly convId: string;
   readonly url: string;
-  readonly body: Record<string, unknown>;
+  readonly body: Record<string, unknown> | FormData;
   readonly assistantId: string;
   readonly optimisticUserId?: string;
   readonly draftToRestore?: string;

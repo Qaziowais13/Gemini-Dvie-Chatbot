@@ -1,7 +1,12 @@
 import type { SseEventMap, SseEventName, VerifiedModelId } from '@gemini-clone/shared';
 import type { IAiProvider } from '../ai/ai-provider.js';
 import type { ILogger } from '../config/logger.js';
-import type { IConversationRepo, IMessageRepo } from '../repositories/interfaces.js';
+import type {
+  IAttachmentRepo,
+  IConversationRepo,
+  IMessageRepo,
+} from '../repositories/interfaces.js';
+import type { IUploadStore } from '../storage/upload-store.js';
 import type { ITitleService } from './title-service.js';
 
 export type SseEmitFn = <K extends SseEventName>(event: K, payload: SseEventMap[K]) => void;
@@ -10,6 +15,8 @@ export interface StreamRunnerDeps {
   readonly aiProvider: IAiProvider;
   readonly conversationRepo: IConversationRepo;
   readonly messageRepo: IMessageRepo;
+  readonly attachmentRepo?: IAttachmentRepo;
+  readonly uploadStore?: IUploadStore;
   readonly logger: ILogger;
   readonly titleService?: ITitleService;
 }

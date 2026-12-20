@@ -43,7 +43,15 @@ export function buildServerRuntime(env: ServerEnv, logger: ILogger): ServerRunti
 
   const titleService = aiProvider ? new TitleService({ aiProvider, logger }) : undefined;
   const runnerDeps = aiProvider
-    ? { aiProvider, conversationRepo, messageRepo, logger, titleService }
+    ? {
+        aiProvider,
+        conversationRepo,
+        messageRepo,
+        attachmentRepo,
+        uploadStore,
+        logger,
+        titleService,
+      }
     : undefined;
 
   const app = createApp({
