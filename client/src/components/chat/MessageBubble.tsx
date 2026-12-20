@@ -1,0 +1,62 @@
+import type { Message } from '@gemini-clone/shared';
+import { RotateCcw, Sparkles } from 'lucide-react';
+import { MarkdownRenderer } from './MarkdownRenderer';
+
+export interface MessageBubbleProps {
+  readonly message: Message;
+  readonly isLastAssistant: boolean;
+  readonly isStreaming: boolean;
+  readonly onRegenerate: () => void;
+}
+
+export function MessageBubble({
+  message,
+  isLastAssistant,
+  isStreaming,
+  onRegenerate,
+}: MessageBubbleProps) {
+  if (message.role === 'user') {
+    return (
+      <article className="message-row message-row--user" aria-label="User message">
+        <div className="user-bubble">{message.content}</div>
+      </article>
+    );
+  }
+
+  const liveStreaming = message.status === 'streaming';
+  const showRegenerate = isLastAssistant && !isStreaming;
+
+  return (
+    <article className="message-row message-row--model" aria-label="Assistant response">
+      <div className={`model-avatar${liveStreaming ? ' model-avatar--pulse' : ''}`}>
+        <Sparkles size={16} aria-hidden="true" />
+      </div>
+      <div className="model-content">
+        {message.content ? (
+          <MarkdownRenderer content={message.content} isStreaming={liveStreaming} />
+        ) : liveStreaming ? (
+          <div className="streaming-dots" aria-label="Generating response">
+            <span />
+            <span />
+            <span />
+          </div>
+        ) : null}
+
+        <div className="model-footer">
+          {message.status === 'stopped' ? <span className="status-pill">Stopped</span> : null}
+          {showRegenerate ? (
+            <button
+              type="button"
+              className="action-chip"
+              onClick={onRegenerate}
+              aria-label="Regenerate response"
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>Regenerate</span>
+            </button>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+}

@@ -1,0 +1,69 @@
+.chat-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.empty-welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+.empty-welcome__badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+}
+.empty-welcome__title {
+  margin: 0 0 8px;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 500;
+  background: linear-gradient(90deg, var(--spark-start), var(--spark-end));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.empty-welcome__subtitle {
+  margin: 0 0 28px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+.starter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+.starter-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  text-align: left;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.starter-chip:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+.starter-chip__title {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.starter-chip__prompt {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}

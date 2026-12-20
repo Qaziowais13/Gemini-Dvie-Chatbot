@@ -24,8 +24,8 @@
 | **4.3** | Phase 4: `Slice 0C` — Isolated `IAiProvider`, Verified Model Registry, `GeminiProvider` (`@google/genai`), `/api/v1/models` & Live Smoke | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **4.4** | Phase 4: Phase 4 Exit Gate — Foundation Review & Phase 5 Authorization | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **5.1** | **Phase 5 — Core Chat & Streaming:** `Slice A` — `node:sqlite` Persistence, Repositories, Safe Upload Cleanup & Conversations CRUD API | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
-| **5.2** | Phase 5: `Slice B` — Context Assembler, `POST` SSE Streaming, Stop/Abort (`status='stopped'`) & Regenerate API (`F-01`, `F-02`) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **5.3** | Phase 5: `Slice C` — Sanitized Markdown, Syntax Highlighting, Copy, Regenerate & Error Recovery (`F-06`, `F-08`) | PENDING | PENDING | PENDING |
+| **5.2** | Phase 5: `Slice B` — Context Assembler, `POST` SSE Streaming, Stop/Abort (`status='stopped'`) & Regenerate API (`F-01`, `F-02`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **5.3** | Phase 5: `Slice C` — Core Gemini-Inspired Client UI, SSE Client, Sanitized Markdown, Code Highlight/Copy, Theme & Error Recovery (`F-01`–`F-03`, `F-06`–`F-08`) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
 | **6.1** | **Phase 6 — Multimodal, Models & Polish:** `Slice D` — Multimodal PNG/JPEG/WEBP & PDF Upload Pipeline (`F-04`) | PENDING | PENDING | PENDING |
 | **6.2** | Phase 6: `Slice E` — Verified Model Selector, Switching & Free-Tier Awareness (`F-05`) | PENDING | PENDING | PENDING |
 | **6.3** | Phase 6: `Slice F` — Gemini Shell Polish, Light/Dark Theme, Keyboard/ARIA A11y & Rate-Limit/Lock Hardening (`F-07`, `F-08`) | PENDING | PENDING | PENDING |

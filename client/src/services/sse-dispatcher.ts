@@ -1,0 +1,45 @@
+import type {
+  SseDeltaEvent,
+  SseDoneEvent,
+  SseErrorEvent,
+  SseMetaEvent,
+  SseTitleEvent,
+} from '@gemini-clone/shared';
+import type { RawSseFrame } from './sse-frame-parser';
+
+export interface SseStreamHandlers {
+  readonly onMeta?: (payload: SseMetaEvent) => void;
+  readonly onDelta?: (payload: SseDeltaEvent) => void;
+  readonly onTitle?: (payload: SseTitleEvent) => void;
+  readonly onDone?: (payload: SseDoneEvent) => void;
+  readonly onError?: (payload: SseErrorEvent) => void;
+}
+
+export function dispatchSseFrame(frame: RawSseFrame, handlers: SseStreamHandlers): void {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(frame.data);
+  } catch {
+    return;
+  }
+
+  switch (frame.event) {
+    case 'meta':
+      handlers.onMeta?.(parsed as SseMetaEvent);
+      break;
+    case 'delta':
+      handlers.onDelta?.(parsed as SseDeltaEvent);
+      break;
+    case 'title':
+      handlers.onTitle?.(parsed as SseTitleEvent);
+      break;
+    case 'done':
+      handlers.onDone?.(parsed as SseDoneEvent);
+      break;
+    case 'error':
+      handlers.onError?.(parsed as SseErrorEvent);
+      break;
+    default:
+      break;
+  }
+}

@@ -1,0 +1,52 @@
+.conv-item {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 6px 2px 2px;
+}
+
+.conv-item:hover {
+  background: var(--bg-surface-hover);
+}
+
+.conv-item--active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.conv-item__select {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.conv-item__icon {
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.conv-item__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conv-item__actions {
+  display: flex;
+}
+
+.conv-item__input {
+  width: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--bg-page);
+  font-size: 0.875rem;
+}

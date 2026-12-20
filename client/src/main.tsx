@@ -1,8 +1,19 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import './styles/global.css';
 import './styles/tokens.css';
+import './styles/global.css';
+import './styles/buttons.css';
+import './styles/layout.css';
+import './styles/topbar.css';
+import './styles/sidebar.css';
+import './styles/conv-item.css';
+import './styles/chat.css';
+import './styles/messages.css';
+import './styles/markdown.css';
+import './styles/code-block.css';
+import './styles/composer.css';
+import './styles/overlays.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {

@@ -9,6 +9,8 @@
     "client"
   ],
   "scripts": {
+    "dev:server": "npm run dev --workspace=@gemini-clone/server",
+    "dev:client": "npm run dev --workspace=@gemini-clone/client",
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
