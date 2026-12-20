@@ -1,0 +1,60 @@
+# Environment & Secrets (NEVER commit real credentials or API keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+secrets/
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & Compiler Outputs
+dist/
+build/
+out/
+.vite/
+*.tsbuildinfo
+
+# Test Coverage & Tooling Caches
+coverage/
+.nyc_output/
+.cache/
+.eslintcache
+.vitest/
+.turbo/
+
+# Local Storage, Databases & Uploads
+data/
+uploads/
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Logs & Temporary Files
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+tmp/
+temp/
+
+# OS & IDE Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
