@@ -5,10 +5,20 @@ import { MessageBubble } from './MessageBubble';
 export interface MessageListProps {
   readonly messages: readonly Message[];
   readonly isStreaming: boolean;
+  readonly visualMessageIds?: ReadonlySet<string>;
+  readonly activeVisualMessageId?: string | null;
   readonly onRegenerate: () => void;
+  readonly onViewVisual?: (messageId: string) => void;
 }
 
-export function MessageList({ messages, isStreaming, onRegenerate }: MessageListProps) {
+export function MessageList({
+  messages,
+  isStreaming,
+  visualMessageIds,
+  activeVisualMessageId = null,
+  onRegenerate,
+  onViewVisual,
+}: MessageListProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const stickToBottomRef = useRef(true);
@@ -45,7 +55,10 @@ export function MessageList({ messages, isStreaming, onRegenerate }: MessageList
             message={message}
             isLastAssistant={index === lastAssistantIndex}
             isStreaming={isStreaming}
+            hasVisual={visualMessageIds?.has(message.id) ?? false}
+            isVisualActive={activeVisualMessageId === message.id}
             onRegenerate={onRegenerate}
+            onViewVisual={onViewVisual}
           />
         ))}
         <div ref={bottomRef} aria-hidden="true" />

@@ -2,7 +2,7 @@ import type { Conversation, Message, VerifiedModelId } from '@gemini-clone/share
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { DEFAULT_ATTACHMENT_PROMPT, type ChatErrorState } from './chat-stream-helpers';
 import { executeRegenerateTurn, executeSendTurn, type LastStreamAction } from './stream-actions';
-import type { StreamRunnerDeps } from './stream-runner';
+import type { DvieStreamCallbacks, StreamRunnerDeps } from './stream-runner';
 import { useThreadLoader } from './use-thread-loader';
 
 export interface UseChatStreamOptions {
@@ -10,10 +10,11 @@ export interface UseChatStreamOptions {
   readonly selectedModelId: VerifiedModelId;
   readonly ensureConversation: (modelId?: VerifiedModelId) => Promise<Conversation>;
   readonly onConversationTouched: (id: string, title?: string) => void;
+  readonly dvie?: DvieStreamCallbacks;
 }
 
 export function useChatStream(options: UseChatStreamOptions) {
-  const { activeId, selectedModelId, ensureConversation, onConversationTouched } = options;
+  const { activeId, selectedModelId, ensureConversation, onConversationTouched, dvie } = options;
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
@@ -32,10 +33,10 @@ export function useChatStream(options: UseChatStreamOptions) {
       setError,
       setIsStreaming,
       onConversationTouched,
+      dvie,
     }),
-    [onConversationTouched],
+    [dvie, onConversationTouched],
   );
-
   useThreadLoader(activeId, skipNextFetchRef, deps);
 
   const sendMessage = useCallback(
@@ -51,13 +52,14 @@ export function useChatStream(options: UseChatStreamOptions) {
         files,
         activeId,
         modelId: selectedModelId,
+        dvieMode: dvie?.mode,
         baseTurn: messages.length,
         ensureConversation,
         skipNextFetchRef,
         deps,
       });
     },
-    [activeId, deps, ensureConversation, isStreaming, messages.length, selectedModelId],
+    [activeId, deps, dvie?.mode, ensureConversation, isStreaming, messages.length, selectedModelId],
   );
 
   const regenerate = useCallback(async () => {
@@ -66,12 +68,8 @@ export function useChatStream(options: UseChatStreamOptions) {
     setError(null);
     setIsStreaming(true);
     lastActionRef.current = { kind: 'regenerate' };
-    await executeRegenerateTurn({
-      activeId,
-      modelId: selectedModelId,
-      baseTurn: messages.length,
-      deps,
-    });
+    const input = { activeId, modelId: selectedModelId, baseTurn: messages.length, deps };
+    await executeRegenerateTurn(input);
   }, [activeId, deps, isStreaming, messages.length, selectedModelId]);
 
   const stopStreaming = useCallback(() => abortRef.current?.abort(), []);

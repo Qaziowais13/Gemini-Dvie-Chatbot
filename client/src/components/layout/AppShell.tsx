@@ -6,8 +6,9 @@ export interface AppShellProps {
   readonly sidebar: ReactNode;
   readonly topBar: ReactNode;
   readonly errorBanner: ReactNode;
-  readonly main: ReactNode;
-  readonly composer: ReactNode;
+  readonly main?: ReactNode;
+  readonly composer?: ReactNode;
+  readonly visualPanel?: ReactNode;
 }
 
 export function AppShell({
@@ -18,6 +19,7 @@ export function AppShell({
   errorBanner,
   main,
   composer,
+  visualPanel,
 }: AppShellProps) {
   return (
     <div className="app-shell">
@@ -33,8 +35,14 @@ export function AppShell({
       <div className="workspace-column">
         {topBar}
         {errorBanner}
-        <main className="chat-stage">{main}</main>
-        <div className="composer-dock">{composer}</div>
+        {visualPanel ? (
+          visualPanel
+        ) : (
+          <>
+            <main className="chat-stage">{main}</main>
+            <div className="composer-dock">{composer}</div>
+          </>
+        )}
       </div>
     </div>
   );

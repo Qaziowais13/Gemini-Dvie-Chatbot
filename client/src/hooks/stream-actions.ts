@@ -1,4 +1,4 @@
-import type { Conversation, VerifiedModelId } from '@gemini-clone/shared';
+import type { Conversation, DvieMode, VerifiedModelId } from '@gemini-clone/shared';
 import type { MutableRefObject } from 'react';
 import {
   buildStreamUrl,
@@ -18,6 +18,7 @@ export interface SendTurnInput {
   readonly files: readonly File[];
   readonly activeId: string | null;
   readonly modelId: VerifiedModelId;
+  readonly dvieMode?: DvieMode;
   readonly baseTurn: number;
   readonly ensureConversation: (modelId?: VerifiedModelId) => Promise<Conversation>;
   readonly skipNextFetchRef: MutableRefObject<string | null>;
@@ -28,13 +29,16 @@ function buildStreamBody(
   content: string,
   modelId: VerifiedModelId,
   files: readonly File[],
+  dvieMode?: DvieMode,
 ): Record<string, unknown> | FormData {
+  const includeMode = dvieMode !== undefined && dvieMode !== 'auto';
   if (files.length === 0) {
-    return { content, modelId };
+    return includeMode ? { content, modelId, dvieMode } : { content, modelId };
   }
   const formData = new FormData();
   formData.append('content', content);
   formData.append('modelId', modelId);
+  if (includeMode) formData.append('dvieMode', dvieMode);
   for (const file of files) {
     formData.append('files', file);
   }
@@ -42,7 +46,9 @@ function buildStreamBody(
 }
 
 export async function executeSendTurn(input: SendTurnInput): Promise<void> {
-  const { content, files, modelId, baseTurn, ensureConversation, skipNextFetchRef, deps } = input;
+  const { content, files, modelId, dvieMode, baseTurn, ensureConversation, skipNextFetchRef } =
+    input;
+  const { deps } = input;
   let convId = input.activeId;
   if (!convId) {
     try {
@@ -61,7 +67,7 @@ export async function executeSendTurn(input: SendTurnInput): Promise<void> {
   await runChatStream(deps, {
     convId,
     url: buildStreamUrl(convId, 'messages/stream'),
-    body: buildStreamBody(content, modelId, files),
+    body: buildStreamBody(content, modelId, files, dvieMode),
     assistantId: aiMsg.id,
     optimisticUserId: userMsg.id,
     draftToRestore: content,

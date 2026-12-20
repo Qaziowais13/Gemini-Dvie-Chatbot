@@ -45,7 +45,8 @@
 | `PROMPT-021` | `DVIE-00` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-022` | `DVIE-01` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-023` | `DVIE-02` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-024` | `DVIE-03` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-024` | `DVIE-03` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-025` | `DVIE-04` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -184,6 +185,10 @@
 - **Objective:** Implement backend DVIE intelligence pipeline wired as a strictly non-fatal post-reply SSE side-channel (`visual_status` → `visual_plan` before `done`): optional `IAiProvider.generateStructuredJson?` + `gemini-json-runner.ts`, deterministic `visual-decision-engine.ts` (`0` AI calls on greetings & self-arch), strict Zod + graph-integrity `visual-plan-validator.ts` + `visual-plan-integrity.ts`, offline curated `asset-resolver.ts`, `visual-planner-schema.ts` + `visual-planner-service.ts`, fail-safe `dvie-service.ts`, optional `dvieMode` on `POST /messages/stream`, 4 offline + 1 gated live (`dvie-live.smoke.test.ts`) test suites.
 - **Verified Output:** Atomic commit `cbcd413` (`223` tracked files, `202/202` handwritten files `≤100` LOC, `105/105` offline + `6/6` sequential live tests green, `0` new packages, `0` secrets). Approved by Gemini Review & User Gate.
 
-### `PROMPT-024` — `DVIE-03`: Zero-Dep Interactive SVG Graph Engine, L1–L5 Hierarchy & Asset Cards (`IN PROGRESS`)
+### `PROMPT-024` — `DVIE-03`: Zero-Dep Interactive SVG Graph Engine, L1–L5 Hierarchy & Asset Cards (`APPROVED & ACHIEVED`)
 - **Objective:** Build standalone zero-dependency React visualization components under `client/src/dvie/` (`visual-graph-validator.ts`, cycle-safe layered `dag-layout.ts` + `dag-depths.ts`/`dag-types.ts`, offline `asset-icon-map.ts`, `graph-selection.ts`, pure `viewBox` `use-graph-viewport.ts`, `InteractiveGraphCanvas`, `GraphSvgStage`, `GraphEdgeLayer`, `GraphNodeCard`, `GraphToolbar`, `NodeInspectorCard`, `HierarchyExplorer`, `HierarchyControls`, `HierarchyLevelGroup`, `AssetCardsStrip`), modular CSS (`dvie-graph.css`, `dvie-cards.css`, `dvie-inspector.css`, `dvie-hierarchy.css`, `dvie-assets.css` imported in `client/src/main.tsx`), and 4 modular Vitest/Testing Library suites (`visual-graph-validator.unit.test.ts`, `dag-layout.unit.test.ts`, `interactive-graph.test.tsx`, `hierarchy-explorer.test.tsx`).
-- **Constraints Applied:** Zero new npm packages (`package-lock.json` untouched); zero modifications to `App.tsx`, `AppShell.tsx`, `MessageBubble.tsx`, `use-chat-stream.ts`, `server/`, or `shared/`; strict `≤100` physical LOC on all `228/228` handwritten files; `111/111` offline tests green; zero `dangerouslySetInnerHTML`; zero secrets.
+- **Verified Output:** Atomic commit `6e253b6` (`249` tracked files, `228/228` handwritten files `≤100` LOC, `111/111` offline tests green, `0` new packages, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `PROMPT-025` — `DVIE-04`: Dual-Panel Workspace, SSE Visual Wiring, Per-Message Revisit & AI Status Pill (`IN PROGRESS`)
+- **Objective:** Wire DVIE into the live app as an independent fail-safe dual-panel workspace: dispatch optional SSE `visual_status` & `visual_plan` frames in `sse-dispatcher.ts` + stream hooks (with optional non-default `dvieMode`), add `dvie-api.ts`, race-safe `use-dvie-loader.ts` + `use-dvie-state.ts` + `dvie-state-helpers.ts`, genuine state-driven `AssistantStatusPill.tsx`, `DvieTopBarActions.tsx`, `VisualPanelHeader.tsx`, `VisualPanelBody.tsx`, `VisualWorkspacePanel.tsx`, `DvieWorkspaceHost.tsx`, `DvieAppWorkspace.tsx`, modular `dvie/styles/dvie-{layout,panel,status}.css`, extract `UserBubble.tsx` from `MessageBubble.tsx`, add per-message `"View Visual"` revisit chip, add `rightActions?` (`TopBar`) and `visualPanel?` (`AppShell`) slots, and add modular workspace/integration/SSE tests.
+- **Constraints Applied:** Zero new packages (`package-lock.json` untouched); zero edits to `server/`, `shared/`, `PromptComposer.tsx`, `attachments.css`, `messages.css`, or `use-conversations.ts`; strict `≤100` physical LOC on all `246/246` handwritten files; `114/114` offline tests green; zero `dangerouslySetInnerHTML`; zero secrets.

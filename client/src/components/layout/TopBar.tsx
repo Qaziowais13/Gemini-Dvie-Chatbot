@@ -7,6 +7,7 @@ export interface TopBarProps {
   readonly activeTitle: string | null;
   readonly theme: Theme;
   readonly modelSelector?: ReactNode;
+  readonly rightActions?: ReactNode;
   readonly onToggleTheme: () => void;
   readonly onToggleSidebar: () => void;
 }
@@ -15,6 +16,7 @@ export function TopBar({
   activeTitle,
   theme,
   modelSelector,
+  rightActions,
   onToggleTheme,
   onToggleSidebar,
 }: TopBarProps) {
@@ -41,6 +43,7 @@ export function TopBar({
         ) : null}
       </div>
       <div className="top-bar__right">
+        {rightActions}
         {modelSelector}
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
       </div>

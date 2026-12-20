@@ -1,45 +1,30 @@
 import type { Message } from '@gemini-clone/shared';
-import { FileText, Image as ImageIcon, RotateCcw, Sparkles } from 'lucide-react';
-import { formatBytes } from '../../utils/file-guards';
+import { Eye, RotateCcw, Sparkles } from 'lucide-react';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { ThinkingAccordion } from './ThinkingAccordion';
+import { UserBubble } from './UserBubble';
 
 export interface MessageBubbleProps {
   readonly message: Message;
   readonly isLastAssistant: boolean;
   readonly isStreaming: boolean;
+  readonly hasVisual?: boolean;
+  readonly isVisualActive?: boolean;
   readonly onRegenerate: () => void;
+  readonly onViewVisual?: (messageId: string) => void;
 }
 
 export function MessageBubble({
   message,
   isLastAssistant,
   isStreaming,
+  hasVisual = false,
+  isVisualActive = false,
   onRegenerate,
+  onViewVisual,
 }: MessageBubbleProps) {
   if (message.role === 'user') {
-    return (
-      <article className="message-row message-row--user" aria-label="User message">
-        <div className="user-bubble">
-          {message.attachments.length > 0 ? (
-            <div className="msg-attachments" aria-label="Message attachments">
-              {message.attachments.map((att) => (
-                <span key={att.id} className="msg-attachment-pill" title={att.originalName}>
-                  {att.mimeType === 'application/pdf' ? (
-                    <FileText size={13} aria-hidden="true" />
-                  ) : (
-                    <ImageIcon size={13} aria-hidden="true" />
-                  )}
-                  <span className="msg-attachment-pill__name">{att.originalName}</span>
-                  <span>({formatBytes(att.byteSize)})</span>
-                </span>
-              ))}
-            </div>
-          ) : null}
-          <div>{message.content}</div>
-        </div>
-      </article>
-    );
+    return <UserBubble message={message} />;
   }
 
   const liveStreaming = message.status === 'streaming';
@@ -68,6 +53,17 @@ export function MessageBubble({
 
         <div className="model-footer">
           {message.status === 'stopped' ? <span className="status-pill">Stopped</span> : null}
+          {hasVisual && onViewVisual ? (
+            <button
+              type="button"
+              className={`action-chip${isVisualActive ? ' action-chip--active' : ''}`}
+              onClick={() => onViewVisual(message.id)}
+              aria-label={`View visual for response ${message.id}`}
+            >
+              <Eye size={14} aria-hidden="true" />
+              <span>View Visual</span>
+            </button>
+          ) : null}
           {showRegenerate ? (
             <button
               type="button"

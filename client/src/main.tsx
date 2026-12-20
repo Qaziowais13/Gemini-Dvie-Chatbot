@@ -23,6 +23,9 @@ import './styles/dvie-cards.css';
 import './styles/dvie-inspector.css';
 import './styles/dvie-hierarchy.css';
 import './styles/dvie-assets.css';
+import './dvie/styles/dvie-layout.css';
+import './dvie/styles/dvie-panel.css';
+import './dvie/styles/dvie-status.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {

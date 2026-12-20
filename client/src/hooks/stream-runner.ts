@@ -1,8 +1,19 @@
-import type { Message } from '@gemini-clone/shared';
+import type {
+  DvieMode,
+  Message,
+  SseVisualPlanEvent,
+  SseVisualStatusEvent,
+} from '@gemini-clone/shared';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { streamSsePost } from '../services/sse-client';
 import { createChatStreamHandlers } from './chat-stream-handlers';
 import { extractErrorState, isAbortError, type ChatErrorState } from './chat-stream-helpers';
+
+export interface DvieStreamCallbacks {
+  readonly mode?: DvieMode;
+  readonly onVisualStatus?: (payload: SseVisualStatusEvent) => void;
+  readonly onVisualPlan?: (payload: SseVisualPlanEvent) => void;
+}
 
 export interface StreamRunnerDeps {
   readonly abortRef: MutableRefObject<AbortController | null>;
@@ -12,6 +23,7 @@ export interface StreamRunnerDeps {
   readonly setError: Dispatch<SetStateAction<ChatErrorState | null>>;
   readonly setIsStreaming: Dispatch<SetStateAction<boolean>>;
   readonly onConversationTouched: (id: string, title?: string) => void;
+  readonly dvie?: DvieStreamCallbacks;
 }
 
 export interface StreamTarget {
@@ -34,6 +46,7 @@ export async function runChatStream(deps: StreamRunnerDeps, target: StreamTarget
     setDraft: deps.setDraft,
     setError: deps.setError,
     onConversationTouched: deps.onConversationTouched,
+    dvie: deps.dvie,
   });
 
   try {

@@ -2,6 +2,7 @@ import type { Message } from '@gemini-clone/shared';
 import type { Dispatch, SetStateAction } from 'react';
 import type { SseStreamHandlers } from '../services/sse-client';
 import type { ChatErrorState } from './chat-stream-helpers';
+import type { DvieStreamCallbacks } from './stream-runner';
 
 export interface StreamHandlerConfig {
   readonly conversationId: string;
@@ -11,6 +12,7 @@ export interface StreamHandlerConfig {
   readonly setDraft?: Dispatch<SetStateAction<string>>;
   readonly setError: Dispatch<SetStateAction<ChatErrorState | null>>;
   readonly onConversationTouched: (id: string, title?: string) => void;
+  readonly dvie?: DvieStreamCallbacks;
 }
 
 export interface BoundStreamHandlers {
@@ -27,6 +29,7 @@ export function createChatStreamHandlers(config: StreamHandlerConfig): BoundStre
     setDraft,
     setError,
     onConversationTouched,
+    dvie,
   } = config;
   let currentId = tempAssistantId;
   let metaReceived = false;
@@ -54,9 +57,9 @@ export function createChatStreamHandlers(config: StreamHandlerConfig): BoundStre
         prev.map((m) => (m.id === targetId ? { ...m, content: m.content + delta.text } : m)),
       );
     },
-    onTitle: (event) => {
-      onConversationTouched(event.conversationId, event.title);
-    },
+    onTitle: (event) => onConversationTouched(event.conversationId, event.title),
+    onVisualStatus: (event) => dvie?.onVisualStatus?.(event),
+    onVisualPlan: (event) => dvie?.onVisualPlan?.(event),
     onDone: (done) => {
       const targetId = currentId;
       setMessages((prev) =>
@@ -67,9 +70,7 @@ export function createChatStreamHandlers(config: StreamHandlerConfig): BoundStre
     onError: (err) => {
       const targetId = currentId;
       setError({ message: err.message, retryable: err.retryable });
-      if (draftToRestore && setDraft) {
-        setDraft(draftToRestore);
-      }
+      if (draftToRestore && setDraft) setDraft(draftToRestore);
       setMessages((prev) =>
         prev.flatMap((m) => {
           if (m.id !== targetId) return [m];
@@ -79,8 +80,5 @@ export function createChatStreamHandlers(config: StreamHandlerConfig): BoundStre
     },
   };
 
-  return {
-    handlers,
-    hasReceivedMeta: () => metaReceived,
-  };
+  return { handlers, hasReceivedMeta: () => metaReceived };
 }
