@@ -1,8 +1,8 @@
 # Gemini Clone — Greenfield Google Gemini Replication
 
 **Academic Context:** University Software Construction & Development (SCD) — 20 Marks  
-**Status:** `Phase 9 (9.1–9.3)` — Release Documentation, Clean-Run Verification & University Prompt Report  
-**Architecture & Stack (`ADR-001`–`ADR-006`):** Full-Stack TypeScript (`React + Vite`, `Node.js v24 + Express + TypeScript`, built-in `node:sqlite`, `@google/genai`, `Vitest`, `ESLint max-lines: 100`, `Prettier LF`) organized as npm workspaces (`shared/`, `server/`, `client/`).
+**Status:** `v1.1.0 Release Ready` (`v1.0.0` 41/41 core sub-parts + `DVIE-01`–`DVIE-06` Dynamic Visual Intelligence Engine)  
+**Architecture & Stack (`ADR-001`–`ADR-007`):** Full-Stack TypeScript (`React + Vite`, `Node.js v24 + Express + TypeScript`, built-in `node:sqlite`, `@google/genai`, `Vitest`, `ESLint max-lines: 100`, `Prettier LF`) organized as npm workspaces (`shared/`, `server/`, `client/`) with zero additional packages added for DVIE.
 
 ---
 
@@ -14,6 +14,7 @@
 - **Verified Model Selection (`F-05`):** Dynamic `TopBar` selector populated from `GET /api/v1/models`, strictly allow-listing verified Free-Tier Flash models (`models/gemini-3.5-flash-lite` default, `models/gemini-3-flash-preview`, `models/gemini-3.1-flash-lite`).
 - **Safe Output Rendering & Thinking Accordion (`F-06`, `F-09`):** `react-markdown` + `remark-gfm` + `rehype-sanitize` XSS protection, `highlight.js/lib/core` AST-only syntax highlighting (zero `dangerouslySetInnerHTML`), 1-click **Copy**, and collapsed-by-default **"Thought process"** accordion (`F-09`) isolated from answer Markdown.
 - **Gemini-Inspired Shell & Resilience (`F-07`, `F-08`):** Responsive desktop (`≥1280px`) & mobile (`375px` drawer) UI, starter prompt chips, persistent Light/Dark theme, `helmet`/CORS, `express-rate-limit`, `30s` upstream timeouts, duplicate-submit lock, and non-destructive `ErrorBanner` Retry.
+- **Dynamic Visual Intelligence Engine (`DVIE-01`–`DVIE-06`, `ADR-007`):** Independent, non-fatal **Dual-Panel Visual Workspace** (`>=1024px` split, mobile `Chat`/`Visual` tabs, Fullscreen overlay), zero-dependency **Interactive SVG Graph** (cycle-safe layered DAG layout, zoom/pan/fit/reset, neighbor highlighting & inspector), **L1–L5 Hierarchy Explorer**, offline curated **Asset Cards**, live filesystem-backed **Verified Self-Architecture** (`GET /api/v1/dvie/self-architecture`), per-message **"View Visual"** revisit persisted in `message_visuals`, genuine state-driven **`AssistantStatusPill`**, and presentation-only **"Customize Interface"** modal (accent presets, pure-CSS GPU ambient backgrounds, Live Preview/Apply/Cancel/Reset, and Reduced Motion accessibility).
 - **Formally Deferred Stretch Items:** `F-10` (Canvas Side-Panel) and `F-11` (Local Tool Calling).
 
 ---
@@ -66,9 +67,9 @@ Open **`http://localhost:5173`** in a modern Chromium, Edge, or Firefox browser.
 | `npm run lint`                                                                                                        | ESLint across `shared`, `server`, `client` (`max-lines: 100`, zero `any`)             | `0` errors, `0` warnings    |
 | `npm run format:check`                                                                                                | Prettier LF formatting check                                                          | All matched files formatted |
 | `npm run typecheck`                                                                                                   | Strict `tsc --noEmit` across all 3 workspaces                                         | Clean (`0` errors)          |
-| `npm test`                                                                                                            | Full offline Vitest suite (`87` tests across `40` files; `5` live skipped)            | `87 passed \| 5 skipped`    |
+| `npm test`                                                                                                            | Full offline Vitest suite (`120` tests across `57` files; `6` live skipped)           | `120 passed \| 6 skipped`   |
 | `npm run build`                                                                                                       | Production `tsc` (`shared`, `server`) + `vite build` (`client`)                       | Clean (`0` chunk warnings)  |
-| `$env:RUN_LIVE_API_TESTS='1'; npm run test:live --workspace=@gemini-clone/server; Remove-Item Env:RUN_LIVE_API_TESTS` | Opt-in sequential live Gemini Developer API smoke suite (requires `<GEMINI_API_KEY>`) | `5 passed (5)`              |
+| `$env:RUN_LIVE_API_TESTS='1'; npm run test:live --workspace=@gemini-clone/server; Remove-Item Env:RUN_LIVE_API_TESTS` | Opt-in sequential live Gemini Developer API smoke suite (requires `<GEMINI_API_KEY>`) | `6 passed (6)`              |
 
 ---
 
@@ -83,24 +84,24 @@ Open **`http://localhost:5173`** in a modern Chromium, Edge, or Firefox browser.
 
 ## 5. Living Documentation & Academic Deliverables (`19` Docs inside `docs/`)
 
-|   # | Document                                                               | Purpose                                                                                                     |
-| --: | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-|   1 | [`docs/UNIVERSITY_PROMPT_REPORT.md`](docs/UNIVERSITY_PROMPT_REPORT.md) | **Deliverable #2:** Complete SCD Prompt Engineering & Governance Report (`PROMPT-001` → `PROMPT-019`).      |
-|   2 | [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md)                           | End-user guide for chat, multimodal uploads, models, Thinking accordion, theme & recovery.                  |
-|   3 | [`docs/TASK_CHECKLIST.md`](docs/TASK_CHECKLIST.md)                     | Master 10-phase execution & gate tracker (`1.1` → `10.3`).                                                  |
-|   4 | [`docs/SRS.md`](docs/SRS.md)                                           | Verified environment, Free-Tier API matrix, `FR-01`–`FR-14`, `NFR-01`–`NFR-08`, Risks `R-01`–`R-04`.        |
-|   5 | [`docs/FEATURE_CATALOGUE.md`](docs/FEATURE_CATALOGUE.md)               | Approved MVP (`F-01`–`F-08`), Stretch (`F-09` built; `F-10`/`F-11` deferred), Out-of-Scope (`F-12`–`F-16`). |
-|   6 | [`docs/RTM.md`](docs/RTM.md)                                           | Bidirectional Requirements Traceability Matrix (`FR`/`NFR` → features, tests & evidence).                   |
-|   7 | [`docs/ADRS.md`](docs/ADRS.md)                                         | Architecture Decision Records (`ADR-001`–`ADR-006`).                                                        |
-|   8 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                         | Layered Modular Monolith, reconciled SQLite schema, `server/uploads/` & context cap.                        |
-|   9 | [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md)                       | Reconciled `/api/v1` REST & `POST` SSE contracts (`meta`, `thinking`, `delta`, `title`, `done`, `error`).   |
-|  10 | [`docs/UML_DIAGRAMS.md`](docs/UML_DIAGRAMS.md)                         | 5 Mermaid UML diagrams (Use Case, Component, ERD/Class, Multimodal SSE & Regenerate sequences).             |
-|  11 | [`docs/SECURITY_AND_CONVENTIONS.md`](docs/SECURITY_AND_CONVENTIONS.md) | 7 OWASP Top 10/ASVS trust boundaries & locked `ADR-006` coding conventions.                                 |
-|  12 | [`docs/MODULAR_BLUEPRINT.md`](docs/MODULAR_BLUEPRINT.md)               | Workspaces map (`shared/`, `server/`, `client/`), acyclic DAG & `≤100` LOC split policy.                    |
-|  13 | [`docs/VERTICAL_SLICE_PLAN.md`](docs/VERTICAL_SLICE_PLAN.md)           | Vertical-slice backlog (`Slice 0A` → `Slice G`) & Mermaid dependency graph.                                 |
-|  14 | [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md)                               | Reconciled ISTQB risk-based test matrix, gate commands & 6-point blocking DoD.                              |
-|  15 | [`docs/QA_REPORT.md`](docs/QA_REPORT.md)                               | Phase 7 automated (`87/87`) + live (`5/5`) QA report, empirical CRUD/TTFC perf & closed `DEF-001`.          |
-|  16 | [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md)                     | Phase 8 OWASP 7-boundary audit, Git secret scan, `npm audit` triage & certified LOC audit.                  |
-|  17 | [`docs/ISO_25010_EVALUATION.md`](docs/ISO_25010_EVALUATION.md)         | ISO/IEC 25010 quality evaluation matrix backed by empirical QA & security evidence.                         |
-|  18 | [`docs/PROMPT_LOG.md`](docs/PROMPT_LOG.md)                             | Continuous secret-free prompt engineering & gate sign-off ledger.                                           |
-|  19 | [`docs/LOC_LEDGER.md`](docs/LOC_LEDGER.md)                             | Certified physical LOC ledger (`175/175` handwritten files `≤100` LOC, `0` violations).                     |
+|   # | Document                                                               | Purpose                                                                                                          |
+| --: | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+|   1 | [`docs/UNIVERSITY_PROMPT_REPORT.md`](docs/UNIVERSITY_PROMPT_REPORT.md) | **Deliverable #2:** Complete SCD Prompt Engineering & Governance Report (`PROMPT-001` → `PROMPT-027`, `v1.1.0`). |
+|   2 | [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md)                           | End-user guide for chat, multimodal uploads, models, Thinking accordion, DVIE workspace & Customize Interface.   |
+|   3 | [`docs/TASK_CHECKLIST.md`](docs/TASK_CHECKLIST.md)                     | Master 10-phase execution & gate tracker (`1.1` → `10.3`).                                                       |
+|   4 | [`docs/SRS.md`](docs/SRS.md)                                           | Verified environment, Free-Tier API matrix, `FR-01`–`FR-14`, `NFR-01`–`NFR-08`, Risks `R-01`–`R-04`.             |
+|   5 | [`docs/FEATURE_CATALOGUE.md`](docs/FEATURE_CATALOGUE.md)               | Approved MVP (`F-01`–`F-08`), Stretch (`F-09` built; `F-10`/`F-11` deferred), Out-of-Scope (`F-12`–`F-16`).      |
+|   6 | [`docs/RTM.md`](docs/RTM.md)                                           | Bidirectional Requirements Traceability Matrix (`FR`/`NFR` + `DVIE-01`–`DVIE-06` → tests & evidence).            |
+|   7 | [`docs/ADRS.md`](docs/ADRS.md)                                         | Architecture Decision Records (`ADR-001`–`ADR-007`, including zero-dep DVIE).                                    |
+|   8 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                         | Layered Modular Monolith, reconciled SQLite + `message_visuals` schema, `server/uploads/` & DVIE architecture.   |
+|   9 | [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md)                       | Reconciled `11` `/api/v1` REST & `POST` SSE contracts (incl. `visual_status`, `visual_plan` & DVIE endpoints).   |
+|  10 | [`docs/UML_DIAGRAMS.md`](docs/UML_DIAGRAMS.md)                         | 5 Mermaid UML diagrams (Use Case, Component, ERD/Class, Multimodal SSE & Regenerate sequences).                  |
+|  11 | [`docs/SECURITY_AND_CONVENTIONS.md`](docs/SECURITY_AND_CONVENTIONS.md) | 7 OWASP Top 10/ASVS trust boundaries & locked `ADR-006` coding conventions.                                      |
+|  12 | [`docs/MODULAR_BLUEPRINT.md`](docs/MODULAR_BLUEPRINT.md)               | Workspaces map (`shared/`, `server/`, `client/`), acyclic DAG & `≤100` LOC split policy.                         |
+|  13 | [`docs/VERTICAL_SLICE_PLAN.md`](docs/VERTICAL_SLICE_PLAN.md)           | Vertical-slice backlog (`Slice 0A` → `Slice G`) & Mermaid dependency graph.                                      |
+|  14 | [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md)                               | Reconciled ISTQB risk-based test matrix, gate commands & 6-point blocking DoD.                                   |
+|  15 | [`docs/QA_REPORT.md`](docs/QA_REPORT.md)                               | Phase 7 automated (`87/87`) + live (`5/5`) QA report, empirical CRUD/TTFC perf & closed `DEF-001`.               |
+|  16 | [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md)                     | Phase 8 OWASP 7-boundary audit, Git secret scan, `npm audit` triage & certified LOC audit.                       |
+|  17 | [`docs/ISO_25010_EVALUATION.md`](docs/ISO_25010_EVALUATION.md)         | ISO/IEC 25010 quality evaluation matrix backed by empirical QA & security evidence.                              |
+|  18 | [`docs/PROMPT_LOG.md`](docs/PROMPT_LOG.md)                             | Continuous secret-free prompt engineering & gate sign-off ledger.                                                |
+|  19 | [`docs/LOC_LEDGER.md`](docs/LOC_LEDGER.md)                             | Certified physical LOC ledger (`260/260` handwritten files `≤100` LOC, `0` violations).                          |

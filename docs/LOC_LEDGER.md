@@ -2,7 +2,7 @@
 
 **Policy (`ADR-006` / `3.1`):** Every tracked repository file is recorded with its exact verified physical line count (`[System.IO.File]::ReadAllLines()`). All `handwritten source`, `test source`, and `config` files MUST stay strictly `≤ 100` physical lines (ESLint `max-lines: 100` with `skipBlankLines: false, skipComments: false` enforced across `.ts`/`.tsx`). `package-lock.json` is tracked under prior Gate `3.4` / Gate `5.2` approval as a generated lockfile exception.
 
-**Last Verified:** 2026-12-20 (`DVIE-05` — "Customize Interface" Modal, Animated Ambient Backgrounds & Reduced Motion)  
+**Last Verified:** 2026-12-20 (`DVIE-06` — Final Regression QA, Security/LOC Audit, Docs Sync & `v1.1.0` Release Tag)  
 **Handwritten Source / Test / Config Violations (`> 100` LOC):** `0`
 
 ## Tracked File Audit (`281` Tracked Files)
@@ -14,7 +14,7 @@
 | `.gitignore` | `config` | 60 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `.prettierignore` | `config` | 8 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `.prettierrc` | `config` | 8 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `README.md` | `documentation` | 106 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `README.md` | `documentation` | 107 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `client/index.html` | `handwritten source` | 12 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/package.json` | `config` | 32 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/App.tsx` | `handwritten source` | 100 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -151,23 +151,23 @@
 | `client/vite.config.ts` | `config` | 45 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/vitest.config.ts` | `config` | 10 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `docs/ADRS.md` | `documentation` | 144 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/API_CONTRACTS.md` | `documentation` | 88 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/ARCHITECTURE.md` | `documentation` | 153 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/API_CONTRACTS.md` | `documentation` | 92 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/ARCHITECTURE.md` | `documentation` | 169 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/FEATURE_CATALOGUE.md` | `documentation` | 93 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/ISO_25010_EVALUATION.md` | `documentation` | 27 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/LOC_LEDGER.md` | `documentation` | 301 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/MODULAR_BLUEPRINT.md` | `documentation` | 105 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/PROMPT_LOG.md` | `documentation` | 199 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/PROMPT_LOG.md` | `documentation` | 204 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/QA_REPORT.md` | `documentation` | 149 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/RTM.md` | `documentation` | 39 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/RTM.md` | `documentation` | 50 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/SECURITY_AND_CONVENTIONS.md` | `documentation` | 50 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/SECURITY_AUDIT.md` | `documentation` | 95 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/SRS.md` | `documentation` | 62 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/TASK_CHECKLIST.md` | `documentation` | 52 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/TEST_PLAN.md` | `documentation` | 52 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/UML_DIAGRAMS.md` | `documentation` | 270 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/UNIVERSITY_PROMPT_REPORT.md` | `documentation` | 77 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/USER_MANUAL.md` | `documentation` | 63 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/UNIVERSITY_PROMPT_REPORT.md` | `documentation` | 84 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/USER_MANUAL.md` | `documentation` | 73 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/VERTICAL_SLICE_PLAN.md` | `documentation` | 48 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `eslint.config.mjs` | `config` | 53 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `package-lock.json` | `generated lockfile` | 8267 | Generated Exception | `USER-APPROVED GENERATED EXCEPTION (Gate 3.4 / Gate 5.2)` |
@@ -295,7 +295,7 @@
 
 - **Total Tracked Files:** `281` (`171` handwritten source, `69` test source, `20` config, `1` generated lockfile, `20` documentation)
 - **Handwritten Source / Test / Config Physical LOC:** `16003` (`11039` source + `4579` test + `385` config; max `100` LOC in `App.tsx`, `file-validator.ts`, `self-arch-builder.ts` & `NodeInspectorCard.tsx`; `0` violations)
-- **Documentation Physical LOC:** `2173` (`README.md` + `19` files in `docs/`)
+- **Documentation Physical LOC:** `2227` (`README.md` + `19` files in `docs/`)
 - **Generated Lockfile Physical LOC:** `8267` (`package-lock.json` — `USER-APPROVED GENERATED EXCEPTION (Gate 3.4 / Gate 5.2)`, untouched)
-- **Grand Total Physical LOC (All `281` Tracked Files):** `26443`
+- **Grand Total Physical LOC (All `281` Tracked Files):** `26497`
 - **Secret-Scan Status:** `PASS` (`0` real keys/tokens in source, docs, or `client/dist/`; `.env` absent; `.env.example` placeholder `<GEMINI_API_KEY>` only)

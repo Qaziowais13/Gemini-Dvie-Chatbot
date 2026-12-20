@@ -1,7 +1,7 @@
 # System Architecture Blueprint — Reconciled Release Architecture
 
-**Status:** Implemented & Verified (`2.1`–`9.1`) | **Stack:** Frozen Option A (Full-Stack TypeScript — `ADR-001`)  
-**Reconciliation Note (`9.1`):** Synchronized with the implemented codebase (`server/src/db/schema.ts`, `server/src/db/database.ts`, `server/src/ai/gemini-request-builder.ts`, `F-09` Thinking Summary).
+**Status:** Implemented & Verified (`2.1`–`v1.1.0`) | **Stack:** Frozen Option A (Full-Stack TypeScript — `ADR-001`, `ADR-007`)  
+**Reconciliation Note (`v1.1.0`):** Synchronized with `v1.0.0` core (`schema.ts`, `database.ts`, `gemini-request-builder.ts`, `F-09`) and `v1.1.0` Dynamic Visual Intelligence Engine (`server/src/dvie/`, `client/src/dvie/`, `message_visuals`).
 
 ---
 
@@ -151,3 +151,19 @@ CREATE INDEX IF NOT EXISTS idx_attachments_message_id
 - **Multimodal Part Assembly:** Attachment bytes are read from `server/uploads/<stored_name>` via `LocalUploadStore.readFileBase64` and encoded in memory to base64 `inlineData` parts (`{ inlineData: { mimeType, data } }`) strictly within the server/provider boundary (`stored_name` is never returned to the client).
 - **Strict Thought-Part Separation (`FR-12`, `F-09`):** `chunk-filter.ts` routes `part.thought === true` strictly into a separate `thinking` channel (`event: thinking` & `messages.thinking`) so internal thoughts never mix into visible answer Markdown (`event: delta` & `messages.content`). `thinkingConfig: { includeThoughts: true }` is enabled only for `models/gemini-3-flash-preview` when `maxOutputTokens` is unset or `≥256` (`DEF-001` fix).
 - **Verified Free-Tier Allow-List:** Only empirically verified `HTTP 200` models are callable: `models/gemini-3.5-flash-lite` (default), `models/gemini-3-flash-preview`, and `models/gemini-3.1-flash-lite`. Deprecated (`models/gemini-2.5-flash`, `404`) and zero-quota Free-Tier models/tools (`models/gemini-3.1-pro`, `google_search`, `429`) are rejected at runtime with `400 VALIDATION_ERROR`.
+
+---
+
+## 5. Dynamic Visual Intelligence Engine (`DVIE` — `ADR-007`, `v1.1.0`)
+
+DVIE extends the Layered Modular Monolith as an **isolated, strictly non-fatal subsystem** with **zero new npm packages** (`package-lock.json` unchanged):
+
+- **Isolated SQLite Table (`server/src/dvie/dvie-schema.ts`, `visual-repo.ts`):** `ensureVisualsTable(db)` runs idempotently inside `openDatabase`, creating `message_visuals` (`message_id TEXT PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE`, `plan_json TEXT NOT NULL`, `source_type TEXT NOT NULL`, `created_at TEXT NOT NULL`). Conversation deletion cascades visual cleanup automatically; core `messages` and `conversations` repositories remain decoupled.
+- **Optional Structured JSON Port (`IAiProvider.generateStructuredJson?`):** Implemented in `server/src/ai/gemini-json-runner.ts` using `@google/genai` `responseMimeType: 'application/json'` + `responseSchema`, reusing timeout/abort composition, `ErrorClassifier`, and the `MIN_THINKING_OUTPUT_TOKENS` guard.
+- **Non-Fatal Post-Reply SSE Pipeline (`server/src/dvie/`):** Triggered by `maybeApplyVisuals` in `stream-turn-helpers.ts` right after assistant persistence and before terminal `done`:
+  1. `visual-decision-engine.ts` skips greetings/trivial prompts (`0` extra AI calls) and routes self-architecture prompts to live filesystem-backed `repo-scanner.ts` + `self-arch-builder.ts` (`sourceType: 'verified_self_arch'`, `0` AI calls).
+  2. Technical/workflow prompts call `VisualPlannerService` → strict Zod & graph-integrity validation (`visual-plan-validator.ts`, `visual-plan-integrity.ts`, `1..24` nodes, `0..40` edges, unique IDs, valid endpoints) → offline curated `asset-resolver.ts` (zero external URLs) → `VisualRepo.save()` → SSE `visual_status` + `visual_plan`.
+  3. Any DVIE exception or schema failure is caught internally inside `DvieService`, emitting non-blocking `visual_status: 'unavailable'` so normal text chat never fails.
+- **Zero-Dependency Client Subsystem (`client/src/dvie/`):**
+  - Cycle-safe layered DAG SVG layout (`dag-depths.ts`, `dag-layout.ts`, `visual-graph-validator.ts`), pure SVG `viewBox` zoom/pan (`use-graph-viewport.ts`), `InteractiveGraphCanvas` + `NodeInspectorCard`, L1–L5 `HierarchyExplorer`, and offline `AssetCardsStrip`.
+  - Dual-panel host (`DvieWorkspaceHost` / `VisualWorkspacePanel`), race-safe `useDvieState` + per-message `"View Visual"` revisit, genuine state-driven `AssistantStatusPill`, and orthogonal presentation-only `CustomizeInterfaceModal` + pure-CSS GPU `AmbientBackground` (`localStorage['gemini-clone-ui-prefs']`, respecting `data-motion="reduced"` and `prefers-reduced-motion`).

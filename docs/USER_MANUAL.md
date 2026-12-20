@@ -61,3 +61,13 @@
 
 - **Theme Toggle:** Click the sun/moon icon in the Top Bar to switch between Light and Dark themes. Your preference is stored in `localStorage` (`gemini-clone-theme`) and persists across reloads.
 - **Non-Destructive Error Recovery:** If an upstream `429` rate limit, `504` timeout, `422` safety block, or validation error occurs, a dismissible **Error Banner** explains the issue cleanly (with zero stack traces or secret leaks), preserves your typed draft in the composer, and offers a **Retry** button for retryable errors.
+
+---
+
+## 7. Dynamic Visual Intelligence Engine (DVIE) & Customize Interface (`v1.1.0`)
+
+- **Dual-Panel Visual Workspace:** Click **Visuals** in the Top Bar (or ask an architecture/workflow/pipeline question) to open the visual workspace beside the chat (`≥1024px` split view; compact **Chat / Visual** tabs below `1024px`; click the expand icon for Fullscreen and press **`Esc`** to exit).
+- **Live Assistant Status Pill:** The Top Bar status pill reflects real stream and visual synthesis states (`Idle`, `Processing...`, `Responding...`, `Building visual...`, `Ready`, `Error`).
+- **Visualization Modes & Views:** Switch between **`Auto`** (visualizes architectural/technical prompts and skips casual greetings), **`Explore`** (richer structural diagrams), or **`Off`** (text-only). Inside the panel, switch across **Graph** (drag to pan, scroll/buttons to zoom, Fit/Reset, click or press `Enter` on nodes for highlighted edges & details, `Esc` to clear), **Hierarchy** (collapsible L1–L5 levels, Overview/Detail density toggle, breadcrumbs), and **Assets** (curated component cards).
+- **App Architecture & Per-Message Revisit:** Click **App Architecture** in the visual panel header at any time to inspect the live verified repository architecture (`GET /api/v1/dvie/self-architecture`). Every assistant message with a saved visual displays a **View Visual** button so you can switch back to earlier diagrams seamlessly—even after reloading the conversation.
+- **Customize Interface (Presentation-Only):** Click **Customize** in the Top Bar to choose accent color presets (`Gemini Blue`, `Aurora Violet`, `Cyber Cyan`, `Emerald`), pure-CSS ambient backgrounds (`None`, `Gradient`, `Aurora`, `Particles`, `Grid`), intensity (`20%–100%`), animation speed, optional floating geometric shapes/particles, and **Reduced Motion** (`Full`, `Subtle`, `Reduced`). Changes preview live immediately; click **Apply** to save (`gemini-clone-ui-prefs`), **Cancel** (or `Esc`) to revert unsaved edits, or **Reset to Default** to restore baseline styling.

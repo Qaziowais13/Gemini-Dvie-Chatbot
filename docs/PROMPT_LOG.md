@@ -47,7 +47,8 @@
 | `PROMPT-023` | `DVIE-02` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-024` | `DVIE-03` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-025` | `DVIE-04` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-026` | `DVIE-05` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-026` | `DVIE-05` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-027` | `DVIE-06` | Antigravity Builder → Release Closure (`v1.1.0`) | `APPROVED & ACHIEVED` | 2026-12-20 |
 
 ---
 
@@ -194,6 +195,10 @@
 - **Objective:** Wire DVIE into the live app as an independent fail-safe dual-panel workspace: dispatch optional SSE `visual_status` & `visual_plan` frames in `sse-dispatcher.ts` + stream hooks (with optional non-default `dvieMode`), add `dvie-api.ts`, race-safe `use-dvie-loader.ts` + `use-dvie-state.ts` + `dvie-state-helpers.ts`, genuine state-driven `AssistantStatusPill.tsx`, `DvieTopBarActions.tsx`, `VisualPanelHeader.tsx`, `VisualPanelBody.tsx`, `VisualWorkspacePanel.tsx`, `DvieWorkspaceHost.tsx`, `DvieAppWorkspace.tsx`, modular `dvie/styles/dvie-{layout,panel,status}.css`, extract `UserBubble.tsx` from `MessageBubble.tsx`, add per-message `"View Visual"` revisit chip, add `rightActions?` (`TopBar`) and `visualPanel?` (`AppShell`) slots, and add modular workspace/integration/SSE tests.
 - **Verified Output:** Atomic commit `b8ff2ae` (`267` tracked files, `246/246` handwritten files `≤100` LOC, `114/114` offline tests green, `0` new packages, `0` secrets). Approved by Gemini Review & User Gate.
 
-### `PROMPT-026` — `DVIE-05`: "Customize Interface" Modal, Animated Ambient Backgrounds & Reduced Motion (`IN PROGRESS`)
+### `PROMPT-026` — `DVIE-05`: "Customize Interface" Modal, Animated Ambient Backgrounds & Reduced Motion (`APPROVED & ACHIEVED`)
 - **Objective:** Build presentation-only "Customize Interface" experience orthogonal to Light/Dark `data-theme`: schema-validated `interface-prefs.ts` (`localStorage['gemini-clone-ui-prefs']`), reactive `interface-prefs-store.ts`, preview/apply/cancel/reset `use-interface-prefs.ts`, pure-CSS GPU `AmbientBackground.tsx` (`none`/`gradient`/`aurora`/`particles`/`grid` + floating shapes + `prefers-reduced-motion` / `data-motion="reduced"`), accessible `CustomizeInterfaceModal.tsx` + `CustomizeControls.tsx` + `CustomizeAppearanceControls.tsx`, orthogonal CSS (`dvie-theme.css`, `dvie-ambient.css`, `dvie-ambient-fx.css`, `dvie-customize.css`), `AppShell`/`DvieWorkspaceHost` `backgroundLayer?` slots + `DvieTopBarActions` trigger, and 3 modular test suites.
-- **Constraints Applied:** Zero new packages (`package-lock.json` untouched); zero edits to `App.tsx`, `server/`, `shared/`, `use-chat-stream.ts`, `PromptComposer.tsx`, `attachments.css`, `messages.css`, `use-conversations.ts`, or `use-theme.ts`; strict `≤100` physical LOC on all `260/260` handwritten files; `120/120` offline tests green; zero `dangerouslySetInnerHTML`; zero secrets.
+- **Verified Output:** Atomic commit `f8ad501` (`281` tracked files, `260/260` handwritten files `≤100` LOC, `120/120` offline tests green, `0` new packages, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `PROMPT-027` — `DVIE-06`: Final Regression QA, Security/LOC Audit, Docs Sync & `v1.1.0` Release Tag (`APPROVED & ACHIEVED`)
+- **Objective:** Execute full `v1.1.0` regression verification (`lint`, `format:check`, `typecheck`, `120/120` offline tests, `vite build`, `6/6` sequential live Gemini smoke proofs), full Git history/HEAD/`client/dist/` secret scan, static hygiene & circular import check, certified `260/260` `≤100` physical LOC audit, docs-only `v1.1.0` synchronization (`README.md`, `ARCHITECTURE.md`, `API_CONTRACTS.md`, `USER_MANUAL.md`, `RTM.md`, `PROMPT_LOG.md`, `UNIVERSITY_PROMPT_REPORT.md`, `LOC_LEDGER.md`), closure commit, and annotated Git tag **`v1.1.0`**.
+- **Constraints Applied:** Docs only (`0` code/package edits); zero fabricated metrics (user's live interactive browser walkthrough noted honestly as `READY / USER-SIDE PRE-DEMO CHECKLIST`); `0` real secrets; `0` runtime circular imports (`2` compile-time `import type` refs documented transparently); `0` LOC violations & `0` ledger mismatches.

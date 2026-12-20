@@ -1,11 +1,11 @@
 # API & Streaming Contracts — `/api/v1` (Reconciled Release Specification)
 
-**Status:** Implemented & Verified (`2.3`–`9.1` / `ADR-004`) | **Base Path:** `/api/v1`  
-**Transport:** REST JSON (`application/json`) for resource operations; `POST` Server-Sent Events (`text/event-stream`) for streaming generation and regeneration; `multipart/form-data` for multimodal message uploads.
+**Status:** Implemented & Verified (`2.3`–`v1.1.0` / `ADR-004`, `ADR-007`) | **Base Path:** `/api/v1`  
+**Transport:** REST JSON (`application/json`) for resource & DVIE read operations; `POST` Server-Sent Events (`text/event-stream`) for streaming generation, regeneration, and non-fatal DVIE visual side-channel events; `multipart/form-data` for multimodal message uploads.
 
 ---
 
-## 1. Endpoint Catalogue (9 `/api/v1` Endpoints)
+## 1. Endpoint Catalogue (11 `/api/v1` Endpoints)
 
 | # | Method & Path | Request Payload | Success Response | Purpose |
 |---|---|---|---|---|
@@ -16,8 +16,10 @@
 | **5** | `GET /api/v1/conversations/:id` | Path param `:id` (UUID) | `200 OK` `{ conversation, messages: Message[] }` | Loads conversation metadata, ordered turns (including optional `Message.thinking`), and safe attachment metadata (no `stored_name` or disk paths). |
 | **6** | `PATCH /api/v1/conversations/:id` | `{ title?: string, modelId?: VerifiedModelId }` | `200 OK` `{ conversation: Conversation }` | Updates conversation title (trimmed `1..60` chars) and/or verified active model. |
 | **7** | `DELETE /api/v1/conversations/:id` | Path param `:id` (UUID) | `204 No Content` | Cascade-deletes conversation, messages, attachment records, and associated files in `server/uploads/`. |
-| **8** | `POST /api/v1/conversations/:id/messages/stream` | `multipart/form-data`: `content` (string), `modelId?`, `files[]` (`≤3`, `≤10 MB` each, PNG/JPEG/WEBP/PDF) — or JSON `{ content, modelId? }` | `200 OK` (`text/event-stream`) | Validates payload/magic bytes before flushing SSE headers, saves user turn & uploads, streams assistant `thinking`/`delta` via SSE, auto-titles on Turn 1, and persists final status. |
+| **8** | `POST /api/v1/conversations/:id/messages/stream` | `multipart/form-data`: `content` (string), `modelId?`, `dvieMode?` (`'auto'\|'explore'\|'off'`), `files[]` (`≤3`, `≤10 MB` each, PNG/JPEG/WEBP/PDF) — or JSON `{ content, modelId?, dvieMode? }` | `200 OK` (`text/event-stream`) | Validates payload/magic bytes before flushing SSE headers, saves user turn & uploads, streams assistant `thinking`/`delta` via SSE, auto-titles on Turn 1, optionally emits non-fatal `visual_status`/`visual_plan`, and persists final status. |
 | **9** | `POST /api/v1/conversations/:id/regenerate` | `{ modelId?: VerifiedModelId }` | `200 OK` (`text/event-stream`) | Replaces trailing assistant reply for the latest user turn, reloads latest `20` non-error turns, and streams a fresh response over SSE. |
+| **10** | `GET /api/v1/dvie/self-architecture` | None | `200 OK` `{ visual: VisualPlan }` | Scans live repository `shared/src`, `server/src`, and `client/src` directories on disk to return a verified L1–L4 `VisualPlan` (`sourceType: 'verified_self_arch'`). |
+| **11** | `GET /api/v1/conversations/:id/visuals` | Path param `:id` (UUID) | `200 OK` `{ visuals: SavedMessageVisual[] }` | Returns persisted per-message DVIE `VisualPlan` records for the conversation (`400` bad UUID, `404` unknown conversation). |
 
 ### Key Payload Invariants
 - All `:id` parameters MUST validate as UUID (`400 VALIDATION_ERROR` otherwise).
@@ -46,6 +48,8 @@ Each frame uses standard SSE formatting (`event: <name>\ndata: <JSON>\n\n`):
 | **`thinking`** | Optional `0..N` events (`F-09`) | `{ "messageId": "uuid", "text": "thought summary chunk" }` (`SseThinkingEvent`) | Emits separated `part.thought === true` text strictly for the collapsed-by-default Thinking Summary accordion (persisted to `messages.thinking`; never appended to `messages.content`). |
 | **`delta`** | `0..N` incremental events | `{ "messageId": "uuid", "text": "incremental chunk" }` | Emits non-empty visible answer text only (`part.thought === true` excluded). |
 | **`title`** | Optional (Turn 1 only) | `{ "conversationId": "uuid", "title": "Concise Chat Title" }` | Emitted after Turn-1 auto-titling (`TitleService` + deterministic `429`/timeout fallback) updates `conversations.title`. |
+| **`visual_status`** | Optional (`DVIE` side-channel, before `done`) | `{ "messageId": "uuid", "stage": "analyzing" \| "planning" \| "building_graph" \| "resolving_assets" \| "ready" \| "skipped" \| "unavailable", "label": "..." }` (`SseVisualStatusEvent`) | Reports real DVIE synthesis stages or non-blocking `'unavailable'` fallback without ever aborting or corrupting text chat. |
+| **`visual_plan`** | Optional (`DVIE` side-channel, before `done`) | `{ "messageId": "uuid", "visual": VisualPlan }` (`SseVisualPlanEvent`) | Delivers validated L1–L5 node/edge/hierarchy/asset `VisualPlan` persisted in `message_visuals` for immediate dual-panel rendering and later revisit. |
 | **`done`** | Terminal success/stop event | `{ "messageId": "uuid", "status": "completed", "usage": { "promptTokens": 42, "outputTokens": 128, "tokenCount": 170 } }` | Signals clean stream completion (`'completed'` / `'complete'` / `'stopped'`) and final token usage. |
 | **`error`** | Terminal post-header failure | `{ "code": "RATE_LIMITED", "message": "...", "retryable": true }` (`SseErrorEvent`) | Emitted if an error occurs after SSE headers are flushed; non-empty partial text is persisted as `status='stopped'`. |
 
