@@ -2,6 +2,7 @@ import { VISUAL_KINDS, VISUAL_SOURCE_TYPES, type VisualPlan } from '@gemini-clon
 import { z } from 'zod';
 import { isAllowedAssetKey } from './asset-resolver.js';
 import { checkVisualPlanIntegrity } from './visual-plan-integrity.js';
+import { normalizeRawVisualPlan } from './visual-plan-normalizer.js';
 
 const levelNumSchema = z.union([
   z.literal(1),
@@ -77,5 +78,5 @@ export function validateVisualPlan(input: unknown): VisualPlan {
 
 export function parseAndValidateVisualPlan(rawJson: string): VisualPlan {
   const parsed: unknown = JSON.parse(rawJson);
-  return validateVisualPlan(parsed);
+  return validateVisualPlan(normalizeRawVisualPlan(parsed));
 }

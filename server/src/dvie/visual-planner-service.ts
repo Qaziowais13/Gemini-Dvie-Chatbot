@@ -54,7 +54,7 @@ export class VisualPlannerService implements IVisualPlannerService {
         systemInstruction: VISUAL_PLANNER_SYSTEM_PROMPT,
         prompt: buildPlannerPrompt(input),
         responseSchema: VISUAL_PLAN_RESPONSE_SCHEMA,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 4096,
       },
       signal,
     );

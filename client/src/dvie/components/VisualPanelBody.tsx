@@ -39,7 +39,16 @@ export function VisualPanelBody({
           <AlertCircle size={14} aria-hidden="true" />
           <span>
             {visualStageLabel ||
-              'Visual synthesis unavailable for this reply. Text chat remains active.'}
+              'Visual unavailable for the latest reply — text answer is complete.'}
+          </span>
+        </div>
+      ) : null}
+      {visualStage === 'skipped' && activeVisual ? (
+        <div className="dvie-unavailable-banner" role="status">
+          <AlertCircle size={14} aria-hidden="true" />
+          <span>
+            Latest reply is text-only — switch to Explore or ask for a diagram to generate a new
+            visual.
           </span>
         </div>
       ) : null}

@@ -2,7 +2,7 @@ import type { Message } from '@gemini-clone/shared';
 import type { AiContentPart, AiInlineDataPart, AiTurn } from '../ai/ai-provider.js';
 
 export const SYSTEM_INSTRUCTION =
-  'You are a helpful, accurate, and concise AI assistant. Answer clearly using Markdown when helpful.';
+  'You are a helpful, accurate, and concise AI assistant. Answer clearly using Markdown when helpful. This application includes a built-in interactive Visual Workspace side panel that automatically renders structured diagrams alongside your reply when users ask for diagrams, flows, hierarchies, or architectures—provide a clear structured Markdown explanation instead of generating raw HTML/JS dashboard pages or claiming visuals cannot be shown.';
 
 export const MAX_CONTEXT_MESSAGES = 20;
 

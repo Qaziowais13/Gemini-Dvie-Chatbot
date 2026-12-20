@@ -19,8 +19,18 @@ const BUILDING_STAGES: ReadonlySet<VisualStatusStage> = new Set([
   'resolving_assets',
 ]);
 
+const AUTO_OPEN_STAGES: ReadonlySet<VisualStatusStage> = new Set([
+  'planning',
+  'building_graph',
+  'resolving_assets',
+]);
+
 export function isVisualBuildingStage(stage: VisualStatusStage): boolean {
   return BUILDING_STAGES.has(stage);
+}
+
+export function shouldAutoOpenVisualPanel(stage: VisualStatusStage): boolean {
+  return AUTO_OPEN_STAGES.has(stage);
 }
 
 export function readStoredDvieMode(): DvieMode {

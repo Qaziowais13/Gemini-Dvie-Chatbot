@@ -49,6 +49,8 @@
 | `PROMPT-025` | `DVIE-04` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-026` | `DVIE-05` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-027` | `DVIE-06` | Antigravity Builder → Release Closure (`v1.1.0`) | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-028` | `DEF-002` Audit | Antigravity Builder (Read-Only Diagnosis) | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-029` | `DEF-002` (`v1.1.1`) | Antigravity Builder → Patch Release (`v1.1.1`) | `APPROVED & ACHIEVED` | 2026-12-20 |
 
 ---
 
@@ -201,4 +203,12 @@
 
 ### `PROMPT-027` — `DVIE-06`: Final Regression QA, Security/LOC Audit, Docs Sync & `v1.1.0` Release Tag (`APPROVED & ACHIEVED`)
 - **Objective:** Execute full `v1.1.0` regression verification (`lint`, `format:check`, `typecheck`, `120/120` offline tests, `vite build`, `6/6` sequential live Gemini smoke proofs), full Git history/HEAD/`client/dist/` secret scan, static hygiene & circular import check, certified `260/260` `≤100` physical LOC audit, docs-only `v1.1.0` synchronization (`README.md`, `ARCHITECTURE.md`, `API_CONTRACTS.md`, `USER_MANUAL.md`, `RTM.md`, `PROMPT_LOG.md`, `UNIVERSITY_PROMPT_REPORT.md`, `LOC_LEDGER.md`), closure commit, and annotated Git tag **`v1.1.0`**.
-- **Constraints Applied:** Docs only (`0` code/package edits); zero fabricated metrics (user's live interactive browser walkthrough noted honestly as `READY / USER-SIDE PRE-DEMO CHECKLIST`); `0` real secrets; `0` runtime circular imports (`2` compile-time `import type` refs documented transparently); `0` LOC violations & `0` ledger mismatches.
+- **Verified Output:** Atomic commit `84bb1ad` tagged `v1.1.0` (`281` tracked files, `260/260` handwritten files `≤100` LOC, `120/120` offline + `6/6` live tests green, `0` real secrets, `0` runtime circular imports). Approved by Gemini Review & User Gate.
+
+### `PROMPT-028` — `DEF-002` Investigation (Read-Only): Why "Human Circulatory System" Did Not Render in DVIE (`APPROVED & ACHIEVED`)
+- **Objective:** Evidence-based read-only diagnosis of why the circulatory-system prompt and follow-up visual request skipped visualization in default `'auto'` mode and left stale `App Architecture` visible while Gemini generated raw HTML in chat.
+- **Verified Output:** Zero files touched (`git status` clean); proved `decideVisualization(prompt, 'auto')` returned `shouldVisualize: false` on both prompts due to software-only stems, `use-dvie-state.ts` auto-opened on `'analyzing'` without a `'skipped'` notice over stale `SELF_ARCH_KEY`, `SYSTEM_INSTRUCTION` lacked DVIE awareness, `server/data/gemini-clone.sqlite` had `0` `message_visuals` rows, and live `VisualPlannerService` already produced a valid circulatory plan when invoked.
+
+### `PROMPT-029` — `DEF-002` Patch (`v1.1.1`): Fix DVIE Decision Engine, Plan Normalizer, Stale Panel UX & System Prompt (`APPROVED & ACHIEVED`)
+- **Objective:** Broaden `visual-decision-engine.ts` with explicit visual-intent + general scientific/flow word stems while keeping greetings/math skipped and `isSelfArchitecture` strict; add `visual-plan-normalizer.ts` before strict Zod validation + raise `maxOutputTokens` to `4096`; inform `SYSTEM_INSTRUCTION` in `context-assembler.ts` about the built-in Visual Workspace; stop auto-opening panel on `'analyzing'` (`shouldAutoOpenVisualPanel`) and display a clear `'skipped'` notice over stale visuals in `VisualPanelBody.tsx`; add regression tests, verify live `mode: 'auto'` Circulatory System proof (`"Human Circulatory System Pathway"`, `5` nodes, `5` edges, `3` levels), commit cleanly, and tag **`v1.1.1`**.
+- **Constraints Applied:** Zero new packages (`package-lock.json` untouched); strict `≤100` physical LOC on all `262/262` handwritten files; `123/123` offline tests + live auto-mode proof green; zero `dangerouslySetInnerHTML`; zero secrets.

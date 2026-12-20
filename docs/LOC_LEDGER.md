@@ -2,10 +2,10 @@
 
 **Policy (`ADR-006` / `3.1`):** Every tracked repository file is recorded with its exact verified physical line count (`[System.IO.File]::ReadAllLines()`). All `handwritten source`, `test source`, and `config` files MUST stay strictly `≤ 100` physical lines (ESLint `max-lines: 100` with `skipBlankLines: false, skipComments: false` enforced across `.ts`/`.tsx`). `package-lock.json` is tracked under prior Gate `3.4` / Gate `5.2` approval as a generated lockfile exception.
 
-**Last Verified:** 2026-12-20 (`DVIE-06` — Final Regression QA, Security/LOC Audit, Docs Sync & `v1.1.0` Release Tag)  
+**Last Verified:** 2026-12-20 (`DEF-002` / `v1.1.1` — DVIE Decision Engine, Plan Normalizer, Stale Panel UX & System Prompt Fix)  
 **Handwritten Source / Test / Config Violations (`> 100` LOC):** `0`
 
-## Tracked File Audit (`281` Tracked Files)
+## Tracked File Audit (`283` Tracked Files)
 
 | File Path | Category | Physical LOC | Applicable Policy | Compliance Status |
 |---|---|---:|---|---|
@@ -55,10 +55,10 @@
 | `client/src/dvie/components/HierarchyLevelGroup.tsx` | `handwritten source` | 68 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/InteractiveGraphCanvas.tsx` | `handwritten source` | 95 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/NodeInspectorCard.tsx` | `handwritten source` | 100 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `client/src/dvie/components/VisualPanelBody.tsx` | `handwritten source` | 78 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie/components/VisualPanelBody.tsx` | `handwritten source` | 87 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/VisualPanelHeader.tsx` | `handwritten source` | 81 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/VisualWorkspacePanel.tsx` | `handwritten source` | 85 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `client/src/dvie/hooks/dvie-state-helpers.ts` | `handwritten source` | 68 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie/hooks/dvie-state-helpers.ts` | `handwritten source` | 78 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/hooks/use-dvie-loader.ts` | `handwritten source` | 86 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/hooks/use-dvie-state.ts` | `handwritten source` | 91 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/hooks/use-graph-viewport.ts` | `handwritten source` | 88 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -131,6 +131,7 @@
 | `client/tests/customize-interface.test.tsx` | `test source` | 62 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/dag-layout.unit.test.ts` | `test source` | 71 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/dvie-integration.test.tsx` | `test source` | 96 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/tests/dvie-stale-state.test.tsx` | `test source` | 57 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/dvie-workspace.test.tsx` | `test source` | 71 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/error-banner.test.tsx` | `test source` | 34 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/error-recovery.test.tsx` | `test source` | 97 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -155,9 +156,9 @@
 | `docs/ARCHITECTURE.md` | `documentation` | 169 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/FEATURE_CATALOGUE.md` | `documentation` | 93 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/ISO_25010_EVALUATION.md` | `documentation` | 27 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/LOC_LEDGER.md` | `documentation` | 301 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/LOC_LEDGER.md` | `documentation` | 303 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/MODULAR_BLUEPRINT.md` | `documentation` | 105 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/PROMPT_LOG.md` | `documentation` | 204 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/PROMPT_LOG.md` | `documentation` | 214 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/QA_REPORT.md` | `documentation` | 149 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/RTM.md` | `documentation` | 50 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/SECURITY_AND_CONVENTIONS.md` | `documentation` | 50 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
@@ -198,10 +199,11 @@
 | `server/src/dvie/repo-scanner.ts` | `handwritten source` | 82 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/src/dvie/self-arch-builder.ts` | `handwritten source` | 100 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/src/dvie/self-arch-metadata.ts` | `handwritten source` | 65 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `server/src/dvie/visual-decision-engine.ts` | `handwritten source` | 86 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `server/src/dvie/visual-decision-engine.ts` | `handwritten source` | 100 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/src/dvie/visual-interfaces.ts` | `handwritten source` | 7 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/src/dvie/visual-plan-integrity.ts` | `handwritten source` | 44 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `server/src/dvie/visual-plan-validator.ts` | `handwritten source` | 81 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `server/src/dvie/visual-plan-normalizer.ts` | `handwritten source` | 96 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `server/src/dvie/visual-plan-validator.ts` | `handwritten source` | 82 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/src/dvie/visual-planner-schema.ts` | `handwritten source` | 85 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/src/dvie/visual-planner-service.ts` | `handwritten source` | 70 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/src/dvie/visual-repo.ts` | `handwritten source` | 77 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -271,8 +273,8 @@
 | `server/tests/thinking-stream.api.test.ts` | `test source` | 79 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/tests/title-service.unit.test.ts` | `test source` | 53 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/tests/upload-store.unit.test.ts` | `test source` | 59 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `server/tests/visual-decision-engine.unit.test.ts` | `test source` | 46 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `server/tests/visual-plan-validator.unit.test.ts` | `test source` | 79 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `server/tests/visual-decision-engine.unit.test.ts` | `test source` | 68 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `server/tests/visual-plan-validator.unit.test.ts` | `test source` | 97 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/tests/visual-repo.unit.test.ts` | `test source` | 89 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/tsconfig.build.json` | `config` | 7 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/tsconfig.json` | `config` | 9 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -293,9 +295,9 @@
 
 ## Summary Totals
 
-- **Total Tracked Files:** `281` (`171` handwritten source, `69` test source, `20` config, `1` generated lockfile, `20` documentation)
-- **Handwritten Source / Test / Config Physical LOC:** `16003` (`11039` source + `4579` test + `385` config; max `100` LOC in `App.tsx`, `file-validator.ts`, `self-arch-builder.ts` & `NodeInspectorCard.tsx`; `0` violations)
-- **Documentation Physical LOC:** `2227` (`README.md` + `19` files in `docs/`)
+- **Total Tracked Files:** `283` (`172` handwritten source, `70` test source, `20` config, `1` generated lockfile, `20` documentation)
+- **Handwritten Source / Test / Config Physical LOC:** `16230` (`11169` source + `4676` test + `385` config; max `100` LOC in `App.tsx`, `file-validator.ts`, `self-arch-builder.ts`, `visual-decision-engine.ts` & `NodeInspectorCard.tsx`; `0` violations)
+- **Documentation Physical LOC:** `2239` (`README.md` + `19` files in `docs/`)
 - **Generated Lockfile Physical LOC:** `8267` (`package-lock.json` — `USER-APPROVED GENERATED EXCEPTION (Gate 3.4 / Gate 5.2)`, untouched)
-- **Grand Total Physical LOC (All `281` Tracked Files):** `26497`
+- **Grand Total Physical LOC (All `283` Tracked Files):** `26736`
 - **Secret-Scan Status:** `PASS` (`0` real keys/tokens in source, docs, or `client/dist/`; `.env` absent; `.env.example` placeholder `<GEMINI_API_KEY>` only)

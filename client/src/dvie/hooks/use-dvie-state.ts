@@ -30,7 +30,7 @@ export function useDvieState(activeConversationId: string | null) {
 
   const handleVisualStatus = useCallback((evt: SseVisualStatusEvent) => {
     setStatus({ stage: evt.stage, label: evt.label });
-    if (helpers.isVisualBuildingStage(evt.stage)) setPanelOpen(true);
+    if (helpers.shouldAutoOpenVisualPanel(evt.stage)) setPanelOpen(true);
   }, []);
 
   const handleVisualPlan = useCallback((evt: SseVisualPlanEvent) => {

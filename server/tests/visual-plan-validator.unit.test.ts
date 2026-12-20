@@ -74,6 +74,24 @@ describe('visual-plan-validator', () => {
       summary: 'Summary',
       assetKey: 'box',
     }));
+    expect(tooMany.nodes).toHaveLength(25);
     expect(() => validateVisualPlan(tooMany)).toThrow();
+  });
+
+  it('normalizes empty parentId, null relatedNodeId, and over-length summary before Zod validation', () => {
+    const drifted = {
+      ...makeValidPlan(),
+      summary: 'A'.repeat(360),
+      nodes: [
+        { ...makeValidPlan().nodes[0]!, parentId: '', summary: 'B'.repeat(280) },
+        { ...makeValidPlan().nodes[1]!, parentId: 'n1' },
+      ],
+      assets: [{ ...makeValidPlan().assets[0]!, relatedNodeId: null }],
+    };
+    const normalized = parseAndValidateVisualPlan(JSON.stringify(drifted));
+    expect(normalized.summary.length).toBeLessThanOrEqual(320);
+    expect(normalized.nodes[0]?.parentId).toBeUndefined();
+    expect(normalized.nodes[0]?.summary.length).toBeLessThanOrEqual(240);
+    expect(normalized.assets[0]?.relatedNodeId).toBeUndefined();
   });
 });
