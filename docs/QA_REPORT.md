@@ -1,9 +1,9 @@
 # Phase 7 Quality Assurance, Acceptance & Empirical Performance Report
 
 **Date:** 2026-12-20  
-**Evaluated Commit:** `47fa978` (branch `main`, clean working tree — `0` application/test source files modified)  
+**Evaluated Commits:** `47fa978` (initial `7.1`–`7.3` audit) → **`7.4` `DEF-001` remediation** (branch `main`, verified live & offline)  
 **Environment:** Windows 11 (`NT 10.0.26300.0`), PowerShell `5.1.26100.9818`, Node.js `v24.14.1`, npm `11.11.0`, Git `2.56.0.windows.4`  
-**Scope:** Sub-Parts `7.1` (Full Automated + Gated Live Suite), `7.2` (RTM Acceptance & OWASP/Boundary Audit), `7.3` (Empirical Performance & Bundle Breakdown)
+**Scope:** Sub-Parts `7.1` (Full Automated + Gated Live Suite), `7.2` (RTM Acceptance & OWASP/Boundary Audit), `7.3` (Empirical Performance & Bundle Breakdown), `7.4` (`DEF-001` Remediation & Re-Verification)
 
 ---
 
@@ -11,35 +11,35 @@
 
 | Dimension | Result | Evidence Summary |
 |---|---|---|
-| **Offline Automated Suite (`7.1`)** | **PASS** | `84/84` offline Vitest tests passed across `39` test files (`5` live smoke tests properly skipped by default); `lint`, `format:check`, `typecheck`, and `build` all exited `0` with `0` warnings. |
-| **Gated Live API Suite (`7.1`)** | **PARTIAL (`4/5`)** | `4/5` live test files passed (`multimodal-live`, `chat-live`, `gemini-live`, `thinking-live`); `1` failed (`multi-model-live.smoke.test.ts` — logged as **`DEF-001`**, Medium severity). |
+| **Offline Automated Suite (`7.1` / `7.4`)** | **PASS** | **`87/87` offline Vitest tests** passed across `40` active test files (`5` live smoke tests skipped by default); `lint`, `format:check`, `typecheck`, and `build` all exited `0` with `0` warnings. |
+| **Gated Live API Suite (`7.1` → `7.4`)** | **PASS (`5/5`)** | Initial `7.1` run passed `4/5` and caught `DEF-001`. Following `7.4` remediation, **all `5/5` sequential live tests passed** (`17.01s`), verifying all 3 Flash models, PNG/PDF multimodal, auto-title, SSE streaming, and thinking probe. |
 | **Empirical Performance (`7.3`)** | **PASS (w/ Cold-Start Note)** | File-backed SQLite CRUD medians: `1.26 ms – 3.07 ms` (target `≤300 ms`). Live `models/gemini-3.5-flash-lite` SSE TTFC: 3-turn median **`2277.62 ms` (`2.28 s`)**, 4-run combined median **`2503.17 ms` (`2.50 s`)** (target `≤3.0 s`; 1 cold-start spike `4981.06 ms` observed). |
-| **Security, Secret & LOC Hygiene** | **PASS** | `DOT_ENV_EXISTS=False`, `TRACKED_SECRET_MATCHES=0`, `CLIENT_DIST_SECRET_MATCHES=0`, `DANGEROUS_INNER_HTML_MATCHES=0`, `174/174` handwritten files `≤100` physical LOC (`0` violations). |
-| **Defects Identified** | **`1 Medium` (`0` Crit / `0` High)** | **`DEF-001`:** `multi-model-live.smoke.test.ts` passes `maxOutputTokens: 32` to thinking-enabled `models/gemini-3-flash-preview`, exhausting budget on thinking tokens before emitting visible text. |
+| **Security, Secret & LOC Hygiene** | **PASS** | `DOT_ENV_EXISTS=False`, `TRACKED_SECRET_MATCHES=0`, `CLIENT_DIST_SECRET_MATCHES=0`, `DANGEROUS_INNER_HTML_MATCHES=0`, `175/175` handwritten files `≤100` physical LOC (`0` violations). |
+| **Defects Identified** | **`0 Open` (`1 Closed`)** | **`DEF-001`** (Medium) **`CLOSED (FIXED & RE-VERIFIED)`** in `7.4` via `MIN_THINKING_OUTPUT_TOKENS = 256` guard + unit test + `5/5` live proof. |
 | **Manual Browser Verification** | **PENDING USER CHECK** | Interactive browser visual/A11y walkthrough checklist provided in Section 6 (no unverified manual checks marked passed). |
 
 ---
 
-## 2. Sub-Part `7.1` — Automated & Gated Live Gate Results
+## 2. Sub-Part `7.1` / `7.4` — Automated & Gated Live Gate Results
 
-| Gate Command | Scope | Result | Verbatim Summary |
+| Gate Command | Scope | Result | Verbatim Summary (`7.4` Re-Verification) |
 |---|---|---|---|
 | `npm run lint` | ESLint across `shared/`, `server/`, `client/` (`max-lines: 100`, zero `any`, named exports) | **PASS** | `0` errors, `0` warnings |
 | `npm run format:check` | Prettier LF formatting across workspace | **PASS** | `All matched files use Prettier code style!` |
 | `npm run typecheck` | `tsc --noEmit` (`strict`, `noUncheckedIndexedAccess`, `noImplicitReturns`) | **PASS** | `shared`, `server`, `client` clean |
-| `npm test` (Offline) | `@gemini-clone/shared` (`1` file / `3` tests), `@gemini-clone/server` (`25` passed \| `5` skipped / `58` passed \| `5` skipped), `@gemini-clone/client` (`13` files / `23` tests) | **PASS** | **`84` passed \| `5` skipped (`39` active files, `0` failures)** |
-| `npm run build` | `tsc -p tsconfig.build.json` (`shared`, `server`) + `vite build` (`client`) | **PASS** | `2572` modules transformed in `5.77s`, `0` chunk warnings |
-| `npm run test:live --workspace=@gemini-clone/server` (`RUN_LIVE_API_TESTS=1`) | 5 sequential live Gemini Developer API smoke tests | **PARTIAL (`4/5`)** | `4 passed \| 1 failed` in `19.34s` (`DEF-001` on `multi-model-live.smoke.test.ts`) |
+| `npm test` (Offline) | `@gemini-clone/shared` (`1` file / `3` tests), `@gemini-clone/server` (`26` passed \| `5` skipped / `61` passed \| `5` skipped), `@gemini-clone/client` (`13` files / `23` tests) | **PASS** | **`87` passed \| `5` skipped (`40` active files, `0` failures)** |
+| `npm run build` | `tsc -p tsconfig.build.json` (`shared`, `server`) + `vite build` (`client`) | **PASS** | `2572` modules transformed in `5.38s`, `0` chunk warnings |
+| `npm run test:live --workspace=@gemini-clone/server` (`RUN_LIVE_API_TESTS=1`) | 5 sequential live Gemini Developer API smoke tests | **PASS (`5/5`)** | **`5 passed (5)` in `17.01s`** (`DEF-001` fixed & verified) |
 
-### Gated Live Smoke Breakdown (`RUN_LIVE_API_TESTS=1`)
+### Gated Live Smoke Breakdown (`RUN_LIVE_API_TESTS=1` — `7.4` Re-Verification)
 
 | Live Test File | Status | Duration | Observed Output |
 |---|---:|---:|---|
-| `server/tests/multimodal-live.smoke.test.ts` | **PASS** | `4934 ms` | PNG `2461ms -> Red`; PDF `2463ms -> AURORA-7319` |
-| `server/tests/multi-model-live.smoke.test.ts` | **FAIL (`DEF-001`)** | `3869 ms` | Auto-title PASS (`"Understanding SQLite WAL Mode Concurrency"`, `1103ms`); `models/gemini-3.5-flash-lite` OK (`801ms`); `models/gemini-3-flash-preview` returned `0` visible chars (`1956ms`) under `maxOutputTokens: 32`, halting loop before `models/gemini-3.1-flash-lite`. |
-| `server/tests/chat-live.smoke.test.ts` | **PASS** | `1547 ms` | Streamed `meta -> delta* -> done` & persisted to `:memory:` SQLite |
-| `server/tests/gemini-live.smoke.test.ts` | **PASS** | `2274 ms` | Streamed visible text + `tokenCount` on `models/gemini-3.5-flash-lite` |
-| `server/tests/thinking-live.smoke.test.ts` | **PASS** | `4326 ms` | `models/gemini-3-flash-preview` `thoughtChars=0`, `answerChars=1107` (exact answer `48`). Honest note: upstream thought emission is model-decided (`281` chars in `6.4` vs `0` here). |
+| `server/tests/multimodal-live.smoke.test.ts` | **PASS** | `2585 ms` | PNG `1550ms -> Red`; PDF `1024ms -> AURORA-7319` |
+| `server/tests/multi-model-live.smoke.test.ts` | **PASS (`DEF-001` CLOSED)** | `4924 ms` | Auto-title PASS (`"SQLite WAL Mode Concurrent Reads Explained"`, `1369ms`); `models/gemini-3.5-flash-lite` OK (`1265ms`); `models/gemini-3-flash-preview` OK (`1400ms`, under strict `maxOutputTokens: 32`); `models/gemini-3.1-flash-lite` OK (`883ms`). |
+| `server/tests/gemini-live.smoke.test.ts` | **PASS** | `1905 ms` | Streamed visible text + `tokenCount` on `models/gemini-3.5-flash-lite` |
+| `server/tests/chat-live.smoke.test.ts` | **PASS** | `1193 ms` | Streamed `meta -> delta* -> done` & persisted to `:memory:` SQLite |
+| `server/tests/thinking-live.smoke.test.ts` | **PASS** | `3874 ms` | `models/gemini-3-flash-preview` `thoughtChars=0`, `answerChars=1179` (exact answer `48`). Honest note: upstream thought emission is model-decided (`281` chars in `6.4` vs `0` here). |
 
 ---
 
@@ -96,7 +96,7 @@ All runtime probes ran in-memory against compiled `server/dist/bootstrap.js` wit
 | `FR-07` | Image uploads (`PNG`/`JPEG`/`WebP`), preview & `inlineData` | `file-validator.unit.test.ts`, `multimodal-upload.api.test.ts`, `attachments-ui.test.tsx`, `multimodal-live.smoke.test.ts` (PNG `Red`) | **PASS (Automated + Live); Manual drag-drop check pending** |
 | `FR-08` | PDF uploads (`application/pdf`) & extraction | `file-validator.unit.test.ts`, `multimodal-upload.api.test.ts`, `attachments-ui.test.tsx`, `multimodal-live.smoke.test.ts` (PDF `AURORA-7319`) | **PASS (Automated + Live); Manual browser check pending** |
 | `FR-09` | Client & server MIME/magic-byte/size/count validation | `file-guards.test.ts`, `file-validator.unit.test.ts`, `upload-store.unit.test.ts`, `multimodal-upload.api.test.ts` (`400`/`413`, zero orphans) | **PASS (Automated)** *(see Drift Note #3)* |
-| `FR-10` | Dynamic selector restricted to 3 verified Flash models | `model-registry.unit.test.ts`, `models.api.test.ts`, `model-selector.test.tsx`, `live-title-sync.test.tsx`, live `3.5-flash-lite` + `3-flash-preview` | **AUTOMATED PASS; LIVE PARTIAL (`DEF-001` blocked `3.1-flash-lite` in smoke loop)** |
+| `FR-10` | Dynamic selector restricted to 3 verified Flash models | `model-registry.unit.test.ts`, `models.api.test.ts`, `model-selector.test.tsx`, `live-title-sync.test.tsx`, `multi-model-live.smoke.test.ts` (all 3 Flash models OK in `7.4`) | **PASS (Automated + Live)** |
 | `FR-11` | Capability notes & block `404`/`429` deprecated/Pro models | `model-registry.unit.test.ts`, `models.api.test.ts`, `edge-resilience.api.test.ts` (`400 VALIDATION_ERROR` on `2.5-flash` & `pro-latest`) | **PASS (Automated)** |
 | `FR-12` | Sanitized Markdown, highlight, copy, regenerate, thought isolation (`F-09`) | `markdown-sanitizer.test.tsx`, `code-block.test.tsx`, `chunk-filter.unit.test.ts`, `thinking-stream.api.test.ts`, `thinking-accordion.test.tsx`, `thinking-live.smoke.test.ts` | **PASS (Automated + Live); Manual visual check pending** |
 | `FR-13` | Responsive Gemini shell, sidebar, starter prompts, Light/Dark theme | `scaffold.test.tsx`, `composer-and-theme.test.tsx`, `sidebar-crud.test.tsx`, zero-warning `vite build` | **AUTOMATED PASS; Manual `1280px`/`375px` & theme check pending** |
@@ -104,11 +104,11 @@ All runtime probes ran in-memory against compiled `server/dist/bootstrap.js` wit
 | `NFR-01` | Performance Efficiency (CRUD `≤300ms`, Median TTFC `≤3.0s`) | CRUD medians `1.26–3.07 ms`; 3-turn median TTFC `2.28 s` (`4`-run median `2.50 s`, cold outlier `4.98 s`) | **PASS (Empirical; cold-start variance noted)** |
 | `NFR-02` | Security (Secrets, XSS, SQLi, Path Traversal, Magic Bytes, Headers) | `logger.unit.test.ts`, `conversation-repo.unit.test.ts` (SQLi), `upload-store.unit.test.ts` (`../`), `markdown-sanitizer.test.tsx`, `edge-resilience.api.test.ts`, secret scan `0` | **PASS (Automated + Scan)** |
 | `NFR-03` | Reliability (Timeouts, `429`/`422`/`504`, Abort, Duplicate Lock, Retry) | `error-classifier.unit.test.ts`, `stream-abort.unit.test.ts`, `edge-resilience.api.test.ts`, `error-recovery.test.tsx`, `title-service.unit.test.ts` | **PASS (Automated)** |
-| `NFR-04` | Maintainability (`≤100` LOC, Strict TS, ESLint, Prettier) | `lint`, `format:check`, `typecheck` PASS; `174/174` handwritten files `≤100` physical LOC (`0` violations) | **PASS (Automated)** |
+| `NFR-04` | Maintainability (`≤100` LOC, Strict TS, ESLint, Prettier) | `lint`, `format:check`, `typecheck` PASS; `175/175` handwritten files `≤100` physical LOC (`0` violations) | **PASS (Automated)** |
 | `NFR-05` | Usability & A11y (Keyboard, ARIA, Responsive) | `composer-and-theme.test.tsx`, `sidebar-crud.test.tsx`, `thinking-accordion.test.tsx` (`aria-expanded`), `error-recovery.test.tsx` | **AUTOMATED PASS; Manual browser A11y check pending** |
 | `NFR-06` | Compatibility (Windows PowerShell 5.1, Node 24, path spaces, browsers) | Full build/tests/probes verified on Windows PowerShell 5.1 in `...\gemini clone` path space; `.gitattributes` LF | **PARTIAL — Live browser compatibility pending user check & `9.2` runbook** |
-| `NFR-07` | Testability (Automated Vitest Suite) | `84` offline tests + `5` opt-in live smoke tests across `shared`, `server`, `client` | **PASS (Offline); `DEF-001` open on `1/5` live test** |
-| `NFR-08` | Functional Suitability (100% Bidirectional RTM Closure) | All `FR-01`–`FR-14` & `NFR-01`–`NFR-08` traced; `F-09` built, `F-10`/`F-11` deferred | **IN PROGRESS (Pending `DEF-001` fix, manual browser check & Phase 8/9 closure)** |
+| `NFR-07` | Testability (Automated Vitest Suite) | `87` offline tests + `5/5` opt-in live smoke tests passing across `shared`, `server`, `client` | **PASS (Offline `87/87` + Live `5/5`)** |
+| `NFR-08` | Functional Suitability (100% Bidirectional RTM Closure) | All `FR-01`–`FR-14` & `NFR-01`–`NFR-08` traced; `F-09` built, `F-10`/`F-11` deferred; `DEF-001` closed | **IN PROGRESS (Pending manual browser check & Phase 8/9 closure)** |
 
 ---
 
@@ -138,13 +138,12 @@ Start backend (`npm run dev:server`) and frontend (`npm run dev:client`) with `G
 
 ## 7. Defect Log
 
-**Summary:** `0 Critical` | `0 High` | **`1 Medium`** | `0 Low`
+**Summary:** `0 Open` (`0 Critical` | `0 High` | `0 Medium` | `0 Low`) — `1 Closed` (`DEF-001`)
 
 ### `DEF-001` — `multi-model-live.smoke.test.ts` Fails on `models/gemini-3-flash-preview` Under `maxOutputTokens: 32`
 - **Severity:** Medium (Live QA smoke test failure; zero impact on normal interactive chat turns where `maxOutputTokens` is unset)
-- **Status:** OPEN (Reported in Phase 7 per strict read-only-for-code QA mandate; queued for post-gate remediation)
-- **Affected Files:** `server/tests/multi-model-live.smoke.test.ts` (lines `35–45`), `server/src/ai/gemini-request-builder.ts` (lines `30–31`)
-- **Root Cause:** In `6.4` (`Slice G`), `buildGenerateStreamConfig` began attaching `thinkingConfig: { includeThoughts: true }` unconditionally for `models/gemini-3-flash-preview`. In `multi-model-live.smoke.test.ts`, the probe passes `maxOutputTokens: 32` to every model; on thinking-enabled `models/gemini-3-flash-preview`, internal thinking tokens can exhaust the entire `32`-token output ceiling before any visible `deltaText` is emitted, causing `expect(assembled.trim().length).toBeGreaterThan(0)` to fail (`expected 0 to be greater than 0`) and aborting the loop before `models/gemini-3.1-flash-lite` is probed.
-- **Evidence:** `thinking-live.smoke.test.ts` (which omits `maxOutputTokens`) passed cleanly on `models/gemini-3-flash-preview` in the same run (`answerChars=1107`, exact answer `48`).
-- **Reproduction Steps:** Run `$env:RUN_LIVE_API_TESTS='1'; npm run test:live --workspace=@gemini-clone/server; Remove-Item Env:RUN_LIVE_API_TESTS` on commit `47fa978`.
-- **Recommended Fix:** (1) Remove or increase `maxOutputTokens` (e.g., omit or `>= 512`) for thinking-capable models in `server/tests/multi-model-live.smoke.test.ts`; (2) in `server/src/ai/gemini-request-builder.ts`, attach `thinkingConfig: { includeThoughts: true }` only when `request.maxOutputTokens === undefined || request.maxOutputTokens >= 256` so small explicit token caps never starve visible output.
+- **Status:** **`CLOSED (FIXED & RE-VERIFIED)`** in Sub-Part `7.4`
+- **Affected Files:** `server/src/ai/gemini-request-builder.ts` (fixed), `server/tests/gemini-request-builder.unit.test.ts` (added regression test), `server/tests/multi-model-live.smoke.test.ts` (kept strict at `maxOutputTokens: 32` as live proof)
+- **Root Cause:** In `6.4` (`Slice G`), `buildGenerateStreamConfig` attached `thinkingConfig: { includeThoughts: true }` unconditionally for `models/gemini-3-flash-preview`. When `multi-model-live.smoke.test.ts` passed `maxOutputTokens: 32`, thinking tokens exhausted the `32`-token output ceiling before emitting visible `deltaText`, failing `expect(assembled.trim().length).toBeGreaterThan(0)` and halting the loop before `models/gemini-3.1-flash-lite`.
+- **Resolution Implemented (`7.4`):** Guarded `thinkingConfig: { includeThoughts: true }` in `server/src/ai/gemini-request-builder.ts` behind `THINKING_SUMMARY_MODELS.has(modelId) && (request.maxOutputTokens === undefined || request.maxOutputTokens >= MIN_THINKING_OUTPUT_TOKENS)` (`MIN_THINKING_OUTPUT_TOKENS = 256`), preserving default chat thinking summaries while protecting low-budget callers. Added `server/tests/gemini-request-builder.unit.test.ts` (`3` deterministic unit tests).
+- **Re-Verification Proof (`7.4`):** All offline gates green (`87/87` tests across `40` files, `lint`, `format:check`, `typecheck`, `build`) AND full sequential live smoke suite (`RUN_LIVE_API_TESTS=1`) passed **`5 passed (5)`** in `17.01s`, with unmodified `multi-model-live.smoke.test.ts` (`maxOutputTokens: 32`) passing across all 3 verified models (`gemini-3.5-flash-lite` `1265ms`, `gemini-3-flash-preview` `1400ms`, `gemini-3.1-flash-lite` `883ms`).

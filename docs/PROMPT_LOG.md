@@ -36,7 +36,8 @@
 | `PROMPT-014` | `6.3` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-015` | `6.4` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `SIGN-OFF-6.5` | `6.5` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-016` | `7.1`–`7.3` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-016` | `7.1`–`7.3` | Antigravity Builder → Gemini Review | `LOGGED (DEF-001 → 7.4)` | 2026-12-20 |
+| `PROMPT-017` | `7.4` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -140,6 +141,10 @@
 ### `SIGN-OFF-6.5` — Sub-Part `6.5`: Phase 6 Exit Gate (`APPROVED & ACHIEVED`)
 - **Governance Decision:** Phase 6 (`Slice D`–`G`: dynamic models, Turn-1 auto-titling, multimodal PNG/JPEG/WebP & PDF pipeline, rate limiting/edge hardening, `F-09` Thinking Summary accordion, and formal deferral of `F-10`/`F-11`) approved by Gemini Advisory & User Gate; Phase 7 QA verification authorized.
 
-### `PROMPT-016` — Sub-Parts `7.1`–`7.3`: Automated QA Suite, E2E Acceptance & Empirical Performance (`IN PROGRESS`)
+### `PROMPT-016` — Sub-Parts `7.1`–`7.3`: Automated QA Suite, E2E Acceptance & Empirical Performance (`LOGGED — DEF-001 REMEDIATED IN 7.4`)
 - **Objective:** Execute strictly evidence-based QA verification on clean HEAD `47fa978` without touching any application or test code: run full offline gates (`lint`, `format:check`, `typecheck`, `test`, `build`), gated live Gemini suite (`RUN_LIVE_API_TESTS=1`), RTM acceptance & SRS↔RTM drift audit, and in-memory empirical performance probes (temp file-backed SQLite CRUD + live `models/gemini-3.5-flash-lite` SSE TTFC & Vite bundle breakdown), then author `docs/QA_REPORT.md` and synchronize living trackers.
-- **Constraints Applied:** Zero app/test/config files modified; zero fabricated numbers; zero temp files left behind (`TEMP_CLEANED=true`); zero secrets disclosed (`<GEMINI_API_KEY>` read solely from runtime env); manual browser checks kept transparently pending user walkthrough; `DEF-001` (`multi-model-live.smoke.test.ts` `maxOutputTokens: 32` budget interaction with thinking-enabled `models/gemini-3-flash-preview`) logged verbatim.
+- **Verified Output:** Atomic commit `a934af5` (`191` tracked files, `0` app/test/config files touched, `84/84` offline green, CRUD medians `1.26–3.07 ms`, 3-turn live TTFC median `2.28 s` / 4-run `2.50 s`, `TEMP_CLEANED=true`, `0` secrets); surfaced `DEF-001` (`multi-model-live.smoke.test.ts` `4/5` live) queued for `7.4`.
+
+### `PROMPT-017` — Sub-Part `7.4`: Remediate `DEF-001` & Re-Verify Full Offline + Live QA Suite (`IN PROGRESS`)
+- **Objective:** Surgically guard `thinkingConfig: { includeThoughts: true }` in `server/src/ai/gemini-request-builder.ts` behind `MIN_THINKING_OUTPUT_TOKENS = 256` (`maxOutputTokens === undefined || maxOutputTokens >= 256`), add deterministic regression test `server/tests/gemini-request-builder.unit.test.ts` (`≤80` LOC), keep `multi-model-live.smoke.test.ts` strict (`maxOutputTokens: 32`), re-verify ALL offline gates (`87/87`) and full sequential live smoke suite (`5/5` passed), close `DEF-001` in `docs/QA_REPORT.md`, and sync living trackers.
+- **Constraints Applied:** Zero unrelated changes; zero new packages (`package-lock.json` untouched); every handwritten `.ts` source/test file strictly `≤100` physical LOC; zero secrets leaked (`<GEMINI_API_KEY>` read solely from runtime env).

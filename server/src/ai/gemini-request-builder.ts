@@ -3,7 +3,9 @@ import { AppError } from '../errors/app-error.js';
 import { classifyError } from '../errors/error-classifier.js';
 import type { AiChatRequest, AiContentPart, AiTurn } from './ai-provider.js';
 
-export const THINKING_SUMMARY_MODELS = new Set<string>(['models/gemini-3-flash-preview']);
+export const THINKING_MODEL_ID = 'models/gemini-3-flash-preview';
+export const THINKING_SUMMARY_MODELS = new Set<string>([THINKING_MODEL_ID]);
+export const MIN_THINKING_OUTPUT_TOKENS = 256;
 
 function mapPart(part: AiContentPart): Part {
   if (part.type === 'text') {
@@ -24,11 +26,15 @@ export function buildGenerateStreamConfig(
   modelId: string,
   abortSignal: AbortSignal,
 ): GenerateContentConfig {
+  const hasThinkingBudget =
+    request.maxOutputTokens === undefined || request.maxOutputTokens >= MIN_THINKING_OUTPUT_TOKENS;
+  const includeThoughts = THINKING_SUMMARY_MODELS.has(modelId) && hasThinkingBudget;
+
   return {
     abortSignal,
     ...(request.systemInstruction ? { systemInstruction: request.systemInstruction } : {}),
     ...(request.maxOutputTokens !== undefined ? { maxOutputTokens: request.maxOutputTokens } : {}),
-    ...(THINKING_SUMMARY_MODELS.has(modelId) ? { thinkingConfig: { includeThoughts: true } } : {}),
+    ...(includeThoughts ? { thinkingConfig: { includeThoughts: true } } : {}),
   };
 }
 
