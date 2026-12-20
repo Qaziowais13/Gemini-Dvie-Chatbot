@@ -3,12 +3,15 @@ import type { Conversation, Message, ModelInfo, VerifiedModelId } from './models
 export type ApiErrorCode =
   | 'BAD_REQUEST'
   | 'VALIDATION_ERROR'
+  | 'AUTH_ERROR'
   | 'PROVIDER_AUTH_ERROR'
   | 'NOT_FOUND'
   | 'MODEL_UNAVAILABLE'
   | 'CONFLICT'
+  | 'FILE_TOO_LARGE'
   | 'PAYLOAD_TOO_LARGE'
   | 'UNSUPPORTED_MEDIA_TYPE'
+  | 'SAFETY_BLOCKED'
   | 'INVALID_MODEL'
   | 'RATE_LIMITED'
   | 'UPSTREAM_TIMEOUT'
@@ -27,9 +30,7 @@ export interface ApiErrorPayload {
 
 export interface HealthResponse {
   readonly status: 'ok';
-  readonly database: 'ready';
-  readonly uptimeSec: number;
-  readonly defaultModel: VerifiedModelId;
+  readonly timestamp: string;
 }
 
 export interface RestrictedCapability {

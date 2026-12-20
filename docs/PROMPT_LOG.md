@@ -23,7 +23,8 @@
 | `SIGN-OFF-3.2` | `3.2` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `SIGN-OFF-3.3` | `3.3` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-005` | `3.4` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-006` | `4.1` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-006` | `4.1` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-007` | `4.2` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -78,6 +79,10 @@
 - **Objective:** Inspect existing workspace, author `MODULAR_BLUEPRINT.md`, `VERTICAL_SLICE_PLAN.md`, and `TEST_PLAN.md`, update `README.md` (Phase `3.4` status + index of all `14` docs), synchronize `TASK_CHECKLIST.md`, `PROMPT_LOG.md`, and `LOC_LEDGER.md`, verify zero code/packages/secrets and exact LOC counts across all `16` tracked files, and commit atomically prior to Phase 3 Exit Gate.
 - **Verified Output:** Atomic commit `333b3ae` (`16` tracked files, `1347` physical LOC, `0` code/package files, `0` secret matches). Phase 3 Exit Gate & `package-lock.json` generated exception approved.
 
-### `PROMPT-006` — Sub-Part `4.1` (`Slice 0A`): Repository Scaffolding, Tooling & Quality Gates Setup (`IN PROGRESS`)
+### `PROMPT-006` — Sub-Part `4.1` (`Slice 0A`): Repository Scaffolding, Tooling & Quality Gates Setup (`APPROVED & ACHIEVED`)
 - **Objective:** Scaffold approved npm workspaces (`shared/`, `server/`, `client/`), configure `.gitattributes`, `.env.example` (`<GEMINI_API_KEY>` placeholder), `.prettierrc`/`.prettierignore`, `tsconfig.base.json`, ESLint flat config (`max-lines: 100`, zero `any`, named exports), implement zero-dependency `shared/src/*` contract types & smoke tests across all 3 workspaces, verify `lint`, `format:check`, `typecheck`, `test`, and `build` pass green, and sync living trackers.
-- **Constraints Applied:** Slice 0A scope only (no `env.ts`, `error-classifier.ts`, `gemini-provider.ts`, SQLite repos, or full UI yet); every handwritten source/test/CSS/HTML/config file `≤100` physical LOC; `package-lock.json` logged as `USER-APPROVED GENERATED EXCEPTION (Gate 3.4)`; zero `.env` file and zero secrets.
+- **Verified Output:** Atomic commit `548f154` (`49` tracked files, `0` LOC violations across all `33` handwritten files, `lint`/`format:check`/`typecheck`/`test`/`build` all green, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `PROMPT-007` — Sub-Part `4.2` (`Slice 0B`): Config Loader, Defensive Validation & Error Foundation (`IN PROGRESS`)
+- **Objective:** Implement server defensive core foundation (`env.ts`, `redact.ts`, `logger.ts`, `app-error.ts`, `upstream-error-matcher.ts`, `error-classifier.ts`, `error-middleware.ts`, `health-controller.ts`, `api-routes.ts`, `app.ts`, `index.ts`) with full modular unit & `supertest` API tests, zero new packages, and living tracker synchronization.
+- **Constraints Applied:** Slice 0B scope only (no AI provider, `/models`, SQLite repos, or full UI yet); zero modifications to `package-lock.json`; every handwritten source & test file strictly `≤100` physical LOC; zero raw `console.log`; zero secrets or stack traces leaked in logs or HTTP responses.

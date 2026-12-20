@@ -19,8 +19,8 @@
 | **3.2** | Phase 3: Locked Vertical-Slice Backlog (`Slice 0A [4.1]` → `Slice F [6.3]` + Conditional `Slice G [6.4]`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **3.3** | Phase 3: ISTQB Risk-Based Test Plan, Automated Gates & 6-Point Per-Slice DoD | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **3.4** | Phase 3: Phase 3 Living Trackers Sync & Build Authorization Prep | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
-| **4.1** | **Phase 4 — Scaffolding & Skeleton:** `Slice 0A` — npm Workspaces, Tooling, `.gitattributes`, ESLint `max-lines: 100` & `shared/` | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **4.2** | Phase 4: `Slice 0B` — Express Edge, `node:sqlite` (`WAL`/`FK`), `ErrorClassifier`, `/health`, `/models` & Client Shell | PENDING | PENDING | PENDING |
+| **4.1** | **Phase 4 — Scaffolding & Skeleton:** `Slice 0A` — npm Workspaces, Tooling, `.gitattributes`, ESLint `max-lines: 100` & `shared/` | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **4.2** | Phase 4: `Slice 0B` — Config Loader (`env.ts`), Redacting `logger.ts`, `ErrorClassifier`, `helmet`/CORS & `/api/v1/health` | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
 | **5.1** | **Phase 5 — Core Chat & Streaming:** `Slice A` — Conversation CRUD (`F-03`) & Persistent Sidebar UI | PENDING | PENDING | PENDING |
 | **5.2** | Phase 5: `Slice B` — Text Chat, 20-Turn Context Cap, `POST` SSE Streaming, Stop/Abort (`status='stopped'`) & Turn-1 Title (`F-01`, `F-02`) | PENDING | PENDING | PENDING |
 | **5.3** | Phase 5: `Slice C` — Sanitized Markdown, Syntax Highlighting, Copy, Regenerate & Error Recovery (`F-06`, `F-08`) | PENDING | PENDING | PENDING |
