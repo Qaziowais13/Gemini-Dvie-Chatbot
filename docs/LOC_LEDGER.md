@@ -2,10 +2,10 @@
 
 **Policy (`ADR-006` / `3.1`):** Every tracked repository file is recorded with its exact verified physical line count (`[System.IO.File]::ReadAllLines()`). All `handwritten source`, `test source`, and `config` files MUST stay strictly `≤ 100` physical lines (ESLint `max-lines: 100` with `skipBlankLines: false, skipComments: false` enforced across `.ts`/`.tsx`). `package-lock.json` is tracked under prior Gate `3.4` / Gate `5.2` approval as a generated lockfile exception.
 
-**Last Verified:** 2026-12-20 (Phase `7.4` — Remediate `DEF-001` & Full Offline + Live QA Re-Verification)  
+**Last Verified:** 2026-12-20 (Phase `8.1`–`8.2` — OWASP Security Audit, `npm audit` Triage & Certified LOC Ledger)  
 **Handwritten Source / Test / Config Violations (`> 100` LOC):** `0`
 
-## Tracked File Audit (`192` Tracked Files)
+## Tracked File Audit (`193` Tracked Files)
 
 | File Path | Category | Physical LOC | Applicable Policy | Compliance Status |
 |---|---|---:|---|---|
@@ -96,12 +96,13 @@
 | `docs/API_CONTRACTS.md` | `documentation` | 87 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/ARCHITECTURE.md` | `documentation` | 150 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/FEATURE_CATALOGUE.md` | `documentation` | 93 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/LOC_LEDGER.md` | `documentation` | 212 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/LOC_LEDGER.md` | `documentation` | 213 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/MODULAR_BLUEPRINT.md` | `documentation` | 105 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/PROMPT_LOG.md` | `documentation` | 150 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/PROMPT_LOG.md` | `documentation` | 155 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/QA_REPORT.md` | `documentation` | 149 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/RTM.md` | `documentation` | 35 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/SECURITY_AND_CONVENTIONS.md` | `documentation` | 50 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/SECURITY_AUDIT.md` | `documentation` | 95 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/SRS.md` | `documentation` | 58 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/TASK_CHECKLIST.md` | `documentation` | 47 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/TEST_PLAN.md` | `documentation` | 52 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
@@ -204,9 +205,9 @@
 
 ## Summary Totals
 
-- **Total Tracked Files:** `192` (`106` handwritten source, `49` test source, `20` config, `1` generated lockfile, `16` documentation)
-- **Handwritten Source / Test / Config Physical LOC:** `9890` (`6365` source + `3140` test + `385` config; max `100` LOC in `server/src/storage/file-validator.ts`; `0` violations)
-- **Documentation Physical LOC:** `1689` (`README.md` + `15` files in `docs/`)
+- **Total Tracked Files:** `193` (`106` handwritten source, `49` test source, `20` config, `1` generated lockfile, `17` documentation)
+- **Handwritten Source / Test / Config Physical LOC:** `9890` (`6365` source + `3140` test + `385` config; max `100` LOC in `server/src/storage/file-validator.ts`; `0` violations; `0` files modified in `8.1`–`8.2`)
+- **Documentation Physical LOC:** `1790` (`README.md` + `16` files in `docs/`)
 - **Generated Lockfile Physical LOC:** `8267` (`package-lock.json` — `USER-APPROVED GENERATED EXCEPTION (Gate 3.4 / Gate 5.2)`, untouched)
-- **Grand Total Physical LOC (All `192` Tracked Files):** `19846`
+- **Grand Total Physical LOC (All `193` Tracked Files):** `19947`
 - **Secret-Scan Status:** `PASS` (`0` real keys/tokens in source, docs, or `client/dist/`; `.env` absent; `.env.example` placeholder `<GEMINI_API_KEY>` only)

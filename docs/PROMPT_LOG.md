@@ -36,8 +36,9 @@
 | `PROMPT-014` | `6.3` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-015` | `6.4` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `SIGN-OFF-6.5` | `6.5` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-016` | `7.1`–`7.3` | Antigravity Builder → Gemini Review | `LOGGED (DEF-001 → 7.4)` | 2026-12-20 |
-| `PROMPT-017` | `7.4` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-016` | `7.1`–`7.3` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-017` | `7.4` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-018` | `8.1`–`8.2` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -141,10 +142,14 @@
 ### `SIGN-OFF-6.5` — Sub-Part `6.5`: Phase 6 Exit Gate (`APPROVED & ACHIEVED`)
 - **Governance Decision:** Phase 6 (`Slice D`–`G`: dynamic models, Turn-1 auto-titling, multimodal PNG/JPEG/WebP & PDF pipeline, rate limiting/edge hardening, `F-09` Thinking Summary accordion, and formal deferral of `F-10`/`F-11`) approved by Gemini Advisory & User Gate; Phase 7 QA verification authorized.
 
-### `PROMPT-016` — Sub-Parts `7.1`–`7.3`: Automated QA Suite, E2E Acceptance & Empirical Performance (`LOGGED — DEF-001 REMEDIATED IN 7.4`)
+### `PROMPT-016` — Sub-Parts `7.1`–`7.3`: Automated QA Suite, E2E Acceptance & Empirical Performance (`APPROVED & ACHIEVED`)
 - **Objective:** Execute strictly evidence-based QA verification on clean HEAD `47fa978` without touching any application or test code: run full offline gates (`lint`, `format:check`, `typecheck`, `test`, `build`), gated live Gemini suite (`RUN_LIVE_API_TESTS=1`), RTM acceptance & SRS↔RTM drift audit, and in-memory empirical performance probes (temp file-backed SQLite CRUD + live `models/gemini-3.5-flash-lite` SSE TTFC & Vite bundle breakdown), then author `docs/QA_REPORT.md` and synchronize living trackers.
 - **Verified Output:** Atomic commit `a934af5` (`191` tracked files, `0` app/test/config files touched, `84/84` offline green, CRUD medians `1.26–3.07 ms`, 3-turn live TTFC median `2.28 s` / 4-run `2.50 s`, `TEMP_CLEANED=true`, `0` secrets); surfaced `DEF-001` (`multi-model-live.smoke.test.ts` `4/5` live) queued for `7.4`.
 
-### `PROMPT-017` — Sub-Part `7.4`: Remediate `DEF-001` & Re-Verify Full Offline + Live QA Suite (`IN PROGRESS`)
+### `PROMPT-017` — Sub-Part `7.4`: Remediate `DEF-001` & Re-Verify Full Offline + Live QA Suite (`APPROVED & ACHIEVED`)
 - **Objective:** Surgically guard `thinkingConfig: { includeThoughts: true }` in `server/src/ai/gemini-request-builder.ts` behind `MIN_THINKING_OUTPUT_TOKENS = 256` (`maxOutputTokens === undefined || maxOutputTokens >= 256`), add deterministic regression test `server/tests/gemini-request-builder.unit.test.ts` (`≤80` LOC), keep `multi-model-live.smoke.test.ts` strict (`maxOutputTokens: 32`), re-verify ALL offline gates (`87/87`) and full sequential live smoke suite (`5/5` passed), close `DEF-001` in `docs/QA_REPORT.md`, and sync living trackers.
-- **Constraints Applied:** Zero unrelated changes; zero new packages (`package-lock.json` untouched); every handwritten `.ts` source/test file strictly `≤100` physical LOC; zero secrets leaked (`<GEMINI_API_KEY>` read solely from runtime env).
+- **Verified Output:** Atomic commit `0516769` (`192` tracked files, `0` LOC violations across `175` handwritten files, `87/87` offline + `5/5` sequential live tests green across all 3 verified Flash models, `DEF-001` closed, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `PROMPT-018` — Sub-Parts `8.1`–`8.2`: OWASP Security Audit, `npm audit` Triage & Certified LOC Audit (`IN PROGRESS`)
+- **Objective:** Execute read-only security, supply-chain, and maintainability audit on clean HEAD `0516769`: full Git history (`git log -p --all`), HEAD, and `client/dist/` secret scans; static hygiene (`dangerouslySetInnerHTML`, `console.*`, `any`, default exports, raw SQL interpolation, `stored_name` DTO leakage); circular import DFS audit; read-only `npm audit --omit=dev` and `npm audit` triage (zero `--force` changes); 7-boundary OWASP matrix; certified 100-LOC audit + Top-5 handwritten files + 12 coding standards matrix in `docs/SECURITY_AUDIT.md`, plus living tracker sync.
+- **Constraints Applied:** Strictly read-only codebase (`shared/`, `server/`, `client/`, `package.json`, `package-lock.json` untouched); zero fabricated numbers; zero secrets echoed; PowerShell 5.1 safe commands.
