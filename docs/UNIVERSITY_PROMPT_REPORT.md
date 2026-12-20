@@ -2,6 +2,7 @@
 
 **Course:** Software Construction & Development (SCD) — 20 Marks  
 **Project:** Greenfield Google Gemini Web Application Replication (`gemini-clone`)  
+**Status:** **`FINAL — v1.0.0 RELEASE READY`** (`41/41` numbered sub-parts closed)  
 **Date:** 2026-12-20  
 **Security Attestation:** Strictly secret-free; all credentials redacted as `<GEMINI_API_KEY>`. Verified `0` real secrets across full Git history, HEAD, and `client/dist/`.
 
@@ -23,9 +24,9 @@ This report documents the disciplined, prompt-driven Software Development Life C
 
 ---
 
-## 2. Complete Prompt Engineering & Execution Trace (`PROMPT-001` → `PROMPT-019`)
+## 2. Complete Prompt Engineering & Execution Trace (`PROMPT-001` → `PROMPT-020`)
 
-All advisory sign-offs (`SIGN-OFF-1.3` through `SIGN-OFF-6.5`) and builder prompts below correspond 1:1 to [`docs/PROMPT_LOG.md`](PROMPT_LOG.md) and the linear `main` Git history.
+All advisory sign-offs (`SIGN-OFF-1.3` through `SIGN-OFF-8.3`) and builder prompts below correspond 1:1 to [`docs/PROMPT_LOG.md`](PROMPT_LOG.md) and the linear `main` Git history.
 
 | Prompt ID | Phase / Sub-Part | Objective | Governance / SCD Constraints Enforced | Key Files / Modules Affected | Real Issues Discovered & Engineering Corrections | Commit Hash | Actual Test / Gate Results |
 |---|---|---|---|---|---|---|---|
@@ -47,7 +48,8 @@ All advisory sign-offs (`SIGN-OFF-1.3` through `SIGN-OFF-6.5`) and builder promp
 | `PROMPT-016` | `7.1`–`7.3` | Evidence-based Phase 7 QA suite, RTM acceptance & drift audit, and in-memory empirical CRUD/TTFC performance probes | Zero app/test edits; zero fabricated metrics; temp DB cleanup (`TEMP_CLEANED=true`) | `docs/QA_REPORT.md` + 4 trackers | **Caught real defect `DEF-001`:** `multi-model-live.smoke.test.ts` (`maxOutputTokens: 32`) returned `0` visible chars on thinking-enabled `models/gemini-3-flash-preview`. Also logged 5 doc/SRS drifts & cold-start TTFC variance (`4.98 s` cold vs `2.28 s` 3-turn median). | `a934af5` | `84/84` offline PASS, `4/5` live (`DEF-001` logged), CRUD `1.26–3.07 ms`, TTFC `2.28 s` median |
 | `PROMPT-017` | `7.4` | Surgical remediation of `DEF-001` + unit regression test + full offline & live re-verification | Zero unrelated changes; keep `multi-model-live.smoke.test.ts` strict (`maxOutputTokens: 32`) as live proof | `server/src/ai/gemini-request-builder.ts`, `server/tests/gemini-request-builder.unit.test.ts`, `docs/QA_REPORT.md` + trackers | Guarded `thinkingConfig: { includeThoughts: true }` behind `MIN_THINKING_OUTPUT_TOKENS = 256` (`undefined || >= 256`), immediately resolving `DEF-001` without weakening the live smoke test. | `0516769` | **`87/87` offline PASS + `5/5` live PASS** (`17.01s`), `DEF-001` CLOSED |
 | `PROMPT-018` | `8.1`–`8.2` | Read-only OWASP 7-boundary audit, full Git history secret scan, read-only `npm audit` triage, circular import check & certified LOC audit | Zero code/config/lockfile changes; never run `npm audit fix --force` | `docs/SECURITY_AUDIT.md` + 3 trackers | Documented `0` real secrets (verifying 1 synthetic bearer fixture in `logger.unit.test.ts:12`), `0` circular imports, `1` Low/Info `TB-6` server-mutex note, and exact runtime vs. dev-only `npm audit` triage. | `d54b918` | `175/175` handwritten files `≤100` LOC (`0` violations), `0` real secrets, `0` cycles |
-| `PROMPT-019` | `9.1`–`9.3` | Final evaluator `README.md`, `USER_MANUAL.md`, 5-item drift reconciliation, `ISO_25010_EVALUATION.md`, this Prompt Report & `9.2` clean-clone build check | Docs only (`0` code/config edits); delete temp clone (`TEMP_CLEANED=true`); secret scrub | `README.md`, `docs/{USER_MANUAL,ISO_25010_EVALUATION,UNIVERSITY_PROMPT_REPORT}.md`, 5 reconciled docs + 3 trackers | Reconciled all 5 specification drifts (`ARCHITECTURE`, `API_CONTRACTS`, `SRS`, `RTM`, `TEST_PLAN`, `SECURITY_AND_CONVENTIONS`) to match verified code verbatim; verified clean `git clone` → `npm ci` → `typecheck` → `test` → `build`. | *Release commit (`9.1`–`9.3`)* | `196` tracked files, `0` code edits, clean-clone verification executed in `9.2` |
+| `PROMPT-019` | `9.1`–`9.3` | Final evaluator `README.md`, `USER_MANUAL.md`, 5-item drift reconciliation, `ISO_25010_EVALUATION.md`, this Prompt Report & `9.2` clean-clone build check | Docs only (`0` code/config edits); delete temp clone (`TEMP_CLEANED=True`); secret scrub | `README.md`, `docs/{USER_MANUAL,ISO_25010_EVALUATION,UNIVERSITY_PROMPT_REPORT}.md`, 5 reconciled docs + 3 trackers | Reconciled all 5 specification drifts to match verified code verbatim; resolved Windows 8.3 short-path `$env:TEMP` quirk via `$env:LOCALAPPDATA\Temp` (containing a path space) during `9.2` clean clone. | `ceddc0b` | `196` tracked files, `0` code edits; clean clone passed `npm ci` (`38.08s`), `typecheck` (`13.10s`), `test` (`28.22s`, `87/87`), `build` (`13.39s`), `TEMP_CLEANED=True` |
+| `PROMPT-020` | `9.4`, `10.1`–`10.3` | Final project closure across all `41/41` sub-parts, release documentation finalization, and annotated Git release tag **`v1.0.0`** | Docs only (`0` code/config edits); zero fabricated manual browser claims; final secret & LOC audit | `docs/{TASK_CHECKLIST,PROMPT_LOG,UNIVERSITY_PROMPT_REPORT,LOC_LEDGER}.md` + tag `v1.0.0` | Closed all `41/41` numbered sub-parts cleanly while recording the user's live interactive browser walkthrough honestly as `READY / USER-SIDE PRE-DEMO CHECKLIST`. | *`v1.0.0` closure commit* | `41/41` sub-parts closed, `196` tracked files (`175/175` ≤100 LOC, `0` mismatches), `0` real secrets, annotated tag `v1.0.0` created |
 
 ---
 
@@ -55,7 +57,7 @@ All advisory sign-offs (`SIGN-OFF-1.3` through `SIGN-OFF-6.5`) and builder promp
 
 | Metric Category | Verified Value | Primary Evidence Source |
 |---|---|---|
-| **Git History Hygiene** | `17` atomic Conventional Commits on `main` (`2d38804` → Phase 9 release); clean working tree | `git log --oneline` |
+| **Git History Hygiene** | `18` atomic Conventional Commits on `main` (`2d38804` → **`v1.0.0`** annotated tag); clean working tree | `git log --oneline`, `git tag -n1` |
 | **Repository Footprint** | `196` tracked files (`106` source, `49` test, `20` config, `1` generated lockfile, `20` docs) | [`docs/LOC_LEDGER.md`](LOC_LEDGER.md) |
 | **100 Physical LOC Compliance** | **`175 / 175`** handwritten source/test/config files `≤100` LOC (**`0` violations**; max `100` LOC in `file-validator.ts`; sole non-doc `>100` LOC is prior-approved `package-lock.json`) | [`docs/SECURITY_AUDIT.md`](SECURITY_AUDIT.md) |
 | **Architecture & Static Hygiene** | `0` circular imports, `0` `dangerouslySetInnerHTML`, `0` `console.*` in `src/`, `0` `any`, `0` default exports in `src/`, `0` `stored_name` client leaks | [`docs/SECURITY_AUDIT.md`](SECURITY_AUDIT.md) |
@@ -72,4 +74,4 @@ All advisory sign-offs (`SIGN-OFF-1.3` through `SIGN-OFF-6.5`) and builder promp
 2. **Gemini Developer API Free-Tier Boundaries:** `models/gemini-2.5-flash` (`404` deprecated), `gemini-pro-latest` / `gemini-3.1-pro` (`429 limit: 0`), and `google_search` grounding (`429`) require paid Developer API billing and are intentionally blocked by `model-registry.ts`.
 3. **Single-User Local Concurrency (`TB-6` Low/Info Note):** Duplicate submits are prevented client-side (`inFlightRef`) and bounded server-side via `express-rate-limit` (`15 req / 60s`); a server-side per-conversation in-flight mutex (`409 Conflict`) and multi-user authentication are deferred to future multi-tenant scaling.
 4. **Post-Submission Dependency Refresh:** `vitest@3.2.7` (dev-only `tinypool`/`@vitest/mocker` advisories) and `@google/genai@0.14.1` + `zod@3.25.76` (edge-mitigated `GHSA-mrhx-c7xc-m3w5`) require coordinated major-version upgrades (`vitest@5.x`, `zod@4.x`) outside frozen MVP scope (`npm audit fix --force` intentionally avoided).
-5. **Interactive Browser Walkthrough:** Automated `jsdom`/RTL, API, empirical, and clean-clone gates are complete; final human browser visual inspection (checklist in [`docs/QA_REPORT.md`](QA_REPORT.md)) precedes Phase `9.4` / Phase `10` final sign-off.
+5. **Interactive Browser Walkthrough (`READY / USER-SIDE PRE-DEMO CHECKLIST`):** Automated `jsdom`/RTL (`23` client tests), API (`61` server tests), shared (`3` tests), live Gemini API (`5/5`), empirical latency, and clean-clone gates are 100% verified; the interactive visual walkthrough ([`docs/QA_REPORT.md`](QA_REPORT.md#6-manual-browser-verification-checklist-for-user)) is executed directly by the user at pre-submission / live academic demonstration.

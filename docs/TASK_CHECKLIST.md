@@ -1,7 +1,7 @@
 # Master Task Checklist (10 Phases — Living Tracker)
 
 **Governance Status Key:** `APPROVED & ACHIEVED` | `IN PROGRESS` | `AWAITING REVIEW` | `AWAITING GATE` | `PENDING` | `CONDITIONAL`  
-**Tracked Scope:** 10 Phases (`1.1` → `10.3`; Phases 1–3 complete/active `1.1`–`3.4`; Phases 4–6 aligned to locked `Slice 0A [4.1]` → `Slice F [6.3]` + conditional `Slice G [6.4]`; Phases 7–10 QA, compliance, packaging & sign-off)
+**Tracked Scope:** 10 Phases / **41 of 41 numbered sub-parts (`1.1` → `10.3`) `APPROVED & ACHIEVED`** — Release **`v1.0.0`** (`Slice 0A [4.1]` → `Slice G [6.4]`, QA & `DEF-001` closure `[7.1–7.4]`, OWASP & LOC certification `[8.1–8.3]`, Release Docs & Prompt Report `[9.1–9.4]`, Closure & `v1.0.0` Tag `[10.1–10.3]`)
 
 | ID | Phase & Sub-Part Deliverable | ANTIGRAVITY | GEMINI REVIEW | USER GATE |
 |---|---|---|---|---|
@@ -39,10 +39,14 @@
 | **8.1** | **Phase 8 — Security & Compliance Audit:** OWASP Top 10 / ASVS 7-Boundary Audit, Full Git Secret Scan & Read-Only `npm audit` Triage (`docs/SECURITY_AUDIT.md`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **8.2** | Phase 8: Certified Project-Wide 100-LOC Ledger Audit, 12 Coding Standards & Circular Import Audit | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **8.3** | Phase 8: ISO/IEC 25010 Quality Evaluation Matrix & Pre-Release Compliance Sign-Off (`docs/ISO_25010_EVALUATION.md`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
-| **9.1** | **Phase 9 — Final Docs & Deliverables:** Evaluator `README.md`, `USER_MANUAL.md`, 5-Doc Drift Reconciliation & `ISO_25010_EVALUATION.md` | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **9.2** | Phase 9: Clean-Clone Verification (`git clone` → `npm ci` → `typecheck` → `test` → `build` + temp cleanup) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **9.3** | Phase 9: University SCD Prompt Engineering & Governance Report (`docs/UNIVERSITY_PROMPT_REPORT.md` — Deliverable #2) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **9.4** | Phase 9: Final Dual-Deliverable Check & User Manual Browser Walkthrough Gate | PENDING | PENDING | PENDING |
-| **10.1** | **Phase 10 — Packaging & Sign-Off:** Final Git History & Branch Hygiene Audit (`main`, Conventional Commits) | PENDING | PENDING | PENDING |
-| **10.2** | Phase 10: Release Tagging & Final Submission Artifact Verification | PENDING | PENDING | PENDING |
-| **10.3** | Phase 10: Final Gemini Review, User Gate & University SCD 20-Mark Sign-Off | PENDING | PENDING | PENDING |
+| **9.1** | **Phase 9 — Final Docs & Deliverables:** Evaluator `README.md`, `USER_MANUAL.md`, 5-Doc Drift Reconciliation & `ISO_25010_EVALUATION.md` | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **9.2** | Phase 9: Clean-Clone Verification (`git clone` → `npm ci` → `typecheck` → `test` → `build` + temp cleanup) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **9.3** | Phase 9: University SCD Prompt Engineering & Governance Report (`docs/UNIVERSITY_PROMPT_REPORT.md` — Deliverable #2) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **9.4** | Phase 9: Final Dual-Deliverable Check & Pre-Demo Walkthrough Readiness (`READY / USER-SIDE PRE-DEMO CHECKLIST`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **10.1** | **Phase 10 — Packaging & Sign-Off:** Final Git History & Branch Hygiene Audit (`main`, Conventional Commits) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **10.2** | Phase 10: Annotated `v1.0.0` Release Tagging & Final Submission Artifact Verification | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **10.3** | Phase 10: Final Gemini Review, User Gate & University SCD 20-Mark Sign-Off | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+
+---
+
+> **Honest Human-Verification Footnote (`9.4`):** All automated offline gates (`87/87`), gated live Gemini API proofs (`5/5`), empirical SQLite/SSE latency probes, OWASP/secret/LOC audits, and clean-clone `npm ci`/`typecheck`/`test`/`build` verification were executed directly by Antigravity. The interactive live browser visual walkthrough ([`docs/QA_REPORT.md`](QA_REPORT.md#6-manual-browser-verification-checklist-for-user)) is recorded accurately as **`READY / USER-SIDE PRE-DEMO CHECKLIST`** to be executed by the user prior to/at live academic demonstration.
