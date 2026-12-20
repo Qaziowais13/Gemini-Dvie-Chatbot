@@ -1,7 +1,7 @@
 # Master Task Checklist (10 Phases — Living Tracker)
 
-**Governance Status Key:** `APPROVED & ACHIEVED` | `IN PROGRESS` | `AWAITING REVIEW` | `AWAITING GATE` | `PENDING` | `BLOCKED`  
-**Tracked Scope:** 10 Phases (`1.1` → `10.3`; Phase 1–2 finalized at `1.1`–`2.5`, Phases 3–10 queued)
+**Governance Status Key:** `APPROVED & ACHIEVED` | `IN PROGRESS` | `AWAITING REVIEW` | `AWAITING GATE` | `PENDING` | `CONDITIONAL`  
+**Tracked Scope:** 10 Phases (`1.1` → `10.3`; Phases 1–3 complete/active `1.1`–`3.4`; Phases 4–6 aligned to locked `Slice 0A [4.1]` → `Slice F [6.3]` + conditional `Slice G [6.4]`; Phases 7–10 QA, compliance, packaging & sign-off)
 
 | ID | Phase & Sub-Part Deliverable | ANTIGRAVITY | GEMINI REVIEW | USER GATE |
 |---|---|---|---|---|
@@ -14,36 +14,30 @@
 | **2.2** | Phase 2: SQLite (`node:sqlite`) Schema, Context Cap & Binary Upload Boundary (`ADR-003`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **2.3** | Phase 2: `/api/v1` REST & POST SSE Contracts, Error Schema & 5 UML Diagrams (`ADR-004`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **2.4** | Phase 2: OWASP Trust Boundaries & Locked TS/React/Node Coding Conventions (`ADR-006`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
-| **2.5** | Phase 2: Architecture Blueprint Sync & Living Docs Update | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **3.1** | **Phase 3 — Scaffolding & Tooling:** Workspace `package.json` & TypeScript Config | PENDING | PENDING | PENDING |
-| **3.2** | Phase 3: ESLint, Prettier, Vitest & 100-LOC Guardrails Setup | PENDING | PENDING | PENDING |
-| **3.3** | Phase 3: `.env.example` Template & Runtime Config Validation | PENDING | PENDING | PENDING |
-| **3.4** | Phase 3: Health Endpoint & Frontend/Backend Skeleton Smoke Check | PENDING | PENDING | PENDING |
-| **4.1** | **Phase 4 — Core Gemini Runtime:** `@google/genai` Client Wrapper & Verified Model Registry | PENDING | PENDING | PENDING |
-| **4.2** | Phase 4: Unary & Streaming Chat Generation Service | PENDING | PENDING | PENDING |
-| **4.3** | Phase 4: Multi-Turn Context Assembly & Token-Budget Guardrails | PENDING | PENDING | PENDING |
-| **4.4** | Phase 4: Schema-Constrained JSON Output & Auto-Title Utility | PENDING | PENDING | PENDING |
-| **4.5** | Phase 4: Error Normalization (`404`/`429`/Timeout) & Backend Unit Tests | PENDING | PENDING | PENDING |
-| **5.1** | **Phase 5 — Persistence & Lifecycle:** Persistence Adapter Implementation (per `ADR-003`) | PENDING | PENDING | PENDING |
-| **5.2** | Phase 5: Conversation CRUD (Create, List, Select, Rename, Delete) | PENDING | PENDING | PENDING |
-| **5.3** | Phase 5: Message History Persistence & Turn Ordering Integrity | PENDING | PENDING | PENDING |
-| **5.4** | Phase 5: Repository Integration Tests & Data Integrity Verification | PENDING | PENDING | PENDING |
-| **6.1** | **Phase 6 — Multimodal Pipeline:** Attachment Validation (MIME Allowlist & Size Caps) | PENDING | PENDING | PENDING |
-| **6.2** | Phase 6: Image (`PNG/JPEG/WEBP`) & Document (`PDF`) `inlineData` Encoding | PENDING | PENDING | PENDING |
-| **6.3** | Phase 6: Multimodal Prompt Assembly & Usage Metadata Tracking | PENDING | PENDING | PENDING |
-| **6.4** | Phase 6: Multimodal Security & Edge-Case Tests (Oversize / Invalid MIME) | PENDING | PENDING | PENDING |
-| **7.1** | **Phase 7 — Frontend UI & UX:** App Shell, Collapsible Sidebar & Light/Dark Theme | PENDING | PENDING | PENDING |
-| **7.2** | Phase 7: Chat Viewport, Sanitized Markdown & Syntax-Highlighted Code | PENDING | PENDING | PENDING |
-| **7.3** | Phase 7: Prompt Composer, File Upload Controls & Attachment Previews | PENDING | PENDING | PENDING |
-| **7.4** | Phase 7: Incremental Streaming Renderer, Stop Control & Copy/Regenerate | PENDING | PENDING | PENDING |
-| **7.5** | Phase 7: Verified Model Selector UI & Tier/Quota Status Indicators | PENDING | PENDING | PENDING |
-| **8.1** | **Phase 8 — Integration & Resilience:** End-to-End Chat & Streaming Integration | PENDING | PENDING | PENDING |
-| **8.2** | Phase 8: Conversation Switching, Reload Sync & Optimistic State Handling | PENDING | PENDING | PENDING |
-| **8.3** | Phase 8: Graceful Degradation for `429` Quota, Timeouts & Network Errors | PENDING | PENDING | PENDING |
-| **8.4** | Phase 8: Keyboard Accessibility, ARIA Landmarks & Responsive Polish | PENDING | PENDING | PENDING |
-| **9.1** | **Phase 9 — Verification & QA:** Full Automated Vitest Unit/Integration/Contract Suite | PENDING | PENDING | PENDING |
-| **9.2** | Phase 9: ISO/IEC 25010 NFR Verification (Latency, Security, Reliability, Usability) | PENDING | PENDING | PENDING |
-| **9.3** | Phase 9: RTM Closure, 100-LOC Ledger Audit & Pre-Release Secret Scan | PENDING | PENDING | PENDING |
-| **10.1** | **Phase 10 — Packaging & Sign-Off:** Final Living Docs Synchronization | PENDING | PENDING | PENDING |
-| **10.2** | Phase 10: Clean-Machine Runbook & End-to-End Demo Rehearsal | PENDING | PENDING | PENDING |
-| **10.3** | Phase 10: Final Git Hygiene Audit, Release Tag & SCD 20-Mark Sign-Off | PENDING | PENDING | PENDING |
+| **2.5** | Phase 2: Architecture Blueprint Sync & Living Docs Update | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **3.1** | **Phase 3 — Build & Test Blueprints:** Modular Blueprint, npm Workspaces Map & `85–90` LOC Split Policy | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **3.2** | Phase 3: Locked Vertical-Slice Backlog (`Slice 0A [4.1]` → `Slice F [6.3]` + Conditional `Slice G [6.4]`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **3.3** | Phase 3: ISTQB Risk-Based Test Plan, Automated Gates & 6-Point Per-Slice DoD | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **3.4** | Phase 3: Phase 3 Living Trackers Sync & Build Authorization Prep | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
+| **4.1** | **Phase 4 — Scaffolding & Skeleton:** `Slice 0A` — npm Workspaces, Tooling, `.gitattributes`, ESLint `max-lines: 100` & `shared/` | PENDING | PENDING | PENDING |
+| **4.2** | Phase 4: `Slice 0B` — Express Edge, `node:sqlite` (`WAL`/`FK`), `ErrorClassifier`, `/health`, `/models` & Client Shell | PENDING | PENDING | PENDING |
+| **5.1** | **Phase 5 — Core Chat & Streaming:** `Slice A` — Conversation CRUD (`F-03`) & Persistent Sidebar UI | PENDING | PENDING | PENDING |
+| **5.2** | Phase 5: `Slice B` — Text Chat, 20-Turn Context Cap, `POST` SSE Streaming, Stop/Abort (`status='stopped'`) & Turn-1 Title (`F-01`, `F-02`) | PENDING | PENDING | PENDING |
+| **5.3** | Phase 5: `Slice C` — Sanitized Markdown, Syntax Highlighting, Copy, Regenerate & Error Recovery (`F-06`, `F-08`) | PENDING | PENDING | PENDING |
+| **6.1** | **Phase 6 — Multimodal, Models & Polish:** `Slice D` — Multimodal PNG/JPEG/WEBP & PDF Upload Pipeline (`F-04`) | PENDING | PENDING | PENDING |
+| **6.2** | Phase 6: `Slice E` — Verified Model Selector, Switching & Free-Tier Awareness (`F-05`) | PENDING | PENDING | PENDING |
+| **6.3** | Phase 6: `Slice F` — Gemini Shell Polish, Light/Dark Theme, Keyboard/ARIA A11y & Rate-Limit/Lock Hardening (`F-07`, `F-08`) | PENDING | PENDING | PENDING |
+| **6.4** | Phase 6: `Slice G` *(Conditional Stretch)* — Post-MVP Search/Pin/Export/System Prompts (`F-09`–`F-11`) | CONDITIONAL | CONDITIONAL | CONDITIONAL |
+| **7.1** | **Phase 7 — System Verification & QA:** Full Automated Unit, `:memory:` Integration & Component Regression Suite | PENDING | PENDING | PENDING |
+| **7.2** | Phase 7: OWASP Security & Negative Boundary Verification (XSS, SQLi, Magic-Byte, Traversal, `429`/`504`) | PENDING | PENDING | PENDING |
+| **7.3** | Phase 7: Opt-In Live Gemini API Smoke (`RUN_LIVE_API_TESTS=1`) & Empirical Perf Benchmark (`NFR-01` TTFC ≤ 3.0s) | PENDING | PENDING | PENDING |
+| **7.4** | Phase 7: Cross-Slice E2E System & Acceptance Verification (`F-01`–`F-08`) | PENDING | PENDING | PENDING |
+| **8.1** | **Phase 8 — Compliance & RTM Closure:** Full Bidirectional RTM Closure (`FR-01`–`FR-14`, `NFR-01`–`NFR-08`) | PENDING | PENDING | PENDING |
+| **8.2** | Phase 8: Project-Wide 100-LOC Ledger Audit, Strict Typecheck & Prettier Verification | PENDING | PENDING | PENDING |
+| **8.3** | Phase 8: ISO/IEC 25010 Quality & Pre-Release Secret-Scan Compliance Audit | PENDING | PENDING | PENDING |
+| **9.1** | **Phase 9 — Docs & Rehearsal:** Final Living Documentation Synchronization (`README`, `SRS`, `RTM`, `ADRS`, `PROMPT_LOG`, `LOC_LEDGER`) | PENDING | PENDING | PENDING |
+| **9.2** | Phase 9: Clean-Machine Runbook Verification (Windows PowerShell 5.1, Path-Space Safety, `.env.example`) | PENDING | PENDING | PENDING |
+| **9.3** | Phase 9: End-to-End Live Academic Demo Rehearsal & Zero-Defect Check | PENDING | PENDING | PENDING |
+| **10.1** | **Phase 10 — Packaging & Sign-Off:** Final Git History & Branch Hygiene Audit (`main`, Conventional Commits) | PENDING | PENDING | PENDING |
+| **10.2** | Phase 10: Release Tagging & Final Submission Artifact Verification | PENDING | PENDING | PENDING |
+| **10.3** | Phase 10: Final Gemini Review, User Gate & University SCD 20-Mark Sign-Off | PENDING | PENDING | PENDING |

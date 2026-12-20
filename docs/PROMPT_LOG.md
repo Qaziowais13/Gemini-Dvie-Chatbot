@@ -18,7 +18,11 @@
 | `SIGN-OFF-2.2` | `2.2` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `SIGN-OFF-2.3` | `2.3` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `SIGN-OFF-2.4` | `2.4` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-004` | `2.5` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-004` | `2.5` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `SIGN-OFF-3.1` | `3.1` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `SIGN-OFF-3.2` | `3.2` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `SIGN-OFF-3.3` | `3.3` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-005` | `3.4` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -56,6 +60,19 @@
 ### `SIGN-OFF-2.4` — Sub-Part `2.4`: OWASP Trust Boundaries & Locked Coding Conventions (`APPROVED & ACHIEVED`)
 - **Governance Decision:** Approved 7 OWASP Top 10/ASVS trust-boundary controls and locked post-stack TypeScript/React/Node coding conventions (`ADR-006`: ESLint `max-lines: 100`, strict TS zero `any`, ESM named exports, Prettier `lf` + `.gitattributes` in `4.1`, Vitest + `supertest` + Testing Library, Conventional Commits).
 
-### `PROMPT-004` — Sub-Part `2.5`: Architecture Blueprint Sync & Living Docs Update (`IN PROGRESS`)
+### `PROMPT-004` — Sub-Part `2.5`: Architecture Blueprint Sync & Living Docs Update (`APPROVED & ACHIEVED`)
 - **Objective:** Inspect existing workspace, author 4 approved Phase 2 blueprint documents (`ARCHITECTURE.md`, `API_CONTRACTS.md`, `UML_DIAGRAMS.md`, `SECURITY_AND_CONVENTIONS.md`), synchronize `ADRS.md`, `TASK_CHECKLIST.md`, `PROMPT_LOG.md`, and `LOC_LEDGER.md`, verify zero secrets and exact physical LOC counts, and commit atomically.
-- **Constraints Applied:** Zero `package.json`, zero installed packages, zero application/test source code, PowerShell 5.1 safe commands, non-corrupted Mermaid UML syntax, and strict secret-free documentation.
+- **Verified Output:** Atomic commit `81a028d` (`13` tracked files, `1128` physical LOC, 5 intact Mermaid UML diagrams, `0` source/package files, `0` secret-scan matches). Approved by Gemini Review & User Gate.
+
+### `SIGN-OFF-3.1` — Sub-Part `3.1`: Modular Blueprint & npm Workspaces Map (`APPROVED & ACHIEVED`)
+- **Governance Decision:** Approved npm workspaces layout (`shared/`, `server/`, `client/`), strict acyclic dependency DAG (`routes → controllers → services → repositories/ai/storage → db/errors/config`), proactive `85–90` physical LOC split trigger for handwritten source/test/CSS files, and pre-identified generated `package-lock.json` exception requiring prior user approval in `4.1`.
+
+### `SIGN-OFF-3.2` — Sub-Part `3.2`: Locked Vertical-Slice Implementation Plan (`APPROVED & ACHIEVED`)
+- **Governance Decision:** Approved vertical-slice backlog from `Slice 0A [4.1]` through `Slice F [6.3]` (plus conditional `Slice G [6.4]`) with complete `F-01`–`F-08` / `FR-01`–`FR-14` / `NFR-01`–`NFR-08` traceability, module targets, verification milestones, and Mermaid dependency graph.
+
+### `SIGN-OFF-3.3` — Sub-Part `3.3`: ISTQB Risk-Based Test Plan & 6-Point Blocking DoD (`APPROVED & ACHIEVED`)
+- **Governance Decision:** Approved 7-level ISTQB risk-based test matrix (`:memory:` `node:sqlite` + Fake `IAiProvider` integration, opt-in `RUN_LIVE_API_TESTS=1` live smoke, frontend component, OWASP security, regression, E2E/perf), uniform `≤100` physical LOC test decomposition rule, mandatory automated gates (`lint`, `format:check`, `typecheck`, `test`, `test:live`), and 6-point per-slice blocking DoD.
+
+### `PROMPT-005` — Sub-Part `3.4`: Phase 3 Living Trackers Sync & Build Authorization Prep (`IN PROGRESS`)
+- **Objective:** Inspect existing workspace, author `MODULAR_BLUEPRINT.md`, `VERTICAL_SLICE_PLAN.md`, and `TEST_PLAN.md`, update `README.md` (Phase `3.4` status + index of all `14` docs), synchronize `TASK_CHECKLIST.md`, `PROMPT_LOG.md`, and `LOC_LEDGER.md`, verify zero code/packages/secrets and exact LOC counts across all `16` tracked files, and commit atomically prior to Phase 3 Exit Gate.
+- **Constraints Applied:** Zero `package.json`, zero `.gitattributes`, zero installed packages, zero application/test code, PowerShell 5.1 safe commands, secret-free documentation, and exact `[System.IO.File]::ReadAllLines()` LOC auditing.
