@@ -38,3 +38,26 @@ export type {
   SseTitleEvent,
   SseTokenUsage,
 } from './sse.js';
+
+export type {
+  DvieAssistantState,
+  DvieMode,
+  HierarchyLevel,
+  SavedMessageVisual,
+  VisualAssetRef,
+  VisualEdge,
+  VisualHierarchyLevel,
+  VisualKind,
+  VisualNode,
+  VisualPlan,
+  VisualSourceType,
+  VisualStatusStage,
+} from './dvie.js';
+
+export { DVIE_MODES, VISUAL_KINDS, VISUAL_SOURCE_TYPES } from './dvie-events.js';
+export type {
+  ConversationVisualsResponse,
+  SelfArchitectureResponse,
+  SseVisualPlanEvent,
+  SseVisualStatusEvent,
+} from './dvie-events.js';

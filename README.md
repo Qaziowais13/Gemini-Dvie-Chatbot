@@ -27,12 +27,15 @@
 > **Path-Space Safety:** Quote paths containing spaces (e.g., `cd "C:\Users\<user>\...\gemini clone"`) and use `;` (never `&&`) in Windows PowerShell 5.1.
 
 ### Install Dependencies
+
 ```powershell
 npm ci
 ```
 
 ### Configure `<GEMINI_API_KEY>` (Server-Only — Never Exposed to Browser)
+
 Copy `.env.example` to `.env` (git-ignored) or export in your PowerShell session:
+
 ```powershell
 # Option 1 (Session-only, zero secret files on disk — recommended):
 $env:GEMINI_API_KEY = "<GEMINI_API_KEY>"
@@ -43,6 +46,7 @@ Copy-Item .env.example .env
 ```
 
 ### Run Development Servers (Two PowerShell Terminals)
+
 ```powershell
 # Terminal 1 — Express API & SQLite backend (http://localhost:8000):
 npm run dev:server
@@ -50,20 +54,21 @@ npm run dev:server
 # Terminal 2 — React + Vite SPA with /api proxy (http://localhost:5173):
 npm run dev:client
 ```
+
 Open **`http://localhost:5173`** in a modern Chromium, Edge, or Firefox browser. See [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) for a step-by-step feature guide.
 
 ---
 
 ## 3. Automated Quality Gates & Verification Commands
 
-| Command | Purpose | Expected Outcome |
-|---|---|---|
-| `npm run lint` | ESLint across `shared`, `server`, `client` (`max-lines: 100`, zero `any`) | `0` errors, `0` warnings |
-| `npm run format:check` | Prettier LF formatting check | All matched files formatted |
-| `npm run typecheck` | Strict `tsc --noEmit` across all 3 workspaces | Clean (`0` errors) |
-| `npm test` | Full offline Vitest suite (`87` tests across `40` files; `5` live skipped) | `87 passed \| 5 skipped` |
-| `npm run build` | Production `tsc` (`shared`, `server`) + `vite build` (`client`) | Clean (`0` chunk warnings) |
-| `$env:RUN_LIVE_API_TESTS='1'; npm run test:live --workspace=@gemini-clone/server; Remove-Item Env:RUN_LIVE_API_TESTS` | Opt-in sequential live Gemini Developer API smoke suite (requires `<GEMINI_API_KEY>`) | `5 passed (5)` |
+| Command                                                                                                               | Purpose                                                                               | Expected Outcome            |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------- |
+| `npm run lint`                                                                                                        | ESLint across `shared`, `server`, `client` (`max-lines: 100`, zero `any`)             | `0` errors, `0` warnings    |
+| `npm run format:check`                                                                                                | Prettier LF formatting check                                                          | All matched files formatted |
+| `npm run typecheck`                                                                                                   | Strict `tsc --noEmit` across all 3 workspaces                                         | Clean (`0` errors)          |
+| `npm test`                                                                                                            | Full offline Vitest suite (`87` tests across `40` files; `5` live skipped)            | `87 passed \| 5 skipped`    |
+| `npm run build`                                                                                                       | Production `tsc` (`shared`, `server`) + `vite build` (`client`)                       | Clean (`0` chunk warnings)  |
+| `$env:RUN_LIVE_API_TESTS='1'; npm run test:live --workspace=@gemini-clone/server; Remove-Item Env:RUN_LIVE_API_TESTS` | Opt-in sequential live Gemini Developer API smoke suite (requires `<GEMINI_API_KEY>`) | `5 passed (5)`              |
 
 ---
 
@@ -78,24 +83,24 @@ Open **`http://localhost:5173`** in a modern Chromium, Edge, or Firefox browser.
 
 ## 5. Living Documentation & Academic Deliverables (`19` Docs inside `docs/`)
 
-| # | Document | Purpose |
-|--:|---|---|
-| 1 | [`docs/UNIVERSITY_PROMPT_REPORT.md`](docs/UNIVERSITY_PROMPT_REPORT.md) | **Deliverable #2:** Complete SCD Prompt Engineering & Governance Report (`PROMPT-001` → `PROMPT-019`). |
-| 2 | [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) | End-user guide for chat, multimodal uploads, models, Thinking accordion, theme & recovery. |
-| 3 | [`docs/TASK_CHECKLIST.md`](docs/TASK_CHECKLIST.md) | Master 10-phase execution & gate tracker (`1.1` → `10.3`). |
-| 4 | [`docs/SRS.md`](docs/SRS.md) | Verified environment, Free-Tier API matrix, `FR-01`–`FR-14`, `NFR-01`–`NFR-08`, Risks `R-01`–`R-04`. |
-| 5 | [`docs/FEATURE_CATALOGUE.md`](docs/FEATURE_CATALOGUE.md) | Approved MVP (`F-01`–`F-08`), Stretch (`F-09` built; `F-10`/`F-11` deferred), Out-of-Scope (`F-12`–`F-16`). |
-| 6 | [`docs/RTM.md`](docs/RTM.md) | Bidirectional Requirements Traceability Matrix (`FR`/`NFR` → features, tests & evidence). |
-| 7 | [`docs/ADRS.md`](docs/ADRS.md) | Architecture Decision Records (`ADR-001`–`ADR-006`). |
-| 8 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layered Modular Monolith, reconciled SQLite schema, `server/uploads/` & context cap. |
-| 9 | [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md) | Reconciled `/api/v1` REST & `POST` SSE contracts (`meta`, `thinking`, `delta`, `title`, `done`, `error`). |
-| 10 | [`docs/UML_DIAGRAMS.md`](docs/UML_DIAGRAMS.md) | 5 Mermaid UML diagrams (Use Case, Component, ERD/Class, Multimodal SSE & Regenerate sequences). |
-| 11 | [`docs/SECURITY_AND_CONVENTIONS.md`](docs/SECURITY_AND_CONVENTIONS.md) | 7 OWASP Top 10/ASVS trust boundaries & locked `ADR-006` coding conventions. |
-| 12 | [`docs/MODULAR_BLUEPRINT.md`](docs/MODULAR_BLUEPRINT.md) | Workspaces map (`shared/`, `server/`, `client/`), acyclic DAG & `≤100` LOC split policy. |
-| 13 | [`docs/VERTICAL_SLICE_PLAN.md`](docs/VERTICAL_SLICE_PLAN.md) | Vertical-slice backlog (`Slice 0A` → `Slice G`) & Mermaid dependency graph. |
-| 14 | [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) | Reconciled ISTQB risk-based test matrix, gate commands & 6-point blocking DoD. |
-| 15 | [`docs/QA_REPORT.md`](docs/QA_REPORT.md) | Phase 7 automated (`87/87`) + live (`5/5`) QA report, empirical CRUD/TTFC perf & closed `DEF-001`. |
-| 16 | [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md) | Phase 8 OWASP 7-boundary audit, Git secret scan, `npm audit` triage & certified LOC audit. |
-| 17 | [`docs/ISO_25010_EVALUATION.md`](docs/ISO_25010_EVALUATION.md) | ISO/IEC 25010 quality evaluation matrix backed by empirical QA & security evidence. |
-| 18 | [`docs/PROMPT_LOG.md`](docs/PROMPT_LOG.md) | Continuous secret-free prompt engineering & gate sign-off ledger. |
-| 19 | [`docs/LOC_LEDGER.md`](docs/LOC_LEDGER.md) | Certified physical LOC ledger (`175/175` handwritten files `≤100` LOC, `0` violations). |
+|   # | Document                                                               | Purpose                                                                                                     |
+| --: | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+|   1 | [`docs/UNIVERSITY_PROMPT_REPORT.md`](docs/UNIVERSITY_PROMPT_REPORT.md) | **Deliverable #2:** Complete SCD Prompt Engineering & Governance Report (`PROMPT-001` → `PROMPT-019`).      |
+|   2 | [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md)                           | End-user guide for chat, multimodal uploads, models, Thinking accordion, theme & recovery.                  |
+|   3 | [`docs/TASK_CHECKLIST.md`](docs/TASK_CHECKLIST.md)                     | Master 10-phase execution & gate tracker (`1.1` → `10.3`).                                                  |
+|   4 | [`docs/SRS.md`](docs/SRS.md)                                           | Verified environment, Free-Tier API matrix, `FR-01`–`FR-14`, `NFR-01`–`NFR-08`, Risks `R-01`–`R-04`.        |
+|   5 | [`docs/FEATURE_CATALOGUE.md`](docs/FEATURE_CATALOGUE.md)               | Approved MVP (`F-01`–`F-08`), Stretch (`F-09` built; `F-10`/`F-11` deferred), Out-of-Scope (`F-12`–`F-16`). |
+|   6 | [`docs/RTM.md`](docs/RTM.md)                                           | Bidirectional Requirements Traceability Matrix (`FR`/`NFR` → features, tests & evidence).                   |
+|   7 | [`docs/ADRS.md`](docs/ADRS.md)                                         | Architecture Decision Records (`ADR-001`–`ADR-006`).                                                        |
+|   8 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                         | Layered Modular Monolith, reconciled SQLite schema, `server/uploads/` & context cap.                        |
+|   9 | [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md)                       | Reconciled `/api/v1` REST & `POST` SSE contracts (`meta`, `thinking`, `delta`, `title`, `done`, `error`).   |
+|  10 | [`docs/UML_DIAGRAMS.md`](docs/UML_DIAGRAMS.md)                         | 5 Mermaid UML diagrams (Use Case, Component, ERD/Class, Multimodal SSE & Regenerate sequences).             |
+|  11 | [`docs/SECURITY_AND_CONVENTIONS.md`](docs/SECURITY_AND_CONVENTIONS.md) | 7 OWASP Top 10/ASVS trust boundaries & locked `ADR-006` coding conventions.                                 |
+|  12 | [`docs/MODULAR_BLUEPRINT.md`](docs/MODULAR_BLUEPRINT.md)               | Workspaces map (`shared/`, `server/`, `client/`), acyclic DAG & `≤100` LOC split policy.                    |
+|  13 | [`docs/VERTICAL_SLICE_PLAN.md`](docs/VERTICAL_SLICE_PLAN.md)           | Vertical-slice backlog (`Slice 0A` → `Slice G`) & Mermaid dependency graph.                                 |
+|  14 | [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md)                               | Reconciled ISTQB risk-based test matrix, gate commands & 6-point blocking DoD.                              |
+|  15 | [`docs/QA_REPORT.md`](docs/QA_REPORT.md)                               | Phase 7 automated (`87/87`) + live (`5/5`) QA report, empirical CRUD/TTFC perf & closed `DEF-001`.          |
+|  16 | [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md)                     | Phase 8 OWASP 7-boundary audit, Git secret scan, `npm audit` triage & certified LOC audit.                  |
+|  17 | [`docs/ISO_25010_EVALUATION.md`](docs/ISO_25010_EVALUATION.md)         | ISO/IEC 25010 quality evaluation matrix backed by empirical QA & security evidence.                         |
+|  18 | [`docs/PROMPT_LOG.md`](docs/PROMPT_LOG.md)                             | Continuous secret-free prompt engineering & gate sign-off ledger.                                           |
+|  19 | [`docs/LOC_LEDGER.md`](docs/LOC_LEDGER.md)                             | Certified physical LOC ledger (`175/175` handwritten files `≤100` LOC, `0` violations).                     |

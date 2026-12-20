@@ -1,13 +1,17 @@
 import type { ApiErrorBody } from './api.js';
+import type { SseVisualPlanEvent, SseVisualStatusEvent } from './dvie-events.js';
 import type { VerifiedModelId } from './models.js';
 
-export type SseEventName = 'meta' | 'thinking' | 'delta' | 'title' | 'done' | 'error';
+export type SseEventName =
+  'meta' | 'thinking' | 'delta' | 'title' | 'visual_status' | 'visual_plan' | 'done' | 'error';
 
 export const SSE_EVENT_NAMES: readonly SseEventName[] = [
   'meta',
   'thinking',
   'delta',
   'title',
+  'visual_status',
+  'visual_plan',
   'done',
   'error',
 ];
@@ -55,6 +59,8 @@ export interface SseEventMap {
   readonly thinking: SseThinkingEvent;
   readonly delta: SseDeltaEvent;
   readonly title: SseTitleEvent;
+  readonly visual_status: SseVisualStatusEvent;
+  readonly visual_plan: SseVisualPlanEvent;
   readonly done: SseDoneEvent;
   readonly error: SseErrorEvent;
 }

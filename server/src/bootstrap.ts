@@ -5,6 +5,7 @@ import { createApp } from './app.js';
 import { type ServerEnv, requireGeminiApiKey } from './config/env.js';
 import type { ILogger } from './config/logger.js';
 import { openDatabase } from './db/database.js';
+import { VisualRepo } from './dvie/visual-repo.js';
 import { AttachmentRepo } from './repositories/attachment-repo.js';
 import { ConversationRepo } from './repositories/conversation-repo.js';
 import { MessageRepo } from './repositories/message-repo.js';
@@ -24,6 +25,7 @@ export function buildServerRuntime(env: ServerEnv, logger: ILogger): ServerRunti
   const conversationRepo = new ConversationRepo(db);
   const messageRepo = new MessageRepo(db);
   const attachmentRepo = new AttachmentRepo(db);
+  const visualRepo = new VisualRepo(db);
   const uploadStore = new LocalUploadStore(env.UPLOADS_DIR, logger);
 
   const conversationService = new ConversationService({
@@ -66,6 +68,7 @@ export function buildServerRuntime(env: ServerEnv, logger: ILogger): ServerRunti
       generalMax: env.RATE_LIMIT_GENERAL_MAX,
       chatMax: env.RATE_LIMIT_CHAT_MAX,
     },
+    dvie: { visualRepo, conversationRepo },
   });
 
   return { app, db };

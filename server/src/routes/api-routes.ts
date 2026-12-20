@@ -8,6 +8,7 @@ import {
   createModelsController,
   type ModelsControllerRegistry,
 } from '../controllers/models-controller.js';
+import { createDvieController, type DvieControllerDeps } from '../dvie/dvie-controller.js';
 import {
   createChatRateLimiter,
   createGeneralRateLimiter,
@@ -24,6 +25,7 @@ export interface ApiRouterDependencies {
   readonly chatOrchestrator?: ChatOrchestrator;
   readonly regenerateService?: RegenerateService;
   readonly rateLimit?: RateLimitConfig;
+  readonly dvie?: DvieControllerDeps;
 }
 
 export function createApiRouter({
@@ -32,6 +34,7 @@ export function createApiRouter({
   chatOrchestrator,
   regenerateService,
   rateLimit,
+  dvie,
 }: ApiRouterDependencies = {}): Router {
   const router = Router();
   const registry: ModelsControllerRegistry = aiProvider
@@ -44,6 +47,12 @@ export function createApiRouter({
   router.get('/health', getHealth);
   router.use(createGeneralRateLimiter(rateLimit));
   router.get('/models', createModelsController(registry));
+
+  const dvieHandlers = createDvieController(dvie);
+  router.get('/dvie/self-architecture', dvieHandlers.getSelfArchitecture);
+  if (dvie?.visualRepo && dvie.conversationRepo) {
+    router.get('/conversations/:id/visuals', dvieHandlers.listConversationVisuals);
+  }
 
   if (conversationService) {
     const conv = createConversationController(conversationService);

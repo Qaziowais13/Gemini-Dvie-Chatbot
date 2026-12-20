@@ -122,3 +122,23 @@ Lock the conventions documented in [`docs/SECURITY_AND_CONVENTIONS.md`](SECURITY
 
 ### Consequences
 - Guarantees consistent code quality, automated LOC enforcement, and reproducible cross-OS formatting from the first line of code.
+
+---
+
+## ADR-007: Zero-Dependency DVIE Visual Engine & Isolated `message_visuals` Table
+- **Status:** `ACCEPTED` (Implemented in `DVIE-01`)
+- **Date:** 2026-12-20
+- **Decision Makers:** User Gate, Gemini Advisory, Antigravity Builder
+
+### Context
+Integrating the optional **Dynamic Visual Intelligence Engine (DVIE)** on top of the verified `v1.0.0` baseline requires structured visual artifacts (`VisualPlan`), streaming visual status/plan SSE events, persistent visual context per message, and factual self-architecture introspection — without adding external packages (`package-lock.json` locked), without breaking any of the `87` baseline tests, and without pushing near-cap (`≥85` LOC) core files (`shared/src/models.ts`, `message-repo.ts`, `repositories/interfaces.ts`) past the `100` physical LOC ceiling.
+
+### Decision
+1. Define DVIE domain contracts and SSE events in isolated shared modules (`shared/src/dvie.ts`, `shared/src/dvie-events.ts`), extending `SseEventName` / `SseEventMap` additively with `'visual_status'` and `'visual_plan'` while leaving `shared/src/models.ts` untouched.
+2. Persist visual plans in a dedicated SQLite table **`message_visuals`** (`message_id TEXT PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE`, `kind`, `title`, `payload_json`, `source_type`, `created_at`) created idempotently via `ensureVisualsTable(db)` inside `openDatabase` and managed through `IVisualRepo` / `VisualRepo` (`100%` `?` parameterized SQL), leaving `MessageRepo` untouched.
+3. Ground self-architecture inspection (`GET /api/v1/dvie/self-architecture`) directly in live filesystem scans (`repo-scanner.ts` + `self-arch-builder.ts`) across `shared/src`, `server/src`, and `client/src` (`sourceType: 'verified_self_arch'`) with curated offline icon keys (`assetKey`) — eliminating hallucinated modules and external paid/429 asset dependencies.
+
+### Consequences
+- Zero new npm dependencies; `package-lock.json` remains unchanged and React 19 compatibility is preserved.
+- Deleting any message or conversation automatically cascades deletion to `message_visuals` via `PRAGMA foreign_keys = ON`.
+- Subsequent DVIE slices (`DVIE-02` AI planner, `DVIE-03` SVG interactive graph, `DVIE-04` dual-panel UI, `DVIE-05` Customize Interface) plug cleanly into established seams with zero regression risk to core chat.

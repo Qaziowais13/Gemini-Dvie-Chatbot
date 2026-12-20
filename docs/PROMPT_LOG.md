@@ -42,6 +42,8 @@
 | `SIGN-OFF-8.3` | `8.3` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-019` | `9.1`–`9.3` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-020` | `9.4`, `10.1`–`10.3` | Antigravity Builder → Final Closure (`v1.0.0`) | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-021` | `DVIE-00` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-022` | `DVIE-01` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -166,4 +168,12 @@
 
 ### `PROMPT-020` — Sub-Parts `9.4` & `10.1`–`10.3`: Final Project Closure & `v1.0.0` Release Tag (`APPROVED & ACHIEVED`)
 - **Objective:** Close all remaining living trackers (`41/41` numbered sub-parts `APPROVED & ACHIEVED` in `TASK_CHECKLIST.md`, recording the user's live interactive browser walkthrough honestly as `READY / USER-SIDE PRE-DEMO CHECKLIST`), append `PROMPT-020` to `PROMPT_LOG.md` & `UNIVERSITY_PROMPT_REPORT.md` (`FINAL — v1.0.0 RELEASE READY`), reconcile `LOC_LEDGER.md` (`196` tracked files, `0` mismatches), commit closure cleanly, and create annotated Git release tag **`v1.0.0`**.
-- **Constraints Applied:** Docs only (`0` app/test/config/lockfile edits); zero fabricated manual browser claims; `DOT_ENV_EXISTS=False`; `0` real secrets anywhere; PowerShell 5.1 safe commands.
+- **Verified Output:** Atomic commit `fb2edd2` tagged `v1.0.0` (`18` commits on `main`, `196` tracked files, `175/175` handwritten files `≤100` LOC, `0` real secrets).
+
+### `PROMPT-021` — `DVIE Stage 0`: Read-Only Reverse-Engineering Audit of `v1.0.0` (`APPROVED & ACHIEVED`)
+- **Objective:** Strictly read-only inspection of `v1.0.0` (`fb2edd2`) mapping all `39` prompt-to-response integration seams, `10` DVIE capability gaps, `@google/genai@0.14.1` `responseSchema` support, CSS/dual-panel coexistence, and all `≥85` LOC near-cap files.
+- **Verified Output:** Zero files modified (`git status` clean, `DOT_ENV_EXISTS=False`, `87/87` baseline tests verified).
+
+### `PROMPT-022` — `DVIE-01`: Shared Contracts, `message_visuals` Repo & Verified Self-Architecture API (`IN PROGRESS`)
+- **Objective:** Implement zero-dependency DVIE foundation (`shared/src/dvie.ts`, `shared/src/dvie-events.ts`, additive `'visual_status'`/`'visual_plan'` SSE events in `shared/src/sse.ts`), isolated `message_visuals` SQLite table + idempotent `ensureVisualsTable(db)` + parameterized `VisualRepo`, live filesystem-backed `repo-scanner.ts` + `self-arch-builder.ts` (`sourceType: 'verified_self_arch'`), `GET /api/v1/dvie/self-architecture` & `GET /api/v1/conversations/:id/visuals` (`dvie-controller.ts`), 4 modular test suites, and `ADR-007`.
+- **Constraints Applied:** Zero new npm packages (`package-lock.json` untouched); zero edits to near-cap files (`models.ts`, `interfaces.ts`, `message-repo.ts`, `file-validator.ts`, `PromptComposer.tsx`, `use-chat-stream.ts`); every handwritten file `≤100` physical LOC; zero secrets leaked.

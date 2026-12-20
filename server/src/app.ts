@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import type { IAiProvider } from './ai/ai-provider.js';
 import type { ServerEnv } from './config/env.js';
 import type { ILogger } from './config/logger.js';
+import type { DvieControllerDeps } from './dvie/dvie-controller.js';
 import { createErrorMiddleware, notFoundMiddleware } from './middleware/error-middleware.js';
 import type { RateLimitConfig } from './middleware/rate-limiter.js';
 import { createApiRouter } from './routes/api-routes.js';
@@ -19,6 +20,7 @@ export interface AppDependencies {
   readonly chatOrchestrator?: ChatOrchestrator;
   readonly regenerateService?: RegenerateService;
   readonly rateLimit?: RateLimitConfig;
+  readonly dvie?: DvieControllerDeps;
 }
 
 export function createApp({
@@ -29,6 +31,7 @@ export function createApp({
   chatOrchestrator,
   regenerateService,
   rateLimit,
+  dvie,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -43,6 +46,7 @@ export function createApp({
       chatOrchestrator,
       regenerateService,
       rateLimit,
+      dvie,
     }),
   );
   app.use(notFoundMiddleware);
