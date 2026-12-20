@@ -27,7 +27,8 @@
 | `PROMPT-007` | `4.2` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-008` | `4.3` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `SIGN-OFF-4.4` | `4.4` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-009` | `5.1` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-009` | `5.1` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-010` | `5.2` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -97,6 +98,10 @@
 ### `SIGN-OFF-4.4` — Sub-Part `4.4`: Phase 4 Exit Gate (`APPROVED & ACHIEVED`)
 - **Governance Decision:** Phase 4 foundation (`Slice 0A`–`0C`) approved by Gemini Advisory & User Gate; Phase 5 (`Slice A` persistence & CRUD) authorized.
 
-### `PROMPT-009` — Sub-Part `5.1` (`Slice A`): Persistence Layer, Repositories & Conversation CRUD API (`IN PROGRESS`)
+### `PROMPT-009` — Sub-Part `5.1` (`Slice A`): Persistence Layer, Repositories & Conversation CRUD API (`APPROVED & ACHIEVED`)
 - **Objective:** Implement `node:sqlite` (`DatabaseSync`, `WAL` + `foreign_keys = ON`) schema & bootstrap (`db/schema.ts`, `db/database.ts`), parameterized repositories (`conversation-repo.ts`, `message-repo.ts`, `attachment-repo.ts`), path-traversal-guarded `LocalUploadStore`, `ConversationService`, and all 5 `/api/v1/conversations` REST endpoints wired into `app.ts`/`index.ts`, with full `:memory:` SQLite & `supertest` offline tests.
-- **Constraints Applied:** Slice A scope only (no `/messages/stream`, `/regenerate`, `chat-orchestrator`, multipart uploads, or client UI yet); zero new packages (`package-lock.json` untouched); 100% parameterized `?` SQL; every handwritten `.ts` source & test file strictly `≤100` physical LOC.
+- **Verified Output:** Atomic commit `c8b6bc9` (`88` tracked files, `0` LOC violations, `36 passed | 1 skipped` offline tests, `lint`/`format:check`/`typecheck`/`build` green, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `PROMPT-010` — Sub-Part `5.2` (`Slice B`): Context Assembler, SSE Streaming, Stop/Abort & Regenerate (`IN PROGRESS`)
+- **Objective:** Implement conversational orchestration (`context-assembler.ts`, `sse-writer.ts`, DRY `stream-turn-runner.ts` + `stream-turn-types.ts`, `chat-orchestrator.ts`, `regenerate-service.ts`, `chat-controller.ts`, `bootstrap.ts`), mount `POST /conversations/:id/messages/stream` and `POST /conversations/:id/regenerate`, verify offline deterministic unit/API tests (`FakeAiProvider`), and pass gated live E2E streaming proof (`RUN_LIVE_API_TESTS=1`).
+- **Constraints Applied:** Slice B scope only (no auto-titling `6.1`, multipart upload ingestion `6.2`, `express-rate-limit` `6.3`, or client UI `5.3`); zero new packages (`package-lock.json` untouched); every handwritten `.ts` file strictly `≤100` physical LOC; `<GEMINI_API_KEY>` never printed, logged, or committed.

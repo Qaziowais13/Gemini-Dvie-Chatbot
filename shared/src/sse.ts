@@ -1,4 +1,4 @@
-import type { ApiErrorPayload } from './api.js';
+import type { ApiErrorBody } from './api.js';
 import type { VerifiedModelId } from './models.js';
 
 export type SseEventName = 'meta' | 'delta' | 'title' | 'done' | 'error';
@@ -26,15 +26,17 @@ export interface SseTitleEvent {
 export interface SseTokenUsage {
   readonly promptTokens: number | null;
   readonly outputTokens: number | null;
+  readonly tokenCount?: number | null;
 }
 
 export interface SseDoneEvent {
   readonly messageId: string;
-  readonly status: 'complete' | 'stopped';
+  readonly status: 'complete' | 'completed' | 'stopped';
   readonly usage: SseTokenUsage;
+  readonly tokenCount?: number | null;
 }
 
-export type SseErrorEvent = ApiErrorPayload;
+export type SseErrorEvent = ApiErrorBody;
 
 export interface SseEventMap {
   readonly meta: SseMetaEvent;

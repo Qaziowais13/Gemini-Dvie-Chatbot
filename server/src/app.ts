@@ -6,13 +6,17 @@ import type { ServerEnv } from './config/env.js';
 import type { ILogger } from './config/logger.js';
 import { createErrorMiddleware, notFoundMiddleware } from './middleware/error-middleware.js';
 import { createApiRouter } from './routes/api-routes.js';
+import type { ChatOrchestrator } from './services/chat-orchestrator.js';
 import type { ConversationService } from './services/conversation-service.js';
+import type { RegenerateService } from './services/regenerate-service.js';
 
 export interface AppDependencies {
   readonly env: ServerEnv;
   readonly logger: ILogger;
   readonly aiProvider?: IAiProvider;
   readonly conversationService?: ConversationService;
+  readonly chatOrchestrator?: ChatOrchestrator;
+  readonly regenerateService?: RegenerateService;
 }
 
 export function createApp({
@@ -20,13 +24,18 @@ export function createApp({
   logger,
   aiProvider,
   conversationService,
+  chatOrchestrator,
+  regenerateService,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(cors({ origin: env.CLIENT_ORIGIN }));
   app.use(express.json({ limit: '1mb' }));
-  app.use('/api/v1', createApiRouter({ aiProvider, conversationService }));
+  app.use(
+    '/api/v1',
+    createApiRouter({ aiProvider, conversationService, chatOrchestrator, regenerateService }),
+  );
   app.use(notFoundMiddleware);
   app.use(createErrorMiddleware(logger));
   return app;

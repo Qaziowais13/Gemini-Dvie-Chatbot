@@ -11,7 +11,9 @@ import { openDatabase } from '../../src/db/database.js';
 import { AttachmentRepo } from '../../src/repositories/attachment-repo.js';
 import { ConversationRepo } from '../../src/repositories/conversation-repo.js';
 import { MessageRepo } from '../../src/repositories/message-repo.js';
+import { ChatOrchestrator } from '../../src/services/chat-orchestrator.js';
 import { ConversationService } from '../../src/services/conversation-service.js';
+import { RegenerateService } from '../../src/services/regenerate-service.js';
 import { LocalUploadStore } from '../../src/storage/upload-store.js';
 
 export interface TestAppHarness {
@@ -21,6 +23,8 @@ export interface TestAppHarness {
   readonly conversationRepo: ConversationRepo;
   readonly messageRepo: MessageRepo;
   readonly attachmentRepo: AttachmentRepo;
+  readonly chatOrchestrator?: ChatOrchestrator;
+  readonly regenerateService?: RegenerateService;
   readonly cleanup: () => Promise<void>;
 }
 
@@ -37,7 +41,17 @@ export async function createTestAppHarness(aiProvider?: IAiProvider): Promise<Te
     attachmentRepo,
     uploadStore: new LocalUploadStore(uploadsDir, logger),
   });
-  const app = createApp({ env: loadEnv({}), logger, aiProvider, conversationService });
+  const runnerDeps = aiProvider ? { aiProvider, conversationRepo, messageRepo, logger } : undefined;
+  const chatOrchestrator = runnerDeps ? new ChatOrchestrator(runnerDeps) : undefined;
+  const regenerateService = runnerDeps ? new RegenerateService(runnerDeps) : undefined;
+  const app = createApp({
+    env: loadEnv({}),
+    logger,
+    aiProvider,
+    conversationService,
+    chatOrchestrator,
+    regenerateService,
+  });
 
   return {
     app,
@@ -46,6 +60,8 @@ export async function createTestAppHarness(aiProvider?: IAiProvider): Promise<Te
     conversationRepo,
     messageRepo,
     attachmentRepo,
+    chatOrchestrator,
+    regenerateService,
     cleanup: async () => {
       db.close();
       await rm(uploadsDir, { recursive: true, force: true });

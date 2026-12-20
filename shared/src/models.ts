@@ -1,6 +1,6 @@
 export type MessageRole = 'user' | 'model';
 
-export type MessageStatus = 'streaming' | 'complete' | 'stopped' | 'error';
+export type MessageStatus = 'streaming' | 'complete' | 'completed' | 'stopped' | 'error';
 
 export type VerifiedModelId =
   'models/gemini-3.5-flash-lite' | 'models/gemini-3-flash-preview' | 'models/gemini-3.1-flash-lite';

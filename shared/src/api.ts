@@ -69,7 +69,7 @@ export interface ConversationDetailResponse {
 }
 
 export interface StreamMessageRequest {
-  readonly prompt: string;
+  readonly content: string;
   readonly modelId?: VerifiedModelId;
 }
 

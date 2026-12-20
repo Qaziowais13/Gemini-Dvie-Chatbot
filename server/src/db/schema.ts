@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS messages (
     CHECK (role IN ('user', 'model')),
   content TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'complete'
-    CHECK (status IN ('streaming', 'complete', 'stopped', 'error')),
+    CHECK (status IN ('streaming', 'complete', 'completed', 'stopped', 'error')),
   model_id TEXT
     CHECK (model_id IS NULL OR model_id IN (
       'models/gemini-3.5-flash-lite',

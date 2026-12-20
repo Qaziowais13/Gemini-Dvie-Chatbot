@@ -1,0 +1,55 @@
+import type { DatabaseSync } from 'node:sqlite';
+import type { Express } from 'express';
+import { GeminiProvider } from './ai/gemini-provider.js';
+import { createApp } from './app.js';
+import { type ServerEnv, requireGeminiApiKey } from './config/env.js';
+import type { ILogger } from './config/logger.js';
+import { openDatabase } from './db/database.js';
+import { AttachmentRepo } from './repositories/attachment-repo.js';
+import { ConversationRepo } from './repositories/conversation-repo.js';
+import { MessageRepo } from './repositories/message-repo.js';
+import { ChatOrchestrator } from './services/chat-orchestrator.js';
+import { ConversationService } from './services/conversation-service.js';
+import { RegenerateService } from './services/regenerate-service.js';
+import { LocalUploadStore } from './storage/upload-store.js';
+
+export interface ServerRuntime {
+  readonly app: Express;
+  readonly db: DatabaseSync;
+}
+
+export function buildServerRuntime(env: ServerEnv, logger: ILogger): ServerRuntime {
+  const db = openDatabase(env.DB_PATH);
+  const conversationRepo = new ConversationRepo(db);
+  const messageRepo = new MessageRepo(db);
+  const attachmentRepo = new AttachmentRepo(db);
+  const uploadStore = new LocalUploadStore(env.UPLOADS_DIR, logger);
+
+  const conversationService = new ConversationService({
+    conversationRepo,
+    messageRepo,
+    attachmentRepo,
+    uploadStore,
+  });
+
+  const aiProvider = env.GEMINI_API_KEY
+    ? new GeminiProvider({ apiKey: requireGeminiApiKey(env), timeoutMs: env.UPSTREAM_TIMEOUT_MS })
+    : undefined;
+
+  if (!aiProvider) {
+    logger.warn('GEMINI_API_KEY is not configured; AI generation routes will return 503');
+  }
+
+  const runnerDeps = aiProvider ? { aiProvider, conversationRepo, messageRepo, logger } : undefined;
+
+  const app = createApp({
+    env,
+    logger,
+    aiProvider,
+    conversationService,
+    chatOrchestrator: runnerDeps ? new ChatOrchestrator(runnerDeps) : undefined,
+    regenerateService: runnerDeps ? new RegenerateService(runnerDeps) : undefined,
+  });
+
+  return { app, db };
+}
