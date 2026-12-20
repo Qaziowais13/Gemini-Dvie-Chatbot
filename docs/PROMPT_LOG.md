@@ -25,7 +25,9 @@
 | `PROMPT-005` | `3.4` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-006` | `4.1` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-007` | `4.2` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-008` | `4.3` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-008` | `4.3` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `SIGN-OFF-4.4` | `4.4` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-009` | `5.1` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -88,6 +90,13 @@
 - **Objective:** Implement server defensive core foundation (`env.ts`, `redact.ts`, `logger.ts`, `app-error.ts`, `upstream-error-matcher.ts`, `error-classifier.ts`, `error-middleware.ts`, `health-controller.ts`, `api-routes.ts`, `app.ts`, `index.ts`) with full modular unit & `supertest` API tests, zero new packages, and living tracker synchronization.
 - **Verified Output:** Atomic commit `5493201` (`63` tracked files, `0` LOC violations across all `47` handwritten files, `19/19` Vitest tests, `lint`/`format:check`/`typecheck`/`build` green, `0` secrets). Approved by Gemini Review & User Gate.
 
-### `PROMPT-008` — Sub-Part `4.3` (`Slice 0C`): Isolated Gemini API Adapter, Model Registry & Live Proof (`IN PROGRESS`)
+### `PROMPT-008` — Sub-Part `4.3` (`Slice 0C`): Isolated Gemini API Adapter, Model Registry & Live Proof (`APPROVED & ACHIEVED`)
 - **Objective:** Implement `IAiProvider` (`ai-provider.ts`), curated 3-model verified registry (`model-registry.ts`), `part.thought` + safety `chunk-filter.ts`, `gemini-request-builder.ts`, `@google/genai` `GeminiProvider` (`gemini-provider.ts`), `GET /api/v1/models` (`models-controller.ts`), optional `aiProvider` wiring, offline unit/API tests, and 1 gated live smoke test (`RUN_LIVE_API_TESTS=1`) against `models/gemini-3.5-flash-lite`.
-- **Constraints Applied:** Slice 0C scope only (zero DB/repos, `/conversations`, `/messages/stream`, uploads, or full UI); zero new packages (`package-lock.json` untouched); all handwritten `.ts` source & test files strictly `≤100` physical LOC; `<GEMINI_API_KEY>` never printed, logged, or committed.
+- **Verified Output:** Atomic commit `0da3030` (`73` tracked files, `0` LOC violations, `26 passed | 1 skipped` offline tests, gated live smoke passed in `1131ms`, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `SIGN-OFF-4.4` — Sub-Part `4.4`: Phase 4 Exit Gate (`APPROVED & ACHIEVED`)
+- **Governance Decision:** Phase 4 foundation (`Slice 0A`–`0C`) approved by Gemini Advisory & User Gate; Phase 5 (`Slice A` persistence & CRUD) authorized.
+
+### `PROMPT-009` — Sub-Part `5.1` (`Slice A`): Persistence Layer, Repositories & Conversation CRUD API (`IN PROGRESS`)
+- **Objective:** Implement `node:sqlite` (`DatabaseSync`, `WAL` + `foreign_keys = ON`) schema & bootstrap (`db/schema.ts`, `db/database.ts`), parameterized repositories (`conversation-repo.ts`, `message-repo.ts`, `attachment-repo.ts`), path-traversal-guarded `LocalUploadStore`, `ConversationService`, and all 5 `/api/v1/conversations` REST endpoints wired into `app.ts`/`index.ts`, with full `:memory:` SQLite & `supertest` offline tests.
+- **Constraints Applied:** Slice A scope only (no `/messages/stream`, `/regenerate`, `chat-orchestrator`, multipart uploads, or client UI yet); zero new packages (`package-lock.json` untouched); 100% parameterized `?` SQL; every handwritten `.ts` source & test file strictly `≤100` physical LOC.

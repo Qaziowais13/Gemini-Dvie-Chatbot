@@ -21,8 +21,9 @@
 | **3.4** | Phase 3: Phase 3 Living Trackers Sync & Build Authorization Prep | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **4.1** | **Phase 4 — Scaffolding & Skeleton:** `Slice 0A` — npm Workspaces, Tooling, `.gitattributes`, ESLint `max-lines: 100` & `shared/` | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **4.2** | Phase 4: `Slice 0B` — Config Loader (`env.ts`), Redacting `logger.ts`, `ErrorClassifier`, `helmet`/CORS & `/api/v1/health` | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
-| **4.3** | Phase 4: `Slice 0C` — Isolated `IAiProvider`, Verified Model Registry, `GeminiProvider` (`@google/genai`), `/api/v1/models` & Live Smoke | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **5.1** | **Phase 5 — Core Chat & Streaming:** `Slice A` — Conversation CRUD (`F-03`) & Persistent Sidebar UI | PENDING | PENDING | PENDING |
+| **4.3** | Phase 4: `Slice 0C` — Isolated `IAiProvider`, Verified Model Registry, `GeminiProvider` (`@google/genai`), `/api/v1/models` & Live Smoke | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **4.4** | Phase 4: Phase 4 Exit Gate — Foundation Review & Phase 5 Authorization | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **5.1** | **Phase 5 — Core Chat & Streaming:** `Slice A` — `node:sqlite` Persistence, Repositories, Safe Upload Cleanup & Conversations CRUD API | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
 | **5.2** | Phase 5: `Slice B` — Text Chat, 20-Turn Context Cap, `POST` SSE Streaming, Stop/Abort (`status='stopped'`) & Turn-1 Title (`F-01`, `F-02`) | PENDING | PENDING | PENDING |
 | **5.3** | Phase 5: `Slice C` — Sanitized Markdown, Syntax Highlighting, Copy, Regenerate & Error Recovery (`F-06`, `F-08`) | PENDING | PENDING | PENDING |
 | **6.1** | **Phase 6 — Multimodal, Models & Polish:** `Slice D` — Multimodal PNG/JPEG/WEBP & PDF Upload Pipeline (`F-04`) | PENDING | PENDING | PENDING |

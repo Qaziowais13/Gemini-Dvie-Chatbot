@@ -1,0 +1,54 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import type { DatabaseSync } from 'node:sqlite';
+import type { Express } from 'express';
+import type { IAiProvider } from '../../src/ai/ai-provider.js';
+import { createApp } from '../../src/app.js';
+import { loadEnv } from '../../src/config/env.js';
+import { createLogger } from '../../src/config/logger.js';
+import { openDatabase } from '../../src/db/database.js';
+import { AttachmentRepo } from '../../src/repositories/attachment-repo.js';
+import { ConversationRepo } from '../../src/repositories/conversation-repo.js';
+import { MessageRepo } from '../../src/repositories/message-repo.js';
+import { ConversationService } from '../../src/services/conversation-service.js';
+import { LocalUploadStore } from '../../src/storage/upload-store.js';
+
+export interface TestAppHarness {
+  readonly app: Express;
+  readonly db: DatabaseSync;
+  readonly uploadsDir: string;
+  readonly conversationRepo: ConversationRepo;
+  readonly messageRepo: MessageRepo;
+  readonly attachmentRepo: AttachmentRepo;
+  readonly cleanup: () => Promise<void>;
+}
+
+export async function createTestAppHarness(aiProvider?: IAiProvider): Promise<TestAppHarness> {
+  const db = openDatabase(':memory:');
+  const uploadsDir = await mkdtemp(path.join(os.tmpdir(), 'gemini-test-uploads-'));
+  const logger = createLogger(() => undefined);
+  const conversationRepo = new ConversationRepo(db);
+  const messageRepo = new MessageRepo(db);
+  const attachmentRepo = new AttachmentRepo(db);
+  const conversationService = new ConversationService({
+    conversationRepo,
+    messageRepo,
+    attachmentRepo,
+    uploadStore: new LocalUploadStore(uploadsDir, logger),
+  });
+  const app = createApp({ env: loadEnv({}), logger, aiProvider, conversationService });
+
+  return {
+    app,
+    db,
+    uploadsDir,
+    conversationRepo,
+    messageRepo,
+    attachmentRepo,
+    cleanup: async () => {
+      db.close();
+      await rm(uploadsDir, { recursive: true, force: true });
+    },
+  };
+}

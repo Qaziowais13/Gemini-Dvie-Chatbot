@@ -6,20 +6,27 @@ import type { ServerEnv } from './config/env.js';
 import type { ILogger } from './config/logger.js';
 import { createErrorMiddleware, notFoundMiddleware } from './middleware/error-middleware.js';
 import { createApiRouter } from './routes/api-routes.js';
+import type { ConversationService } from './services/conversation-service.js';
 
 export interface AppDependencies {
   readonly env: ServerEnv;
   readonly logger: ILogger;
   readonly aiProvider?: IAiProvider;
+  readonly conversationService?: ConversationService;
 }
 
-export function createApp({ env, logger, aiProvider }: AppDependencies): Express {
+export function createApp({
+  env,
+  logger,
+  aiProvider,
+  conversationService,
+}: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(cors({ origin: env.CLIENT_ORIGIN }));
   app.use(express.json({ limit: '1mb' }));
-  app.use('/api/v1', createApiRouter({ aiProvider }));
+  app.use('/api/v1', createApiRouter({ aiProvider, conversationService }));
   app.use(notFoundMiddleware);
   app.use(createErrorMiddleware(logger));
   return app;
