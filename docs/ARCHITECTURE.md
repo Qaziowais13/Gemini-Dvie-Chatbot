@@ -1,7 +1,7 @@
-# System Architecture Blueprint — Phase 2 (Approved Baseline)
+# System Architecture Blueprint — Reconciled Release Architecture
 
-**Status:** Approved (`2.1`–`2.2`) | **Stack:** Frozen Option A (Full-Stack TypeScript — `ADR-001`)  
-**Repository State:** Blueprint documentation only (**zero application code or packages installed yet**).
+**Status:** Implemented & Verified (`2.1`–`9.1`) | **Stack:** Frozen Option A (Full-Stack TypeScript — `ADR-001`)  
+**Reconciliation Note (`9.1`):** Synchronized with the implemented codebase (`server/src/db/schema.ts`, `server/src/db/database.ts`, `server/src/ai/gemini-request-builder.ts`, `F-09` Thinking Summary).
 
 ---
 
@@ -56,11 +56,11 @@ CREATE TABLE IF NOT EXISTS conversations (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL DEFAULT 'New chat'
     CHECK (length(trim(title)) BETWEEN 1 AND 120),
-  model_id TEXT NOT NULL DEFAULT 'gemini-3.5-flash-lite'
+  model_id TEXT NOT NULL DEFAULT 'models/gemini-3.5-flash-lite'
     CHECK (model_id IN (
-      'gemini-3.5-flash-lite',
-      'gemini-3-flash-preview',
-      'gemini-3.1-flash-lite'
+      'models/gemini-3.5-flash-lite',
+      'models/gemini-3-flash-preview',
+      'models/gemini-3.1-flash-lite'
     )),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
@@ -73,13 +73,14 @@ CREATE TABLE IF NOT EXISTS messages (
   role TEXT NOT NULL
     CHECK (role IN ('user', 'model')),
   content TEXT NOT NULL,
+  thinking TEXT,
   status TEXT NOT NULL DEFAULT 'complete'
-    CHECK (status IN ('streaming', 'complete', 'stopped', 'error')),
+    CHECK (status IN ('streaming', 'complete', 'completed', 'stopped', 'error')),
   model_id TEXT
     CHECK (model_id IS NULL OR model_id IN (
-      'gemini-3.5-flash-lite',
-      'gemini-3-flash-preview',
-      'gemini-3.1-flash-lite'
+      'models/gemini-3.5-flash-lite',
+      'models/gemini-3-flash-preview',
+      'models/gemini-3.1-flash-lite'
     )),
   prompt_tokens INTEGER
     CHECK (prompt_tokens IS NULL OR prompt_tokens >= 0),
@@ -97,7 +98,7 @@ CREATE TABLE IF NOT EXISTS attachments (
     REFERENCES messages(id) ON DELETE CASCADE,
   original_name TEXT NOT NULL
     CHECK (length(trim(original_name)) BETWEEN 1 AND 255),
-  storage_name TEXT NOT NULL UNIQUE,
+  stored_name TEXT NOT NULL UNIQUE,
   mime_type TEXT NOT NULL
     CHECK (mime_type IN (
       'image/png',
@@ -110,6 +111,8 @@ CREATE TABLE IF NOT EXISTS attachments (
   created_at TEXT NOT NULL
 );
 ```
+
+> **Idempotent Migration (`server/src/db/database.ts`):** On startup, `openDatabase` inspects `PRAGMA table_info(messages)` and applies `ALTER TABLE messages ADD COLUMN thinking TEXT` only when upgrading an older local SQLite file.
 
 ### Approved Indexes
 ```sql
@@ -138,13 +141,13 @@ CREATE INDEX IF NOT EXISTS idx_attachments_message_id
   - `image/jpeg`: `FF D8 FF`
   - `image/webp`: `52 49 46 46` (`RIFF`) at offset 0 and `57 45 42 50` (`WEBP`) at offset 8
   - `application/pdf`: `25 50 44 46 2D` (`%PDF-`)
-- **Cascade Disk Cleanup:** Prior to `DELETE FROM conversations WHERE id = ?` (which triggers SQLite `ON DELETE CASCADE`), `ConversationService` queries all linked `attachments.storage_name` values, executes the DB delete transaction, and then unlinks each path-verified file inside `server/uploads/` (handling `ENOENT` safely and rolling back newly written files if request validation fails mid-upload).
+- **Cascade Disk Cleanup:** Prior to `DELETE FROM conversations WHERE id = ?` (which triggers SQLite `ON DELETE CASCADE`), `ConversationService` queries all linked `attachments.stored_name` values, executes the DB delete transaction, and then unlinks each path-verified file inside `server/uploads/` (handling `ENOENT` safely and rolling back newly written files if request validation or DB writes fail mid-upload).
 
 ---
 
 ## 4. Context Assembly Cap & Provider Isolation (`ADR-005`)
 
-- **Context Window Policy:** Before every generation or regenerate call, `ChatOrchestrator` queries the **latest `20` turns** for the conversation where **`status != 'error'`** (`ORDER BY turn_index DESC LIMIT 20`, reversed to ascending `turn_index` order).
-- **Multimodal Part Assembly:** Attachment bytes are read from `server/uploads/<storage_name>` and encoded in memory to base64 `inlineData` parts (`{ inlineData: { mimeType, data } }`) strictly within the `GeminiProvider` boundary.
-- **Thinking-Part Filtering:** `GeminiProvider` filters out internal thought parts (`part.thought === true`) so only user-facing answer text is streamed (`delta`), persisted to `messages.content`, and parsed for schema-constrained JSON auto-titling.
-- **Verified Free-Tier Allow-List:** Only empirically verified `HTTP 200` models are callable: `gemini-3.5-flash-lite` (default), `gemini-3-flash-preview`, and `gemini-3.1-flash-lite`. Deprecated (`gemini-2.5-flash`, `404`) and zero-quota Free-Tier models/tools (`gemini-3.1-pro`, `google_search`, `429`) are excluded at runtime.
+- **Context Window Policy:** Before every generation or regenerate call, `ChatOrchestrator` / `RegenerateService` queries the **latest `20` turns** for the conversation where **`status != 'error'`** (`ORDER BY turn_index DESC LIMIT 20`, reversed to ascending `turn_index` order).
+- **Multimodal Part Assembly:** Attachment bytes are read from `server/uploads/<stored_name>` via `LocalUploadStore.readFileBase64` and encoded in memory to base64 `inlineData` parts (`{ inlineData: { mimeType, data } }`) strictly within the server/provider boundary (`stored_name` is never returned to the client).
+- **Strict Thought-Part Separation (`FR-12`, `F-09`):** `chunk-filter.ts` routes `part.thought === true` strictly into a separate `thinking` channel (`event: thinking` & `messages.thinking`) so internal thoughts never mix into visible answer Markdown (`event: delta` & `messages.content`). `thinkingConfig: { includeThoughts: true }` is enabled only for `models/gemini-3-flash-preview` when `maxOutputTokens` is unset or `≥256` (`DEF-001` fix).
+- **Verified Free-Tier Allow-List:** Only empirically verified `HTTP 200` models are callable: `models/gemini-3.5-flash-lite` (default), `models/gemini-3-flash-preview`, and `models/gemini-3.1-flash-lite`. Deprecated (`models/gemini-2.5-flash`, `404`) and zero-quota Free-Tier models/tools (`models/gemini-3.1-pro`, `google_search`, `429`) are rejected at runtime with `400 VALIDATION_ERROR`.

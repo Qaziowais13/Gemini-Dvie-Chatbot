@@ -1,0 +1,63 @@
+# Gemini Clone — End-User Manual
+
+**Target Audience:** Evaluators and local end users running the Gemini Clone web application (`http://localhost:5173`).
+
+---
+
+## 1. Launching the Application
+
+1. Ensure Node.js `v24.x` is installed and dependencies are installed via `npm ci`.
+2. Set `GEMINI_API_KEY` in your Windows PowerShell terminal (`$env:GEMINI_API_KEY = "<GEMINI_API_KEY>"`) or local git-ignored `.env` file.
+3. Start both processes in separate PowerShell terminals:
+   - Backend API: `npm run dev:server` (listens on `http://localhost:8000`)
+   - Frontend SPA: `npm run dev:client` (opens on `http://localhost:5173`, proxying `/api` automatically)
+
+---
+
+## 2. Managing Conversations (Sidebar CRUD)
+
+- **New Chat:** Click **New chat** in the left sidebar (or submit a prompt directly from the blank welcome screen — a new conversation is created automatically).
+- **Starter Prompt Chips:** On an empty thread, click any of the 4 starter chips to prefill and send an instant prompt.
+- **Turn-1 Auto-Titling:** After your first prompt completes, the backend generates a concise title (with an automatic deterministic fallback if rate-limited) and updates both the sidebar item and top bar live without reloading.
+- **Inline Rename:** Click the pencil icon beside any conversation, type a new title (`1–60` characters), and press **`Enter`** to save or **`Esc`** to cancel.
+- **Delete Conversation:** Click the trash icon and confirm in the accessible confirmation modal. Deleting a conversation removes all linked SQLite messages, attachment metadata, and uploaded files from `server/uploads/`.
+- **Mobile Navigation (`375px`):** Use the top-left menu button to slide the sidebar drawer open or closed.
+
+---
+
+## 3. Switching Verified Gemini Models
+
+- Open the **Model Selector** dropdown in the Top Bar to switch between the 3 verified Free-Tier Flash models:
+  1. **Gemini 3.5 Flash Lite** *(default — fastest responses, multimodal PNG/PDF & SSE)*
+  2. **Gemini 3 Flash Preview** *(reasoning-focused model; supports optional Thinking Summary accordion)*
+  3. **Gemini 3.1 Flash Lite** *(lightweight fallback)*
+- Selecting a model persists it to the active conversation (`PATCH /api/v1/conversations/:id`) and routes subsequent prompts and regenerations to that model. The selector disables automatically while a response is streaming.
+
+---
+
+## 4. Sending Prompts & Multimodal Attachments (Images & PDFs)
+
+- **Keyboard Shortcuts:** Press **`Enter`** to send; press **`Shift + Enter`** to insert a newline.
+- **Attach Files (3 Ways):**
+  1. Click the **paperclip** button in the composer to browse files.
+  2. **Drag and drop** files directly onto the composer window.
+  3. **Paste** an image directly from your clipboard (`Ctrl + V`) into the prompt input.
+- **Limits & Validation:** Up to **`3` files per message**, maximum **`10 MB` each**, strictly **`PNG`**, **`JPEG`**, **`WebP`**, or **`PDF`** (verified by both file extension and binary magic bytes).
+- **Previews & Removal:** Images display live thumbnails; PDFs display a document badge with filename and size. Click **`×`** on any chip to remove it before sending. Submitting attachments with an empty text box automatically sends `"Analyze the attached file(s)."`
+
+---
+
+## 5. Live Streaming, Stop, Regenerate & Thinking Accordion
+
+- **Real-Time Streaming:** Assistant responses stream incrementally with formatted Markdown (headings, lists, GFM tables, and syntax-highlighted code blocks).
+- **Stop Generation:** While streaming, the Send button switches to **Stop**. Clicking **Stop** cancels the upstream Gemini call immediately, keeps partial generated text visible with a **`stopped`** indicator, and persists it in SQLite.
+- **Regenerate:** Click **Regenerate** beneath the latest assistant message to replace it with a fresh streamed answer using the latest bounded context (`20` non-error turns) and currently selected model.
+- **Thinking Summary Accordion (`F-09`):** When using **Gemini 3 Flash Preview** on reasoning prompts, if the model emits a thought summary, a collapsed-by-default **"Thought process"** toggle appears above the final answer. Click it to expand or collapse the summary without cluttering the Markdown answer.
+- **1-Click Code Copy:** Every fenced code block displays its detected language badge and a **Copy** button that copies the exact snippet and shows **"Copied!"** feedback.
+
+---
+
+## 6. Light / Dark Theme & Error Recovery
+
+- **Theme Toggle:** Click the sun/moon icon in the Top Bar to switch between Light and Dark themes. Your preference is stored in `localStorage` (`gemini-clone-theme`) and persists across reloads.
+- **Non-Destructive Error Recovery:** If an upstream `429` rate limit, `504` timeout, `422` safety block, or validation error occurs, a dismissible **Error Banner** explains the issue cleanly (with zero stack traces or secret leaks), preserves your typed draft in the composer, and offers a **Retry** button for retryable errors.

@@ -1,4 +1,4 @@
-# Software Requirements Specification (SRS) — v1.0 (Phase 1 Baseline)
+# Software Requirements Specification (SRS) — v1.1 (Phase 9 Reconciled)
 
 ## 1. Verified Environment Baseline (Sub-Part 1.1)
 - **OS & Shell:** Microsoft Windows NT `10.0.26300.0` (Windows 11) | Windows PowerShell `5.1.26100.9818` (`;` chaining required).
@@ -27,11 +27,11 @@ Endpoint base: `https://generativelanguage.googleapis.com/v1beta/...` | Auth: `x
 | `FR-03` | Stream response chunks incrementally in real time using the transport protocol selected in `ADR-004`. |
 | `FR-04` | Provide an active Stop/Abort control to cancel in-flight generation cleanly without corrupting thread state. |
 | `FR-05` | Support conversation CRUD (create, list, select, rename, delete) backed by `ADR-003` persistence. |
-| `FR-06` | Auto-generate concise conversation titles using schema-constrained JSON output (`responseSchema`). |
+| `FR-06` | Auto-generate concise Turn-1 conversation titles via system-prompted plain-text generation (`maxOutputTokens: 32`, sanitized `≤60` chars) with deterministic `429`/timeout fallback. |
 | `FR-07` | Allow image uploads (`image/png`, `image/jpeg`, `image/webp`) with client preview and multimodal `inlineData` dispatch. |
 | `FR-08` | Allow PDF document uploads (`application/pdf`) for multimodal extraction/Q&A via `inlineData`. |
 | `FR-09` | Validate attachment MIME types and file-size ceilings on both client and server prior to API dispatch. |
-| `FR-10` | Provide a model selector restricted to verified accessible models (`gemini-3.5-flash-lite` default, `gemini-3-flash-preview`, `gemini-3.1-flash-lite`). |
+| `FR-10` | Provide a model selector restricted to verified accessible models (`models/gemini-3.5-flash-lite` default, `models/gemini-3-flash-preview`, `models/gemini-3.1-flash-lite`). |
 | `FR-11` | Display model capabilities/tier badges and prevent invalid calls to deprecated (`404`) or zero-quota (`429`) models/tools. |
 | `FR-12` | Render sanitized Markdown (headings, lists, tables, syntax-highlighted code) with copy and regenerate actions. |
 | `FR-13` | Provide a responsive Gemini-inspired workspace with collapsible sidebar, starter prompts, and Light/Dark theme toggle. |
@@ -56,3 +56,7 @@ Endpoint base: `https://generativelanguage.googleapis.com/v1beta/...` | Auth: `x
 | `R-02` | Upstream model deprecation (`404`) or slow/hanging preview endpoints. | Centralize verified model registry; enforce `AbortSignal` timeouts; support clean model fallback. |
 | `R-03` | Accidental leakage of `<GEMINI_API_KEY>` in Git, logs, or Vite bundle. | Protected `.gitignore`, server-only proxy, ban `VITE_` secret prefix, mandatory secret audits. |
 | `R-04` | Scope creep, 100-LOC drift, or PowerShell quoting bugs on path space. | Freeze MVP (`F-01`–`F-08`), audit `LOC_LEDGER.md` every commit, quote all Windows paths strictly. |
+
+---
+
+> **Phase 9 (`9.1`) Cross-Reference & Reconciliation Footnote:** Canonical IDs in this SRS and [`docs/RTM.md`](RTM.md) are authoritative (`FR-06` = Turn-1 Auto-Titling, `FR-10` = Verified Model Selector, `NFR-01` = Performance Efficiency, `NFR-02` = Security, `NFR-05` = Usability). Informal Phase 6–7 task-prompt shorthands (`FR-07` for auto-titling, `FR-12` for model selector, `NFR-02` for performance, `NFR-05` for security) map directly to these canonical IDs. `FR-06` was updated from Phase 1's `responseSchema` draft to the approved plain-text (`maxOutputTokens: 32`) + deterministic fallback implementation (`4.3`/`6.1`) for lower latency and token overhead.

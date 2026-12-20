@@ -1,6 +1,6 @@
-# API & Streaming Contracts — `/api/v1` (Phase 2 Approved Baseline)
+# API & Streaming Contracts — `/api/v1` (Reconciled Release Specification)
 
-**Status:** Approved (`2.3` / `ADR-004`) | **Base Path:** `/api/v1`  
+**Status:** Implemented & Verified (`2.3`–`9.1` / `ADR-004`) | **Base Path:** `/api/v1`  
 **Transport:** REST JSON (`application/json`) for resource operations; `POST` Server-Sent Events (`text/event-stream`) for streaming generation and regeneration; `multipart/form-data` for multimodal message uploads.
 
 ---
@@ -9,20 +9,20 @@
 
 | # | Method & Path | Request Payload | Success Response | Purpose |
 |---|---|---|---|---|
-| **1** | `GET /api/v1/health` | None | `200 OK` `{ status, database, uptimeSec, defaultModel }` | Liveness & SQLite readiness probe (never exposes `<GEMINI_API_KEY>`). |
-| **2** | `GET /api/v1/models` | None | `200 OK` `{ defaultModelId, models: ModelDescriptor[], restrictedCapabilities }` | Returns curated verified Free-Tier allow-list (`gemini-3.5-flash-lite`, `gemini-3-flash-preview`, `gemini-3.1-flash-lite`) + token limits + Pro/Search tier notices. |
-| **3** | `GET /api/v1/conversations` | Optional query `?limit=50` | `200 OK` `{ conversations: ConversationSummary[] }` | Lists saved conversations ordered by `updated_at DESC`. |
-| **4** | `POST /api/v1/conversations` | `{ title?: string, modelId?: VerifiedModelId }` | `201 Created` `{ conversation: ConversationSummary }` | Creates a new conversation (defaults: `'New chat'`, `'gemini-3.5-flash-lite'`). |
-| **5** | `GET /api/v1/conversations/:id` | Path param `:id` (UUID) | `200 OK` `{ conversation, messages: MessageWithAttachments[] }` | Loads conversation metadata, ordered turns, and safe attachment metadata (no disk paths). |
-| **6** | `PATCH /api/v1/conversations/:id` | `{ title?: string, modelId?: VerifiedModelId }` | `200 OK` `{ conversation: ConversationSummary }` | Updates conversation title (trimmed `1..120` chars) and/or verified active model. |
+| **1** | `GET /api/v1/health` | None | `200 OK` `{ status: "ok", timestamp }` | Liveness probe exempt from general rate limiter (never exposes `<GEMINI_API_KEY>`). |
+| **2** | `GET /api/v1/models` | None | `200 OK` `{ defaultModelId, models: ModelInfo[] }` | Returns curated verified Free-Tier allow-list (`models/gemini-3.5-flash-lite`, `models/gemini-3-flash-preview`, `models/gemini-3.1-flash-lite`) + token limits + tier notes. |
+| **3** | `GET /api/v1/conversations` | Optional query `?limit=50` | `200 OK` `{ conversations: Conversation[] }` | Lists saved conversations ordered by `updated_at DESC`. |
+| **4** | `POST /api/v1/conversations` | `{ title?: string, modelId?: VerifiedModelId }` | `201 Created` `{ conversation: Conversation }` | Creates a new conversation (defaults: `'New chat'`, `'models/gemini-3.5-flash-lite'`). |
+| **5** | `GET /api/v1/conversations/:id` | Path param `:id` (UUID) | `200 OK` `{ conversation, messages: Message[] }` | Loads conversation metadata, ordered turns (including optional `Message.thinking`), and safe attachment metadata (no `stored_name` or disk paths). |
+| **6** | `PATCH /api/v1/conversations/:id` | `{ title?: string, modelId?: VerifiedModelId }` | `200 OK` `{ conversation: Conversation }` | Updates conversation title (trimmed `1..60` chars) and/or verified active model. |
 | **7** | `DELETE /api/v1/conversations/:id` | Path param `:id` (UUID) | `204 No Content` | Cascade-deletes conversation, messages, attachment records, and associated files in `server/uploads/`. |
-| **8** | `POST /api/v1/conversations/:id/messages/stream` | `multipart/form-data`: `prompt` (string), `modelId?`, `files[]` (`≤3`, `≤10 MB` each, PNG/JPEG/WEBP/PDF) — or JSON `{ prompt, modelId? }` | `200 OK` (`text/event-stream`) | Validates payload/magic bytes, saves user turn & uploads, streams assistant deltas via SSE, auto-titles on Turn 1, and persists final status. |
-| **9** | `POST /api/v1/conversations/:id/regenerate` | `{ modelId?: VerifiedModelId }` | `200 OK` (`text/event-stream`) | Replaces/supersedes trailing assistant reply for the latest user turn, reloads latest `20` non-error turns, and streams a fresh response over SSE. |
+| **8** | `POST /api/v1/conversations/:id/messages/stream` | `multipart/form-data`: `content` (string), `modelId?`, `files[]` (`≤3`, `≤10 MB` each, PNG/JPEG/WEBP/PDF) — or JSON `{ content, modelId? }` | `200 OK` (`text/event-stream`) | Validates payload/magic bytes before flushing SSE headers, saves user turn & uploads, streams assistant `thinking`/`delta` via SSE, auto-titles on Turn 1, and persists final status. |
+| **9** | `POST /api/v1/conversations/:id/regenerate` | `{ modelId?: VerifiedModelId }` | `200 OK` (`text/event-stream`) | Replaces trailing assistant reply for the latest user turn, reloads latest `20` non-error turns, and streams a fresh response over SSE. |
 
 ### Key Payload Invariants
-- All `:id` parameters MUST validate as UUID v4 (`400` otherwise).
-- `POST /messages/stream` requires either non-empty trimmed `prompt` OR at least one valid attachment (max prompt length `32,000` chars).
-- Duplicate concurrent stream requests for the same `conversationId` are rejected cleanly (`409` or client-locked + server-guarded) to prevent interleaved turn indexes.
+- All `:id` parameters MUST validate as UUID (`400 VALIDATION_ERROR` otherwise).
+- `POST /messages/stream` requires either non-empty trimmed `content` OR at least one valid attachment (max `content` length `32,000` chars; blank text with files defaults to `"Analyze the attached file(s)."`).
+- Duplicate concurrent submits are blocked synchronously on the client (`inFlightRef`) and bounded server-side by `express-rate-limit` (`15 req / 60s` on chat/regenerate).
 
 ---
 
@@ -40,13 +40,14 @@ X-Accel-Buffering: no
 ### Wire Framing & Event Types
 Each frame uses standard SSE formatting (`event: <name>\ndata: <JSON>\n\n`):
 
-| Event | Direction & Timing | JSON `data` Schema | Semantics |
+| Event | Direction & Timing | JSON `data` Schema (`shared/src/sse.ts`) | Semantics |
 |---|---|---|---|
-| **`meta`** | First event after DB write | `{ "conversationId": "uuid", "userMessageId": "uuid", "assistantMessageId": "uuid", "modelId": "gemini-3.5-flash-lite", "turnIndex": 1 }` | Confirms persisted user turn and placeholder assistant message (`status='streaming'`). |
-| **`delta`** | `0..N` incremental events | `{ "messageId": "uuid", "text": "incremental chunk" }` | Emits non-empty answer text only (`part.thought === true` excluded). |
-| **`title`** | Optional (Turn 1 only) | `{ "conversationId": "uuid", "title": "Concise Chat Title" }` | Emitted after Turn-1 schema-constrained JSON auto-titling updates `conversations.title`. |
-| **`done`** | Terminal success/stop event | `{ "messageId": "uuid", "status": "complete", "usage": { "promptTokens": 42, "outputTokens": 128 } }` | Signals clean stream completion (`status` is `'complete'` or `'stopped'`) and final token usage. |
-| **`error`** | Terminal post-header failure | `{ "error": { "code": "RATE_LIMITED", "message": "...", "retryable": true } }` | Emitted if an error occurs after SSE headers are flushed; assistant row is persisted with `status='error'` and `error_code`. |
+| **`meta`** | First event after DB write | `{ "conversationId": "uuid", "userMessageId": "uuid", "assistantMessageId": "uuid", "modelId": "models/gemini-3.5-flash-lite", "turnIndex": 1 }` | Confirms persisted user turn and active assistant message metadata. |
+| **`thinking`** | Optional `0..N` events (`F-09`) | `{ "messageId": "uuid", "text": "thought summary chunk" }` (`SseThinkingEvent`) | Emits separated `part.thought === true` text strictly for the collapsed-by-default Thinking Summary accordion (persisted to `messages.thinking`; never appended to `messages.content`). |
+| **`delta`** | `0..N` incremental events | `{ "messageId": "uuid", "text": "incremental chunk" }` | Emits non-empty visible answer text only (`part.thought === true` excluded). |
+| **`title`** | Optional (Turn 1 only) | `{ "conversationId": "uuid", "title": "Concise Chat Title" }` | Emitted after Turn-1 auto-titling (`TitleService` + deterministic `429`/timeout fallback) updates `conversations.title`. |
+| **`done`** | Terminal success/stop event | `{ "messageId": "uuid", "status": "completed", "usage": { "promptTokens": 42, "outputTokens": 128, "tokenCount": 170 } }` | Signals clean stream completion (`'completed'` / `'complete'` / `'stopped'`) and final token usage. |
+| **`error`** | Terminal post-header failure | `{ "code": "RATE_LIMITED", "message": "...", "retryable": true }` (`SseErrorEvent`) | Emitted if an error occurs after SSE headers are flushed; non-empty partial text is persisted as `status='stopped'`. |
 
 ### Stop / Abort Semantics (`AbortController` → `req.on('close')`)
 1. Client invokes `AbortController.abort()` on the active `fetch(..., { method: 'POST', signal })` stream.
@@ -77,11 +78,11 @@ All non-2xx JSON responses and SSE `error` events conform strictly to a single n
 
 | HTTP Status | Standard `error.code` | `retryable` | Trigger Condition & Handling |
 |---:|---|:---:|---|
-| **`400`** | `VALIDATION_ERROR` / `BAD_REQUEST` | `false` | Invalid UUID, malformed JSON, empty prompt without attachments, or Zod schema validation failure. |
-| **`401` / `403`** | `PROVIDER_AUTH_ERROR` | `false` | Server `<GEMINI_API_KEY>` missing, invalid, or rejected by upstream provider (generic user message; sanitized server log). |
-| **`404`** | `NOT_FOUND` / `MODEL_UNAVAILABLE` | `false` | Unknown `conversationId`/`messageId`, or upstream deprecated model (`404 NOT_FOUND` such as `gemini-2.5-flash`). |
-| **`413`** | `PAYLOAD_TOO_LARGE` | `false` | Uploaded file exceeds `10 MB` (`10,485,760` bytes) or request contains more than `3` files. |
-| **`422`** | `UNSUPPORTED_MEDIA_TYPE` / `INVALID_MODEL` | `false` | Declared MIME or magic-byte signature fails PNG/JPEG/WEBP/PDF check, or `modelId` is outside curated verified allow-list. |
+| **`400`** | `VALIDATION_ERROR` / `INVALID_FILE` / `BAD_REQUEST` | `false` | Invalid UUID, malformed JSON, empty prompt without attachments, Zod schema validation failure, unlisted/deprecated `modelId`, or declared MIME / extension / magic-byte file mismatch (`INVALID_FILE`). |
+| **`401` / `403`** | `AUTH_ERROR` | `false` | Server `<GEMINI_API_KEY>` missing, invalid, or rejected by upstream provider (generic user message; redacted server log). |
+| **`404`** | `NOT_FOUND` / `MODEL_UNAVAILABLE` | `false` | Unknown `conversationId`/`messageId`, unknown route, or upstream deprecated model (`404 NOT_FOUND` such as `models/gemini-2.5-flash`). |
+| **`413`** | `FILE_TOO_LARGE` | `false` | Uploaded file exceeds `10 MB` (`10,485,760` bytes) or request contains more than `3` files. |
+| **`422`** | `SAFETY_BLOCKED` | `false` | Upstream Gemini response blocked by safety/recitation/prohibited-content policy finish reason. |
 | **`429`** | `RATE_LIMITED` | `true` | Local `express-rate-limit` triggered or Gemini Developer API Free-Tier `RESOURCE_EXHAUSTED` quota exceeded. |
 | **`504`** | `UPSTREAM_TIMEOUT` | `true` | Gemini API call exceeded mandatory `30s` (`AbortSignal.timeout(30000)`) deadline. |
-| **`502` / `500`** | `UPSTREAM_ERROR` / `INTERNAL_ERROR` | `true` (`502`) / `false` (`500`) | Upstream Gemini service/network failure (`502`) or unexpected internal server fault (`500`), normalized via `ErrorClassifier`. |
+| **`502` / `503` / `500`** | `UPSTREAM_ERROR` / `INTERNAL_ERROR` | `true` (`502`) / `false` (`503`/`500`) | Upstream Gemini service/network failure (`502`), unconfigured AI provider (`503`), or unexpected internal server fault (`500`), normalized via `ErrorClassifier`. |

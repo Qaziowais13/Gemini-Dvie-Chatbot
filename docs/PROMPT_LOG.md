@@ -38,7 +38,9 @@
 | `SIGN-OFF-6.5` | `6.5` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-016` | `7.1`–`7.3` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-017` | `7.4` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-018` | `8.1`–`8.2` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-018` | `8.1`–`8.2` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `SIGN-OFF-8.3` | `8.3` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-019` | `9.1`–`9.3` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -150,6 +152,13 @@
 - **Objective:** Surgically guard `thinkingConfig: { includeThoughts: true }` in `server/src/ai/gemini-request-builder.ts` behind `MIN_THINKING_OUTPUT_TOKENS = 256` (`maxOutputTokens === undefined || maxOutputTokens >= 256`), add deterministic regression test `server/tests/gemini-request-builder.unit.test.ts` (`≤80` LOC), keep `multi-model-live.smoke.test.ts` strict (`maxOutputTokens: 32`), re-verify ALL offline gates (`87/87`) and full sequential live smoke suite (`5/5` passed), close `DEF-001` in `docs/QA_REPORT.md`, and sync living trackers.
 - **Verified Output:** Atomic commit `0516769` (`192` tracked files, `0` LOC violations across `175` handwritten files, `87/87` offline + `5/5` sequential live tests green across all 3 verified Flash models, `DEF-001` closed, `0` secrets). Approved by Gemini Review & User Gate.
 
-### `PROMPT-018` — Sub-Parts `8.1`–`8.2`: OWASP Security Audit, `npm audit` Triage & Certified LOC Audit (`IN PROGRESS`)
+### `PROMPT-018` — Sub-Parts `8.1`–`8.2`: OWASP Security Audit, `npm audit` Triage & Certified LOC Audit (`APPROVED & ACHIEVED`)
 - **Objective:** Execute read-only security, supply-chain, and maintainability audit on clean HEAD `0516769`: full Git history (`git log -p --all`), HEAD, and `client/dist/` secret scans; static hygiene (`dangerouslySetInnerHTML`, `console.*`, `any`, default exports, raw SQL interpolation, `stored_name` DTO leakage); circular import DFS audit; read-only `npm audit --omit=dev` and `npm audit` triage (zero `--force` changes); 7-boundary OWASP matrix; certified 100-LOC audit + Top-5 handwritten files + 12 coding standards matrix in `docs/SECURITY_AUDIT.md`, plus living tracker sync.
-- **Constraints Applied:** Strictly read-only codebase (`shared/`, `server/`, `client/`, `package.json`, `package-lock.json` untouched); zero fabricated numbers; zero secrets echoed; PowerShell 5.1 safe commands.
+- **Verified Output:** Atomic commit `d54b918` (`193` tracked files, `175/175` handwritten files `≤100` LOC, `0` violations, `0` circular imports, `0` real secrets in Git history/HEAD/`client/dist/`, read-only `npm audit` triaged). Approved by Gemini Review & User Gate.
+
+### `SIGN-OFF-8.3` — Sub-Part `8.3`: ISO/IEC 25010 Quality Evaluation & Phase 8 Gate (`APPROVED & ACHIEVED`)
+- **Governance Decision:** Phase 8 OWASP security audit, supply-chain triage, certified 100-LOC ledger, and ISO/IEC 25010 8-characteristic quality evaluation approved by Gemini Advisory & User Gate; Phase 9 final release documentation & university prompt report authorized.
+
+### `PROMPT-019` — Sub-Parts `9.1`–`9.3`: Final Docs, Drift Reconciliation, Clean-Run Check & University Prompt Report (`IN PROGRESS`)
+- **Objective:** Finalize evaluator-ready `README.md`, create `docs/USER_MANUAL.md`, `docs/ISO_25010_EVALUATION.md`, and Deliverable #2 `docs/UNIVERSITY_PROMPT_REPORT.md` (`PROMPT-001` → `PROMPT-019`), reconcile all 5 documented specification drifts (`ARCHITECTURE.md`, `API_CONTRACTS.md`, `SRS.md`, `RTM.md`, `TEST_PLAN.md`, `SECURITY_AND_CONVENTIONS.md`), synchronize living trackers & `LOC_LEDGER.md` (`196` tracked files), commit cleanly, and execute Phase `9.2` clean `git clone` → `npm ci` → `typecheck` → `test` → `build` verification with full temp cleanup (`TEMP_CLEANED=true`).
+- **Constraints Applied:** Docs only (`0` code/test/config/lockfile changes); zero fabricated numbers; zero secrets disclosed (`<GEMINI_API_KEY>` placeholders only); PowerShell 5.1 safe commands.

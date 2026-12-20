@@ -1,59 +1,101 @@
 # Gemini Clone — Greenfield Google Gemini Replication
 
 **Academic Context:** University Software Construction & Development (SCD) — 20 Marks  
-**Current Status:** `Phase 3 — Sub-Part 3.4` (`1.1`–`3.3` Approved & Achieved; `3.4` In Progress — Build Authorization Prep)  
-**Repository State:** Phase 1–3 governance, architecture, modular blueprint, vertical-slice plan & test plan synced (**zero `package.json`, zero `.gitattributes`, zero installed packages, and zero source/test code yet**; scaffolding starts in `4.1` only after Phase 3 Exit Gate approval).
+**Status:** `Phase 9 (9.1–9.3)` — Release Documentation, Clean-Run Verification & University Prompt Report  
+**Architecture & Stack (`ADR-001`–`ADR-006`):** Full-Stack TypeScript (`React + Vite`, `Node.js v24 + Express + TypeScript`, built-in `node:sqlite`, `@google/genai`, `Vitest`, `ESLint max-lines: 100`, `Prettier LF`) organized as npm workspaces (`shared/`, `server/`, `client/`).
 
 ---
 
-## 1. Three-Way Operating Role Model
+## 1. Delivered Capabilities
 
-| Role                    | Responsibility                                                                                                             |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Gemini Advisory**     | Requirements governance, architecture & test-plan review, and phase-gate sign-off.                                         |
-| **Antigravity Builder** | Disciplined local execution, live verification, Git hygiene, living docs sync, and Phase 4+ vertical-slice implementation. |
-| **Gemini API Runtime**  | Live Google Gemini Developer API (`v1beta` Free Tier) execution backend (`x-goog-api-key` header authentication).          |
-
----
-
-## 2. Approved Stack & Architecture Baseline (`ADR-001`–`ADR-006`)
-
-- **Frozen Stack (`ADR-001`):** Option A — Full-Stack TypeScript (`React + Vite`, `Node.js v24 + TypeScript`, `@google/genai`, `Vitest`, `ESLint + Prettier`) organized as npm workspaces (`shared/`, `server/`, `client/`).
-- **Architecture & Storage (`ADR-002`, `ADR-003`):** Layered Modular Monolith (`Express/TS`) + Node.js v24 built-in `node:sqlite` (`DatabaseSync`, `WAL` + `FK ON`) + `server/uploads/` (`<uuid>.<safeExt>`, magic-byte verified, ≤10 MB, ≤3 files).
-- **Transport & AI Isolation (`ADR-004`, `ADR-005`):** 9 `/api/v1` REST endpoints + `POST` SSE (`meta`, `delta`, `title`, `done`, `error`; `AbortController` stop → `status='stopped'`); `IAiProvider` / `GeminiProvider` (`part.thought` filter, 30s timeout, curated Free-Tier allow-list, `ErrorClassifier`).
-- **Locked Conventions (`ADR-006`):** ESLint `max-lines: 100` (proactive split at `85–90` LOC), strict TS (zero `any`), ESM named exports, Prettier (`lf` + `.gitattributes` in `4.1`), Vitest + `supertest` + Testing Library, Conventional Commits.
+- **Core Chat & Real-Time Streaming (`F-01`, `F-02`):** Multi-turn context (bounded to latest `20` non-error turns), real-time `POST` Server-Sent Events (`meta`, `thinking`, `delta`, `title`, `done`, `error`), active **Stop/Abort** persisting partial replies (`status='stopped'`), and **Regenerate** latest assistant reply.
+- **Persistent Conversations & Auto-Titling (`F-03`):** Embedded `node:sqlite` (`WAL` + `PRAGMA foreign_keys = ON`) CRUD (create, list, load, inline rename, cascade delete with disk cleanup) plus Turn-1 auto-titling with deterministic `429`/timeout fallback.
+- **Multimodal Uploads (`F-04`):** `PNG`, `JPEG`, `WebP`, and `PDF` uploads (`≤10 MB` each, `≤3` files/message) via attach button, drag-and-drop, or image paste; dual client + server MIME, extension & magic-byte validation; UUID disk storage (`server/uploads/`); base64 `inlineData` dispatch.
+- **Verified Model Selection (`F-05`):** Dynamic `TopBar` selector populated from `GET /api/v1/models`, strictly allow-listing verified Free-Tier Flash models (`models/gemini-3.5-flash-lite` default, `models/gemini-3-flash-preview`, `models/gemini-3.1-flash-lite`).
+- **Safe Output Rendering & Thinking Accordion (`F-06`, `F-09`):** `react-markdown` + `remark-gfm` + `rehype-sanitize` XSS protection, `highlight.js/lib/core` AST-only syntax highlighting (zero `dangerouslySetInnerHTML`), 1-click **Copy**, and collapsed-by-default **"Thought process"** accordion (`F-09`) isolated from answer Markdown.
+- **Gemini-Inspired Shell & Resilience (`F-07`, `F-08`):** Responsive desktop (`≥1280px`) & mobile (`375px` drawer) UI, starter prompt chips, persistent Light/Dark theme, `helmet`/CORS, `express-rate-limit`, `30s` upstream timeouts, duplicate-submit lock, and non-destructive `ErrorBanner` Retry.
+- **Formally Deferred Stretch Items:** `F-10` (Canvas Side-Panel) and `F-11` (Local Tool Calling).
 
 ---
 
-## 3. Verified Runtime & API Baseline (Phase 1.1 & 1.2)
+## 2. Prerequisites & Setup (Windows PowerShell 5.1 Safe)
 
-- **Verified Accessible Models (`HTTP 200`):** `gemini-3.5-flash-lite` (**default**), `gemini-3-flash-preview`, `gemini-3.1-flash-lite`.
-- **Known Free-Tier Limits:** `gemini-2.5-flash` deprecated (`404`); `gemini-pro-latest` (`gemini-3.1-pro`) `429 limit: 0`; `google_search` grounding `429`. Consumer student plan (~PKR 1,400/mo) is separate from Developer API billing.
+- **Node.js:** `v24.x` LTS (verified on `v24.14.1` — built-in `node:sqlite` requires Node v24; zero native C++ build tools needed)
+- **npm:** `v11.x` (verified on `11.11.0`)
+- **Gemini API Key:** Developer API key set in your local environment (**never** commit `.env` or secrets to Git)
+
+> **Path-Space Safety:** Quote paths containing spaces (e.g., `cd "C:\Users\<user>\...\gemini clone"`) and use `;` (never `&&`) in Windows PowerShell 5.1.
+
+### Install Dependencies
+```powershell
+npm ci
+```
+
+### Configure `<GEMINI_API_KEY>` (Server-Only — Never Exposed to Browser)
+Copy `.env.example` to `.env` (git-ignored) or export in your PowerShell session:
+```powershell
+# Option 1 (Session-only, zero secret files on disk — recommended):
+$env:GEMINI_API_KEY = "<GEMINI_API_KEY>"
+
+# Option 2 (Local git-ignored .env file — never commit!):
+Copy-Item .env.example .env
+# Edit .env and replace <GEMINI_API_KEY> with your Gemini Developer API key
+```
+
+### Run Development Servers (Two PowerShell Terminals)
+```powershell
+# Terminal 1 — Express API & SQLite backend (http://localhost:8000):
+npm run dev:server
+
+# Terminal 2 — React + Vite SPA with /api proxy (http://localhost:5173):
+npm run dev:client
+```
+Open **`http://localhost:5173`** in a modern Chromium, Edge, or Firefox browser. See [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) for a step-by-step feature guide.
 
 ---
 
-## 4. Security & Secret Hygiene Policy
+## 3. Automated Quality Gates & Verification Commands
 
-- Never commit `.env`, private keys, tokens, or real credentials.
-- Configure `GEMINI_API_KEY=<GEMINI_API_KEY>` strictly server-side (protected by [`.gitignore`](.gitignore)); transmit solely via `x-goog-api-key` HTTP header.
+| Command | Purpose | Expected Outcome |
+|---|---|---|
+| `npm run lint` | ESLint across `shared`, `server`, `client` (`max-lines: 100`, zero `any`) | `0` errors, `0` warnings |
+| `npm run format:check` | Prettier LF formatting check | All matched files formatted |
+| `npm run typecheck` | Strict `tsc --noEmit` across all 3 workspaces | Clean (`0` errors) |
+| `npm test` | Full offline Vitest suite (`87` tests across `40` files; `5` live skipped) | `87 passed \| 5 skipped` |
+| `npm run build` | Production `tsc` (`shared`, `server`) + `vite build` (`client`) | Clean (`0` chunk warnings) |
+| `$env:RUN_LIVE_API_TESTS='1'; npm run test:live --workspace=@gemini-clone/server; Remove-Item Env:RUN_LIVE_API_TESTS` | Opt-in sequential live Gemini Developer API smoke suite (requires `<GEMINI_API_KEY>`) | `5 passed (5)` |
 
 ---
 
-## 5. Living Documentation Suite (`14` Docs inside `docs/`)
+## 4. Known Limitations & Free-Tier Constraints
 
-|   # | Document                                                               | Purpose                                                                                                           |
-| --: | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-|   1 | [`docs/TASK_CHECKLIST.md`](docs/TASK_CHECKLIST.md)                     | Master 10-phase execution & gate tracker (`1.1` → `10.3`).                                                        |
-|   2 | [`docs/SRS.md`](docs/SRS.md)                                           | Verified `1.1` env, `1.2` API matrix, `1.3` baseline, `FR-01`–`FR-14`, `NFR-01`–`NFR-08`, Risks `R-01`–`R-04`.    |
-|   3 | [`docs/FEATURE_CATALOGUE.md`](docs/FEATURE_CATALOGUE.md)               | Approved MVP (`F-01`–`F-08`), Stretch (`F-09`–`F-11`), and Out-of-Scope (`F-12`–`F-16`) catalogue.                |
-|   4 | [`docs/RTM.md`](docs/RTM.md)                                           | Requirements Traceability Matrix (`RTM v1.0`) mapping `FR`/`NFR` to features, tests, and phases.                  |
-|   5 | [`docs/ADRS.md`](docs/ADRS.md)                                         | Architecture Decision Records (`ADR-001`–`ADR-006` accepted).                                                     |
-|   6 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                         | Layered Modular Monolith, SQLite schema/indexes, `server/uploads/` boundary & 20-turn context cap.                |
-|   7 | [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md)                       | 9 `/api/v1` REST endpoints, formal `POST` SSE contract, Stop/Abort semantics & error status mapping.              |
-|   8 | [`docs/UML_DIAGRAMS.md`](docs/UML_DIAGRAMS.md)                         | 5 approved Mermaid diagrams (Use Case, Component, ERD/Class, Multimodal SSE & Regenerate/Error sequences).        |
-|   9 | [`docs/SECURITY_AND_CONVENTIONS.md`](docs/SECURITY_AND_CONVENTIONS.md) | 7 OWASP Top 10/ASVS trust boundaries & locked `ADR-006` TS/React/Node conventions.                                |
-|  10 | [`docs/MODULAR_BLUEPRINT.md`](docs/MODULAR_BLUEPRINT.md)               | npm workspaces map (`shared/`, `server/`, `client/`), acyclic DAG layering & `85–90` LOC split policy.            |
-|  11 | [`docs/VERTICAL_SLICE_PLAN.md`](docs/VERTICAL_SLICE_PLAN.md)           | Locked vertical-slice backlog (`Slice 0A [4.1]` → `Slice F [6.3]` + conditional `Slice G [6.4]`) & Mermaid graph. |
-|  12 | [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md)                               | ISTQB risk-based test matrix, ≤100 LOC test rule, automated gate commands & 6-point blocking DoD.                 |
-|  13 | [`docs/PROMPT_LOG.md`](docs/PROMPT_LOG.md)                             | Continuous secret-free prompt engineering & governance sign-off log.                                              |
-|  14 | [`docs/LOC_LEDGER.md`](docs/LOC_LEDGER.md)                             | Project-wide exact physical LOC compliance ledger (`[System.IO.File]::ReadAllLines()`).                           |
+- **Developer API Free Tier:** `models/gemini-2.5-flash` (`404` deprecated), `gemini-pro-latest` / `gemini-3.1-pro` (`429 limit: 0`), and `google_search` grounding (`429`) are restricted on the Free Tier and intentionally excluded. Consumer student plans (~PKR 1,400/mo) are billed separately from Gemini Developer API quotas.
+- **Single-User Local Architecture:** Duplicate submits are guarded client-side (`inFlightRef`) plus server-side `express-rate-limit` (`15/min`); multi-user authentication and a server-side per-conversation mutex are out of MVP scope.
+- **Model-Decided Thought Summaries:** `models/gemini-3-flash-preview` emits `part.thought` summaries opportunistically on reasoning prompts when `maxOutputTokens` is unset or `≥256`; the **"Thought process"** accordion renders conditionally only when thought text arrives.
+- **Supply-Chain Triage:** Read-only `npm audit` findings are triaged in [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md) (`0` exploitable critical runtime issues; `vitest` / `@google/genai` + `zod v4` major upgrades deferred post-submission).
+
+---
+
+## 5. Living Documentation & Academic Deliverables (`19` Docs inside `docs/`)
+
+| # | Document | Purpose |
+|--:|---|---|
+| 1 | [`docs/UNIVERSITY_PROMPT_REPORT.md`](docs/UNIVERSITY_PROMPT_REPORT.md) | **Deliverable #2:** Complete SCD Prompt Engineering & Governance Report (`PROMPT-001` → `PROMPT-019`). |
+| 2 | [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) | End-user guide for chat, multimodal uploads, models, Thinking accordion, theme & recovery. |
+| 3 | [`docs/TASK_CHECKLIST.md`](docs/TASK_CHECKLIST.md) | Master 10-phase execution & gate tracker (`1.1` → `10.3`). |
+| 4 | [`docs/SRS.md`](docs/SRS.md) | Verified environment, Free-Tier API matrix, `FR-01`–`FR-14`, `NFR-01`–`NFR-08`, Risks `R-01`–`R-04`. |
+| 5 | [`docs/FEATURE_CATALOGUE.md`](docs/FEATURE_CATALOGUE.md) | Approved MVP (`F-01`–`F-08`), Stretch (`F-09` built; `F-10`/`F-11` deferred), Out-of-Scope (`F-12`–`F-16`). |
+| 6 | [`docs/RTM.md`](docs/RTM.md) | Bidirectional Requirements Traceability Matrix (`FR`/`NFR` → features, tests & evidence). |
+| 7 | [`docs/ADRS.md`](docs/ADRS.md) | Architecture Decision Records (`ADR-001`–`ADR-006`). |
+| 8 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layered Modular Monolith, reconciled SQLite schema, `server/uploads/` & context cap. |
+| 9 | [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md) | Reconciled `/api/v1` REST & `POST` SSE contracts (`meta`, `thinking`, `delta`, `title`, `done`, `error`). |
+| 10 | [`docs/UML_DIAGRAMS.md`](docs/UML_DIAGRAMS.md) | 5 Mermaid UML diagrams (Use Case, Component, ERD/Class, Multimodal SSE & Regenerate sequences). |
+| 11 | [`docs/SECURITY_AND_CONVENTIONS.md`](docs/SECURITY_AND_CONVENTIONS.md) | 7 OWASP Top 10/ASVS trust boundaries & locked `ADR-006` coding conventions. |
+| 12 | [`docs/MODULAR_BLUEPRINT.md`](docs/MODULAR_BLUEPRINT.md) | Workspaces map (`shared/`, `server/`, `client/`), acyclic DAG & `≤100` LOC split policy. |
+| 13 | [`docs/VERTICAL_SLICE_PLAN.md`](docs/VERTICAL_SLICE_PLAN.md) | Vertical-slice backlog (`Slice 0A` → `Slice G`) & Mermaid dependency graph. |
+| 14 | [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) | Reconciled ISTQB risk-based test matrix, gate commands & 6-point blocking DoD. |
+| 15 | [`docs/QA_REPORT.md`](docs/QA_REPORT.md) | Phase 7 automated (`87/87`) + live (`5/5`) QA report, empirical CRUD/TTFC perf & closed `DEF-001`. |
+| 16 | [`docs/SECURITY_AUDIT.md`](docs/SECURITY_AUDIT.md) | Phase 8 OWASP 7-boundary audit, Git secret scan, `npm audit` triage & certified LOC audit. |
+| 17 | [`docs/ISO_25010_EVALUATION.md`](docs/ISO_25010_EVALUATION.md) | ISO/IEC 25010 quality evaluation matrix backed by empirical QA & security evidence. |
+| 18 | [`docs/PROMPT_LOG.md`](docs/PROMPT_LOG.md) | Continuous secret-free prompt engineering & gate sign-off ledger. |
+| 19 | [`docs/LOC_LEDGER.md`](docs/LOC_LEDGER.md) | Certified physical LOC ledger (`175/175` handwritten files `≤100` LOC, `0` violations). |

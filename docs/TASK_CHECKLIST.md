@@ -36,12 +36,13 @@
 | **7.2** | Phase 7: RTM Acceptance (`FR-01`–`FR-14`, `NFR-01`–`NFR-08`), OWASP/Boundary Audit & SRS↔RTM Drift Review (`DEF-001` closed) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **7.3** | Phase 7: Empirical Performance Benchmark (File-Backed SQLite CRUD, Live SSE TTFC & Bundle) + `docs/QA_REPORT.md` | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **7.4** | Phase 7: Remediate `DEF-001` (`maxOutputTokens >= 256` Thinking Guard) & Re-Verify Full Offline (`87/87`) + Live (`5/5`) QA Suite | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
-| **8.1** | **Phase 8 — Security & Compliance Audit:** OWASP Top 10 / ASVS 7-Boundary Audit, Full Git Secret Scan & Read-Only `npm audit` Triage (`docs/SECURITY_AUDIT.md`) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **8.2** | Phase 8: Certified Project-Wide 100-LOC Ledger Audit, 12 Coding Standards & Circular Import Audit | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **8.3** | Phase 8: ISO/IEC 25010 Quality & Pre-Release Secret-Scan Compliance Audit | PENDING | PENDING | PENDING |
-| **9.1** | **Phase 9 — Docs & Rehearsal:** Final Living Documentation Synchronization (`README`, `SRS`, `RTM`, `ADRS`, `PROMPT_LOG`, `LOC_LEDGER`) | PENDING | PENDING | PENDING |
-| **9.2** | Phase 9: Clean-Machine Runbook Verification (Windows PowerShell 5.1, Path-Space Safety, `.env.example`) | PENDING | PENDING | PENDING |
-| **9.3** | Phase 9: End-to-End Live Academic Demo Rehearsal & Zero-Defect Check | PENDING | PENDING | PENDING |
+| **8.1** | **Phase 8 — Security & Compliance Audit:** OWASP Top 10 / ASVS 7-Boundary Audit, Full Git Secret Scan & Read-Only `npm audit` Triage (`docs/SECURITY_AUDIT.md`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **8.2** | Phase 8: Certified Project-Wide 100-LOC Ledger Audit, 12 Coding Standards & Circular Import Audit | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **8.3** | Phase 8: ISO/IEC 25010 Quality Evaluation Matrix & Pre-Release Compliance Sign-Off (`docs/ISO_25010_EVALUATION.md`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **9.1** | **Phase 9 — Final Docs & Deliverables:** Evaluator `README.md`, `USER_MANUAL.md`, 5-Doc Drift Reconciliation & `ISO_25010_EVALUATION.md` | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
+| **9.2** | Phase 9: Clean-Clone Verification (`git clone` → `npm ci` → `typecheck` → `test` → `build` + temp cleanup) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
+| **9.3** | Phase 9: University SCD Prompt Engineering & Governance Report (`docs/UNIVERSITY_PROMPT_REPORT.md` — Deliverable #2) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
+| **9.4** | Phase 9: Final Dual-Deliverable Check & User Manual Browser Walkthrough Gate | PENDING | PENDING | PENDING |
 | **10.1** | **Phase 10 — Packaging & Sign-Off:** Final Git History & Branch Hygiene Audit (`main`, Conventional Commits) | PENDING | PENDING | PENDING |
 | **10.2** | Phase 10: Release Tagging & Final Submission Artifact Verification | PENDING | PENDING | PENDING |
 | **10.3** | Phase 10: Final Gemini Review, User Gate & University SCD 20-Mark Sign-Off | PENDING | PENDING | PENDING |
