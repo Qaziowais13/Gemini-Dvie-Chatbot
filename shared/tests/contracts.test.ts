@@ -12,15 +12,15 @@ import {
 describe('@gemini-clone/shared contracts', () => {
   it('exposes the curated verified Free-Tier model allow-list', () => {
     const modelIds = VERIFIED_MODELS.map((m) => m.id);
-    expect(DEFAULT_MODEL_ID).toBe('gemini-3.5-flash-lite');
+    expect(DEFAULT_MODEL_ID).toBe('models/gemini-3.5-flash-lite');
     expect(modelIds).toEqual([
-      'gemini-3.5-flash-lite',
-      'gemini-3-flash-preview',
-      'gemini-3.1-flash-lite',
+      'models/gemini-3.5-flash-lite',
+      'models/gemini-3-flash-preview',
+      'models/gemini-3.1-flash-lite',
     ]);
     expect(VERIFIED_MODELS.filter((m) => m.isDefault)).toHaveLength(1);
-    expect(modelIds).not.toContain('gemini-2.5-flash');
-    expect(modelIds).not.toContain('gemini-pro-latest');
+    expect(modelIds).not.toContain('models/gemini-2.5-flash');
+    expect(modelIds).not.toContain('models/gemini-pro-latest');
   });
 
   it('defines allowed MIME types and formal SSE event names', () => {

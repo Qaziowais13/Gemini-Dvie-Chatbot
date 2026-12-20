@@ -1,0 +1,89 @@
+import { GoogleGenAI } from '@google/genai';
+import type { ModelInfo } from '@gemini-clone/shared';
+import type { AiChatRequest, AiStreamChunk, IAiProvider } from './ai-provider.js';
+import { extractVisibleChunk } from './chunk-filter.js';
+import {
+  combineAbortSignals,
+  mapTurnsToContents,
+  sanitizeGeneratedTitle,
+  toClassifiedAppError,
+} from './gemini-request-builder.js';
+import { assertAllowedModel, DEFAULT_MODEL_ID, listVerifiedModels } from './model-registry.js';
+
+export interface GeminiProviderOptions {
+  readonly apiKey: string;
+  readonly timeoutMs?: number;
+}
+
+const TITLE_SYSTEM_PROMPT =
+  'Generate a concise chat title of 6 words or fewer. Return plain text only without quotes.';
+
+export class GeminiProvider implements IAiProvider {
+  private readonly client: GoogleGenAI;
+  private readonly timeoutMs: number;
+
+  public constructor({ apiKey, timeoutMs = 30000 }: GeminiProviderOptions) {
+    this.client = new GoogleGenAI({ apiKey });
+    this.timeoutMs = timeoutMs;
+  }
+
+  public listVerifiedModels(): ModelInfo[] {
+    return listVerifiedModels();
+  }
+
+  public async *streamChat(
+    request: AiChatRequest,
+    signal?: AbortSignal,
+  ): AsyncIterable<AiStreamChunk> {
+    const model = assertAllowedModel(request.modelId);
+    const abortSignal = combineAbortSignals(this.timeoutMs, signal);
+    const contents = mapTurnsToContents(request.turns);
+
+    try {
+      const stream = await this.client.models.generateContentStream({
+        model,
+        contents,
+        config: {
+          abortSignal,
+          ...(request.systemInstruction ? { systemInstruction: request.systemInstruction } : {}),
+          ...(request.maxOutputTokens !== undefined
+            ? { maxOutputTokens: request.maxOutputTokens }
+            : {}),
+        },
+      });
+
+      for await (const rawChunk of stream) {
+        const filtered = extractVisibleChunk(rawChunk);
+        if (filtered.text.length > 0 || filtered.tokenCount !== undefined) {
+          yield {
+            deltaText: filtered.text,
+            ...(filtered.tokenCount !== undefined ? { tokenCount: filtered.tokenCount } : {}),
+            ...(filtered.promptTokens !== undefined ? { promptTokens: filtered.promptTokens } : {}),
+            ...(filtered.outputTokens !== undefined ? { outputTokens: filtered.outputTokens } : {}),
+          };
+        }
+      }
+    } catch (err) {
+      throw toClassifiedAppError(err);
+    }
+  }
+
+  public async generateTitle(prompt: string, signal?: AbortSignal): Promise<string> {
+    const abortSignal = combineAbortSignals(this.timeoutMs, signal);
+    try {
+      const response = await this.client.models.generateContent({
+        model: DEFAULT_MODEL_ID,
+        contents: `Prompt: ${prompt.slice(0, 500)}`,
+        config: {
+          abortSignal,
+          systemInstruction: TITLE_SYSTEM_PROMPT,
+          maxOutputTokens: 32,
+        },
+      });
+      const filtered = extractVisibleChunk(response);
+      return sanitizeGeneratedTitle(filtered.text);
+    } catch (err) {
+      throw toClassifiedAppError(err);
+    }
+  }
+}

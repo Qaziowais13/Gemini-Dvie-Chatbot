@@ -1,0 +1,44 @@
+import type { Content, Part } from '@google/genai';
+import { AppError } from '../errors/app-error.js';
+import { classifyError } from '../errors/error-classifier.js';
+import type { AiContentPart, AiTurn } from './ai-provider.js';
+
+function mapPart(part: AiContentPart): Part {
+  if (part.type === 'text') {
+    return { text: part.text };
+  }
+  return { inlineData: { mimeType: part.mimeType, data: part.data } };
+}
+
+export function mapTurnsToContents(turns: readonly AiTurn[]): Content[] {
+  return turns.map((turn) => ({
+    role: turn.role,
+    parts: turn.parts.map(mapPart),
+  }));
+}
+
+export function combineAbortSignals(timeoutMs: number, callerSignal?: AbortSignal): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  return callerSignal ? AbortSignal.any([callerSignal, timeoutSignal]) : timeoutSignal;
+}
+
+export function sanitizeGeneratedTitle(raw: string): string {
+  const cleaned = raw
+    .replace(/[`*_#"'<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) {
+    return 'New chat';
+  }
+  const words = cleaned.split(' ').slice(0, 6).join(' ');
+  return words.slice(0, 120).trim() || 'New chat';
+}
+
+export function toClassifiedAppError(err: unknown): AppError {
+  if (err instanceof AppError) {
+    return err;
+  }
+  const classified = classifyError(err);
+  const { code, message, retryable } = classified.payload.error;
+  return new AppError(classified.httpStatus, code, message, retryable);
+}

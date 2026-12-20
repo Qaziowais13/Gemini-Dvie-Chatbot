@@ -42,7 +42,7 @@ export interface RestrictedCapability {
 export interface ModelsResponse {
   readonly defaultModelId: VerifiedModelId;
   readonly models: readonly ModelInfo[];
-  readonly restrictedCapabilities: readonly RestrictedCapability[];
+  readonly restrictedCapabilities?: readonly RestrictedCapability[];
 }
 
 export interface ConversationListResponse {

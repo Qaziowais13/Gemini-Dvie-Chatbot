@@ -24,7 +24,8 @@
 | `SIGN-OFF-3.3` | `3.3` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-005` | `3.4` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-006` | `4.1` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-007` | `4.2` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-007` | `4.2` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-008` | `4.3` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -83,6 +84,10 @@
 - **Objective:** Scaffold approved npm workspaces (`shared/`, `server/`, `client/`), configure `.gitattributes`, `.env.example` (`<GEMINI_API_KEY>` placeholder), `.prettierrc`/`.prettierignore`, `tsconfig.base.json`, ESLint flat config (`max-lines: 100`, zero `any`, named exports), implement zero-dependency `shared/src/*` contract types & smoke tests across all 3 workspaces, verify `lint`, `format:check`, `typecheck`, `test`, and `build` pass green, and sync living trackers.
 - **Verified Output:** Atomic commit `548f154` (`49` tracked files, `0` LOC violations across all `33` handwritten files, `lint`/`format:check`/`typecheck`/`test`/`build` all green, `0` secrets). Approved by Gemini Review & User Gate.
 
-### `PROMPT-007` — Sub-Part `4.2` (`Slice 0B`): Config Loader, Defensive Validation & Error Foundation (`IN PROGRESS`)
+### `PROMPT-007` — Sub-Part `4.2` (`Slice 0B`): Config Loader, Defensive Validation & Error Foundation (`APPROVED & ACHIEVED`)
 - **Objective:** Implement server defensive core foundation (`env.ts`, `redact.ts`, `logger.ts`, `app-error.ts`, `upstream-error-matcher.ts`, `error-classifier.ts`, `error-middleware.ts`, `health-controller.ts`, `api-routes.ts`, `app.ts`, `index.ts`) with full modular unit & `supertest` API tests, zero new packages, and living tracker synchronization.
-- **Constraints Applied:** Slice 0B scope only (no AI provider, `/models`, SQLite repos, or full UI yet); zero modifications to `package-lock.json`; every handwritten source & test file strictly `≤100` physical LOC; zero raw `console.log`; zero secrets or stack traces leaked in logs or HTTP responses.
+- **Verified Output:** Atomic commit `5493201` (`63` tracked files, `0` LOC violations across all `47` handwritten files, `19/19` Vitest tests, `lint`/`format:check`/`typecheck`/`build` green, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `PROMPT-008` — Sub-Part `4.3` (`Slice 0C`): Isolated Gemini API Adapter, Model Registry & Live Proof (`IN PROGRESS`)
+- **Objective:** Implement `IAiProvider` (`ai-provider.ts`), curated 3-model verified registry (`model-registry.ts`), `part.thought` + safety `chunk-filter.ts`, `gemini-request-builder.ts`, `@google/genai` `GeminiProvider` (`gemini-provider.ts`), `GET /api/v1/models` (`models-controller.ts`), optional `aiProvider` wiring, offline unit/API tests, and 1 gated live smoke test (`RUN_LIVE_API_TESTS=1`) against `models/gemini-3.5-flash-lite`.
+- **Constraints Applied:** Slice 0C scope only (zero DB/repos, `/conversations`, `/messages/stream`, uploads, or full UI); zero new packages (`package-lock.json` untouched); all handwritten `.ts` source & test files strictly `≤100` physical LOC; `<GEMINI_API_KEY>` never printed, logged, or committed.
