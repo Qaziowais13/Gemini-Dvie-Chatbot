@@ -76,12 +76,12 @@
 - **Acceptance Criteria:** Zero secrets in client bundle/logs; `429`/timeout errors display clear user guidance without crash (`FR-14`, `NFR-02`, `NFR-03`).
 - **Tests:** Error mapper unit tests (`404`/`429`/timeout), secret-leak check, UI error banner test.
 
-## 2. Stretch Features (`F-09`–`F-11` — Post-MVP Only)
-| ID | Feature | Summary & Gate Condition |
+## 2. Stretch Features (`F-09`–`F-11` — Post-MVP Governance Status)
+| ID | Feature | Governance Decision & Implementation Status (`6.4` / `Slice G`) |
 |---|---|---|
-| `F-09` | Search, Pinning & Export | Sidebar keyword filter, pinned chats, and Markdown/JSON conversation export after MVP sign-off. |
-| `F-10` | System Prompts & Usage Inspector | Per-chat system instruction, temperature slider, and token/latency badge. |
-| `F-11` | Prompt Templates & JSON Mode | Reusable starter templates and optional user-facing structured JSON viewer. |
+| `F-09` | Thinking Summary Accordion | **APPROVED & IMPLEMENTED (`6.4` / `Slice G`):** Optional collapsed-by-default "Thought process" accordion (`ThinkingAccordion.tsx`) fed via separate SSE `event: thinking` and nullable SQLite `messages.thinking` column (`thinkingConfig: { includeThoughts: true }` on `models/gemini-3-flash-preview`), strictly isolated from visible Markdown output (`FR-12`). |
+| `F-10` | Canvas Workspace | **DEFERRED FUTURE ENHANCEMENT (`6.4` Gate):** Formally deferred post-MVP to preserve focused chat UX, strict 100-LOC discipline, and zero-defect Phase 7–10 QA sign-off. |
+| `F-11` | Local Tool Calling | **DEFERRED FUTURE ENHANCEMENT (`6.4` Gate):** Formally deferred post-MVP (alongside server-side tool execution sandboxing) to keep academic scope clean, secure, and reproducible. |
 
 ## 3. Out-of-Scope Features (`F-12`–`F-16` — Explicitly Excluded)
 | ID | Excluded Feature | Exclusion Rationale |

@@ -29,8 +29,8 @@
 | **5.4** | Phase 5: Phase 5 Exit Gate — Core Chat, Streaming & Client UI Review (`Phase 6` Authorization) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **6.1** | **Phase 6 — Multimodal, Models & Polish:** `Slice D` — Dynamic Verified Model Selector & Turn-1 Auto-Titling with Fallback (`F-03`, `F-05`, `F-07`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
 | **6.2** | Phase 6: `Slice E` — Multimodal PNG/JPEG/WEBP & PDF Upload Pipeline (`F-04`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
-| **6.3** | Phase 6: `Slice F` — Rate-Limit (`express-rate-limit`), Duplicate-Submit Lock, Safety Resilience & Vendor Chunk Polish (`F-07`, `F-08`) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
-| **6.4** | Phase 6: `Slice G` *(Conditional Stretch)* — Post-MVP Search/Pin/Export/System Prompts (`F-09`–`F-11`) | CONDITIONAL | CONDITIONAL | CONDITIONAL |
+| **6.3** | Phase 6: `Slice F` — Rate-Limit (`express-rate-limit`), Duplicate-Submit Lock, Safety Resilience & Vendor Chunk Polish (`F-07`, `F-08`) | APPROVED & ACHIEVED | APPROVED & ACHIEVED | APPROVED & ACHIEVED |
+| **6.4** | Phase 6: `Slice G` — `F-09` Collapsed-by-Default Thinking Summary Accordion (`F-10` Canvas & `F-11` Local Tool Calling formally Deferred) | IN PROGRESS | AWAITING REVIEW | AWAITING GATE |
 | **7.1** | **Phase 7 — System Verification & QA:** Full Automated Unit, `:memory:` Integration & Component Regression Suite | PENDING | PENDING | PENDING |
 | **7.2** | Phase 7: OWASP Security & Negative Boundary Verification (XSS, SQLi, Magic-Byte, Traversal, `429`/`504`) | PENDING | PENDING | PENDING |
 | **7.3** | Phase 7: Opt-In Live Gemini API Smoke (`RUN_LIVE_API_TESTS=1`) & Empirical Perf Benchmark (`NFR-01` TTFC ≤ 3.0s) | PENDING | PENDING | PENDING |

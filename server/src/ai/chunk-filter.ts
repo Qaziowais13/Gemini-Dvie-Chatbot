@@ -25,6 +25,7 @@ export interface RawChunkResponse {
 
 export interface FilteredChunk {
   readonly text: string;
+  readonly thinking: string;
   readonly tokenCount?: number;
   readonly promptTokens?: number;
   readonly outputTokens?: number;
@@ -47,8 +48,12 @@ export function extractVisibleChunk(response: RawChunkResponse | null | undefine
 
   const parts = candidate?.content?.parts ?? [];
   let text = '';
+  let thinking = '';
   for (const part of parts) {
-    if (part.thought !== true && typeof part.text === 'string') {
+    if (typeof part.text !== 'string') continue;
+    if (part.thought === true) {
+      thinking += part.text;
+    } else {
       text += part.text;
     }
   }
@@ -56,6 +61,7 @@ export function extractVisibleChunk(response: RawChunkResponse | null | undefine
   const usage = response?.usageMetadata;
   return {
     text,
+    thinking,
     ...(typeof usage?.totalTokenCount === 'number' ? { tokenCount: usage.totalTokenCount } : {}),
     ...(typeof usage?.promptTokenCount === 'number'
       ? { promptTokens: usage.promptTokenCount }

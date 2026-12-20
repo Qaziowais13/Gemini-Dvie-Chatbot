@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS messages (
   role TEXT NOT NULL
     CHECK (role IN ('user', 'model')),
   content TEXT NOT NULL,
+  thinking TEXT,
   status TEXT NOT NULL DEFAULT 'complete'
     CHECK (status IN ('streaming', 'complete', 'completed', 'stopped', 'error')),
   model_id TEXT

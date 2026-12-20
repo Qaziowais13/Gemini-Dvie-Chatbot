@@ -3,12 +3,14 @@ import type {
   SseDoneEvent,
   SseErrorEvent,
   SseMetaEvent,
+  SseThinkingEvent,
   SseTitleEvent,
 } from '@gemini-clone/shared';
 import type { RawSseFrame } from './sse-frame-parser';
 
 export interface SseStreamHandlers {
   readonly onMeta?: (payload: SseMetaEvent) => void;
+  readonly onThinking?: (payload: SseThinkingEvent) => void;
   readonly onDelta?: (payload: SseDeltaEvent) => void;
   readonly onTitle?: (payload: SseTitleEvent) => void;
   readonly onDone?: (payload: SseDoneEvent) => void;
@@ -26,6 +28,9 @@ export function dispatchSseFrame(frame: RawSseFrame, handlers: SseStreamHandlers
   switch (frame.event) {
     case 'meta':
       handlers.onMeta?.(parsed as SseMetaEvent);
+      break;
+    case 'thinking':
+      handlers.onThinking?.(parsed as SseThinkingEvent);
       break;
     case 'delta':
       handlers.onDelta?.(parsed as SseDeltaEvent);

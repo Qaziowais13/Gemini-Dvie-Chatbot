@@ -26,6 +26,7 @@ export function createOptimisticMessage(
     conversationId,
     role,
     content,
+    thinking: null,
     status,
     modelId: role === 'model' ? DEFAULT_MODEL_ID : null,
     promptTokens: null,

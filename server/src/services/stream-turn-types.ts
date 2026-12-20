@@ -33,6 +33,7 @@ export interface RunStreamTurnParams {
 
 export interface StreamAccumulation {
   content: string;
+  thinking: string;
   tokenCount: number | null;
   promptTokens: number | null;
   outputTokens: number | null;
@@ -51,6 +52,7 @@ export function persistAssistantReply(
     conversationId: params.conversationId,
     role: 'model',
     content: acc.content,
+    thinking: acc.thinking.trim().length > 0 ? acc.thinking : null,
     status,
     modelId: params.modelId,
     promptTokens: acc.promptTokens,
@@ -59,26 +61,4 @@ export function persistAssistantReply(
     turnIndex: params.turnIndex,
   });
   deps.conversationRepo.touchUpdatedAt(params.conversationId);
-}
-
-export async function maybeApplyAutoTitle(
-  deps: StreamRunnerDeps,
-  params: RunStreamTurnParams,
-): Promise<void> {
-  if (!params.autoTitlePrompt || !deps.titleService || params.signal?.aborted) {
-    return;
-  }
-  try {
-    const title = await deps.titleService.generateSafeTitle(params.autoTitlePrompt, params.signal);
-    if (params.signal?.aborted) {
-      return;
-    }
-    deps.conversationRepo.update(params.conversationId, { title });
-    params.emit('title', { conversationId: params.conversationId, title });
-  } catch (err) {
-    deps.logger.warn('Auto-title persistence skipped after error', {
-      conversationId: params.conversationId,
-      cause: err,
-    });
-  }
 }

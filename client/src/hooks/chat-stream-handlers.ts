@@ -40,6 +40,14 @@ export function createChatStreamHandlers(config: StreamHandlerConfig): BoundStre
         prev.map((m) => (m.id === previousId ? { ...m, id: meta.assistantMessageId } : m)),
       );
     },
+    onThinking: (thought) => {
+      const targetId = currentId;
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === targetId ? { ...m, thinking: `${m.thinking ?? ''}${thought.text}` } : m,
+        ),
+      );
+    },
     onDelta: (delta) => {
       const targetId = currentId;
       setMessages((prev) =>
@@ -65,7 +73,7 @@ export function createChatStreamHandlers(config: StreamHandlerConfig): BoundStre
       setMessages((prev) =>
         prev.flatMap((m) => {
           if (m.id !== targetId) return [m];
-          return m.content ? [{ ...m, status: 'stopped' as const }] : [];
+          return m.content || m.thinking ? [{ ...m, status: 'stopped' as const }] : [];
         }),
       );
     },

@@ -34,6 +34,7 @@ export type {
   SseEventMap,
   SseEventName,
   SseMetaEvent,
+  SseThinkingEvent,
   SseTitleEvent,
   SseTokenUsage,
 } from './sse.js';

@@ -27,6 +27,7 @@ export interface AiChatRequest {
 
 export interface AiStreamChunk {
   readonly deltaText: string;
+  readonly thinkingText?: string;
   readonly tokenCount?: number;
   readonly promptTokens?: number;
   readonly outputTokens?: number;

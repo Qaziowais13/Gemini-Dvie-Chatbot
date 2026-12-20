@@ -33,7 +33,8 @@
 | `SIGN-OFF-5.4` | `5.4` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-012` | `6.1` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-013` | `6.2` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-014` | `6.3` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-014` | `6.3` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-015` | `6.4` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -126,6 +127,10 @@
 - **Objective:** Implement end-to-end multimodal image (`PNG`/`JPEG`/`WebP`) & `PDF` upload pipeline (`≤10 MB`, `≤3` files/message) reusing installed `multer`: strict magic-byte/MIME/extension validator (`magic-bytes.ts`, `file-validator.ts`), UUID `LocalUploadStore` (`saveFile`/`readFileBase64`), conditional `multer` middleware, `inlineData` AI context loading + rollback/cascade cleanup (`attachment-loader.ts`, `context-assembler.ts`, `chat-orchestrator.ts`), client `file-guards.ts`, `use-pending-files.ts`, `AttachmentChips`, `FileDropzone`, `ComposerActionButton`, `FormData` SSE, message attachment pills, 5 modular test suites, and gated live PNG + PDF smoke proof (`RUN_LIVE_API_TESTS=1`).
 - **Verified Output:** Atomic commit `afabda5` (`180` tracked files, `0` LOC violations, `74` offline + `4/4` sequential live tests green including live PNG `'Red'` and live PDF `'AURORA-7319'`, `0` secrets). Approved by Gemini Review & User Gate.
 
-### `PROMPT-014` — Sub-Part `6.3` (`Slice F`): Rate Limiting, Safety Resilience & Edge-Case Hardening (`IN PROGRESS`)
+### `PROMPT-014` — Sub-Part `6.3` (`Slice F`): Rate Limiting, Safety Resilience & Edge-Case Hardening (`APPROVED & ACHIEVED`)
 - **Objective:** Reuse already-installed `express-rate-limit` to implement configurable general (`/api/v1/*`, excluding `GET /health`) and stricter chat/regenerate (`429 RATE_LIMITED`) rate limiters (`rate-limiter.ts`), harden synchronous duplicate-submit locking (`inFlightRef`), SSE error draft preservation & fresh-state Retry recovery (`chat-stream-handlers.ts`, `use-chat-stream.ts`), configure Vite vendor `manualChunks` (`client/vite.config.ts`) clearing the `>500 kB` chunk warning, and add `rate-limiter.api.test.ts`, `edge-resilience.api.test.ts`, and `error-recovery.test.tsx`.
-- **Constraints Applied:** Slice F scope only (no Stretch `6.4`); zero new packages (`package-lock.json` untouched); every handwritten `.ts`/`.tsx`/`.css`/`.html`/config file strictly `≤100` physical LOC; zero secrets or stack traces leaked.
+- **Verified Output:** Atomic commit `081bd79` (`184` tracked files, `0` LOC violations, `79` offline tests green, zero-warning vendor-chunked Vite build, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `PROMPT-015` — Sub-Part `6.4` (`Slice G`): `F-09` Thinking Summary Accordion & Defer `F-10`/`F-11` (`IN PROGRESS`)
+- **Objective:** Implement approved Stretch feature `F-09` (collapsed-by-default "Thought process" accordion) while keeping `part.thought` strictly separated from visible Markdown (`FR-12`): extend shared `Message.thinking` & SSE `event: thinking`, add idempotent SQLite `messages.thinking` migration, enable `thinkingConfig: { includeThoughts: true }` solely for `models/gemini-3-flash-preview`, build `ThinkingAccordion.tsx` + `thinking.css`, verify unit/API/UI + live `models/gemini-3-flash-preview` thought summary arrival (`thoughtChars=281`, `answerChars=1099`), and formally mark `F-10` (Canvas) & `F-11` (Local Tool Calling) as Deferred Future Enhancements.
+- **Constraints Applied:** Zero new packages (`package-lock.json` untouched); every handwritten `.ts`/`.tsx`/`.css`/`.html`/config file strictly `≤100` physical LOC; zero `dangerouslySetInnerHTML`; zero secrets leaked.

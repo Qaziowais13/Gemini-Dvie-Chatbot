@@ -3,6 +3,7 @@ import type { ModelInfo } from '@gemini-clone/shared';
 import type { AiChatRequest, AiStreamChunk, IAiProvider } from './ai-provider.js';
 import { extractVisibleChunk } from './chunk-filter.js';
 import {
+  buildGenerateStreamConfig,
   combineAbortSignals,
   mapTurnsToContents,
   sanitizeGeneratedTitle,
@@ -43,20 +44,19 @@ export class GeminiProvider implements IAiProvider {
       const stream = await this.client.models.generateContentStream({
         model,
         contents,
-        config: {
-          abortSignal,
-          ...(request.systemInstruction ? { systemInstruction: request.systemInstruction } : {}),
-          ...(request.maxOutputTokens !== undefined
-            ? { maxOutputTokens: request.maxOutputTokens }
-            : {}),
-        },
+        config: buildGenerateStreamConfig(request, model, abortSignal),
       });
 
       for await (const rawChunk of stream) {
         const filtered = extractVisibleChunk(rawChunk);
-        if (filtered.text.length > 0 || filtered.tokenCount !== undefined) {
+        const hasPayload =
+          filtered.text.length > 0 ||
+          filtered.thinking.length > 0 ||
+          filtered.tokenCount !== undefined;
+        if (hasPayload) {
           yield {
             deltaText: filtered.text,
+            ...(filtered.thinking.length > 0 ? { thinkingText: filtered.thinking } : {}),
             ...(filtered.tokenCount !== undefined ? { tokenCount: filtered.tokenCount } : {}),
             ...(filtered.promptTokens !== undefined ? { promptTokens: filtered.promptTokens } : {}),
             ...(filtered.outputTokens !== undefined ? { outputTokens: filtered.outputTokens } : {}),

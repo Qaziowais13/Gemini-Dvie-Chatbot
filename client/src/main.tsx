@@ -11,6 +11,7 @@ import './styles/sidebar.css';
 import './styles/conv-item.css';
 import './styles/chat.css';
 import './styles/messages.css';
+import './styles/thinking.css';
 import './styles/markdown.css';
 import './styles/code-block.css';
 import './styles/composer.css';

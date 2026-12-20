@@ -2,6 +2,7 @@ import type { Message } from '@gemini-clone/shared';
 import { FileText, Image as ImageIcon, RotateCcw, Sparkles } from 'lucide-react';
 import { formatBytes } from '../../utils/file-guards';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { ThinkingAccordion } from './ThinkingAccordion';
 
 export interface MessageBubbleProps {
   readonly message: Message;
@@ -50,6 +51,11 @@ export function MessageBubble({
         <Sparkles size={16} aria-hidden="true" />
       </div>
       <div className="model-content">
+        <ThinkingAccordion
+          thinking={message.thinking}
+          isStreaming={liveStreaming}
+          hasContent={message.content.length > 0}
+        />
         {message.content ? (
           <MarkdownRenderer content={message.content} isStreaming={liveStreaming} />
         ) : liveStreaming ? (

@@ -5,9 +5,9 @@ import type { CreateMessageInput, IMessageRepo, UpdateMessageInput } from './int
 import { mapMessageRow } from './row-mappers.js';
 
 const COLS =
-  'id, conversation_id, role, content, status, model_id, prompt_tokens, output_tokens, error_code, turn_index, created_at';
+  'id, conversation_id, role, content, thinking, status, model_id, prompt_tokens, output_tokens, error_code, turn_index, created_at';
 
-const INSERT_SQL = `INSERT INTO messages (${COLS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+const INSERT_SQL = `INSERT INTO messages (${COLS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 const UPDATE_SQL =
   'UPDATE messages SET content = ?, status = ?, prompt_tokens = ?, output_tokens = ?, error_code = ? WHERE id = ?';
@@ -25,6 +25,7 @@ export class MessageRepo implements IMessageRepo {
       conversationId: input.conversationId,
       role: input.role,
       content: input.content,
+      thinking: input.thinking ?? null,
       status: input.status ?? 'complete',
       modelId: input.modelId ?? null,
       promptTokens: input.promptTokens ?? null,
@@ -41,6 +42,7 @@ export class MessageRepo implements IMessageRepo {
         msg.conversationId,
         msg.role,
         msg.content,
+        msg.thinking ?? null,
         msg.status,
         msg.modelId,
         msg.promptTokens,

@@ -1,7 +1,9 @@
-import type { Content, Part } from '@google/genai';
+import type { Content, GenerateContentConfig, Part } from '@google/genai';
 import { AppError } from '../errors/app-error.js';
 import { classifyError } from '../errors/error-classifier.js';
-import type { AiContentPart, AiTurn } from './ai-provider.js';
+import type { AiChatRequest, AiContentPart, AiTurn } from './ai-provider.js';
+
+export const THINKING_SUMMARY_MODELS = new Set<string>(['models/gemini-3-flash-preview']);
 
 function mapPart(part: AiContentPart): Part {
   if (part.type === 'text') {
@@ -15,6 +17,19 @@ export function mapTurnsToContents(turns: readonly AiTurn[]): Content[] {
     role: turn.role,
     parts: turn.parts.map(mapPart),
   }));
+}
+
+export function buildGenerateStreamConfig(
+  request: AiChatRequest,
+  modelId: string,
+  abortSignal: AbortSignal,
+): GenerateContentConfig {
+  return {
+    abortSignal,
+    ...(request.systemInstruction ? { systemInstruction: request.systemInstruction } : {}),
+    ...(request.maxOutputTokens !== undefined ? { maxOutputTokens: request.maxOutputTokens } : {}),
+    ...(THINKING_SUMMARY_MODELS.has(modelId) ? { thinkingConfig: { includeThoughts: true } } : {}),
+  };
 }
 
 export function combineAbortSignals(timeoutMs: number, callerSignal?: AbortSignal): AbortSignal {

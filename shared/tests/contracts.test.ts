@@ -30,7 +30,7 @@ describe('@gemini-clone/shared contracts', () => {
       'image/webp',
       'application/pdf',
     ]);
-    expect(SSE_EVENT_NAMES).toEqual(['meta', 'delta', 'title', 'done', 'error']);
+    expect(SSE_EVENT_NAMES).toEqual(['meta', 'thinking', 'delta', 'title', 'done', 'error']);
   });
 
   it('supports typed conversation, error, and SSE payloads', () => {

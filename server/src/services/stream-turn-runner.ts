@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { classifyError } from '../errors/error-classifier.js';
 import { loadInlineAttachments } from './attachment-loader.js';
 import { assembleContext, MAX_CONTEXT_MESSAGES } from './context-assembler.js';
+import { applyStreamChunk, maybeApplyAutoTitle } from './stream-turn-helpers.js';
 import {
-  maybeApplyAutoTitle,
   persistAssistantReply,
   type RunStreamTurnParams,
   type SseEmitFn,
@@ -12,6 +12,10 @@ import {
 } from './stream-turn-types.js';
 
 export type { RunStreamTurnParams, SseEmitFn, StreamRunnerDeps };
+
+function hasOutput(acc: StreamAccumulation): boolean {
+  return acc.content.trim().length > 0 || acc.thinking.trim().length > 0;
+}
 
 export async function runStreamTurn(
   deps: StreamRunnerDeps,
@@ -31,6 +35,7 @@ export async function runStreamTurn(
   const { systemInstruction, turns } = assembleContext(recent, inlineByMsg);
   const acc: StreamAccumulation = {
     content: '',
+    thinking: '',
     tokenCount: null,
     promptTokens: null,
     outputTokens: null,
@@ -40,17 +45,11 @@ export async function runStreamTurn(
     const stream = deps.aiProvider.streamChat({ modelId, turns, systemInstruction }, signal);
     for await (const chunk of stream) {
       if (signal?.aborted) break;
-      if (chunk.deltaText.length > 0) {
-        acc.content += chunk.deltaText;
-        emit('delta', { messageId: assistantMessageId, text: chunk.deltaText });
-      }
-      if (chunk.tokenCount !== undefined) acc.tokenCount = chunk.tokenCount;
-      if (chunk.promptTokens !== undefined) acc.promptTokens = chunk.promptTokens;
-      if (chunk.outputTokens !== undefined) acc.outputTokens = chunk.outputTokens;
+      applyStreamChunk(acc, chunk, assistantMessageId, emit);
     }
 
     if (signal?.aborted) {
-      if (acc.content.trim().length > 0) {
+      if (hasOutput(acc)) {
         persistAssistantReply(deps, params, assistantMessageId, acc, 'stopped', null);
       }
       return;
@@ -70,7 +69,7 @@ export async function runStreamTurn(
     });
   } catch (err) {
     if (signal?.aborted) {
-      if (acc.content.trim().length > 0) {
+      if (hasOutput(acc)) {
         persistAssistantReply(deps, params, assistantMessageId, acc, 'stopped', null);
       }
       return;
@@ -84,7 +83,7 @@ export async function runStreamTurn(
       code: errorBody.code,
       cause: err,
     });
-    if (acc.content.trim().length > 0) {
+    if (hasOutput(acc)) {
       persistAssistantReply(deps, params, assistantMessageId, acc, 'stopped', errorBody.code);
     }
     emit('error', errorBody);

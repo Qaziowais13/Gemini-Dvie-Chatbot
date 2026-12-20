@@ -31,6 +31,7 @@ export interface Message {
   readonly conversationId: string;
   readonly role: MessageRole;
   readonly content: string;
+  readonly thinking?: string | null;
   readonly status: MessageStatus;
   readonly modelId: VerifiedModelId | null;
   readonly promptTokens: number | null;

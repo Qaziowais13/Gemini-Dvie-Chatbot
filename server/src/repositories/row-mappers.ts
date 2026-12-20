@@ -45,6 +45,7 @@ export function mapMessageRow(row: SqlRow): Message {
     conversationId: str(row.conversation_id),
     role: str(row.role) as MessageRole,
     content: str(row.content),
+    thinking: nullableStr(row.thinking),
     status: str(row.status) as MessageStatus,
     modelId: modelId as VerifiedModelId | null,
     promptTokens: nullableNum(row.prompt_tokens),
