@@ -1,0 +1,20 @@
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #f0f4f9;
+  --color-text: #1f1f1f;
+  --color-text-muted: #5f6368;
+  --color-accent: #1a73e8;
+  --color-border: #dde3ea;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --radius-md: 12px;
+  --space-md: 16px;
+}
+
+[data-theme='dark'] {
+  --color-bg: #131314;
+  --color-surface: #1e1f20;
+  --color-text: #e3e3e3;
+  --color-text-muted: #9aa0a6;
+  --color-accent: #8ab4f8;
+  --color-border: #3c4043;
+}

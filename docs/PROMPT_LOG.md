@@ -22,7 +22,8 @@
 | `SIGN-OFF-3.1` | `3.1` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `SIGN-OFF-3.2` | `3.2` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `SIGN-OFF-3.3` | `3.3` | Gemini Advisory + User Gate | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-005` | `3.4` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-005` | `3.4` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-006` | `4.1` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -73,6 +74,10 @@
 ### `SIGN-OFF-3.3` — Sub-Part `3.3`: ISTQB Risk-Based Test Plan & 6-Point Blocking DoD (`APPROVED & ACHIEVED`)
 - **Governance Decision:** Approved 7-level ISTQB risk-based test matrix (`:memory:` `node:sqlite` + Fake `IAiProvider` integration, opt-in `RUN_LIVE_API_TESTS=1` live smoke, frontend component, OWASP security, regression, E2E/perf), uniform `≤100` physical LOC test decomposition rule, mandatory automated gates (`lint`, `format:check`, `typecheck`, `test`, `test:live`), and 6-point per-slice blocking DoD.
 
-### `PROMPT-005` — Sub-Part `3.4`: Phase 3 Living Trackers Sync & Build Authorization Prep (`IN PROGRESS`)
+### `PROMPT-005` — Sub-Part `3.4`: Phase 3 Living Trackers Sync & Build Authorization Prep (`APPROVED & ACHIEVED`)
 - **Objective:** Inspect existing workspace, author `MODULAR_BLUEPRINT.md`, `VERTICAL_SLICE_PLAN.md`, and `TEST_PLAN.md`, update `README.md` (Phase `3.4` status + index of all `14` docs), synchronize `TASK_CHECKLIST.md`, `PROMPT_LOG.md`, and `LOC_LEDGER.md`, verify zero code/packages/secrets and exact LOC counts across all `16` tracked files, and commit atomically prior to Phase 3 Exit Gate.
-- **Constraints Applied:** Zero `package.json`, zero `.gitattributes`, zero installed packages, zero application/test code, PowerShell 5.1 safe commands, secret-free documentation, and exact `[System.IO.File]::ReadAllLines()` LOC auditing.
+- **Verified Output:** Atomic commit `333b3ae` (`16` tracked files, `1347` physical LOC, `0` code/package files, `0` secret matches). Phase 3 Exit Gate & `package-lock.json` generated exception approved.
+
+### `PROMPT-006` — Sub-Part `4.1` (`Slice 0A`): Repository Scaffolding, Tooling & Quality Gates Setup (`IN PROGRESS`)
+- **Objective:** Scaffold approved npm workspaces (`shared/`, `server/`, `client/`), configure `.gitattributes`, `.env.example` (`<GEMINI_API_KEY>` placeholder), `.prettierrc`/`.prettierignore`, `tsconfig.base.json`, ESLint flat config (`max-lines: 100`, zero `any`, named exports), implement zero-dependency `shared/src/*` contract types & smoke tests across all 3 workspaces, verify `lint`, `format:check`, `typecheck`, `test`, and `build` pass green, and sync living trackers.
+- **Constraints Applied:** Slice 0A scope only (no `env.ts`, `error-classifier.ts`, `gemini-provider.ts`, SQLite repos, or full UI yet); every handwritten source/test/CSS/HTML/config file `≤100` physical LOC; `package-lock.json` logged as `USER-APPROVED GENERATED EXCEPTION (Gate 3.4)`; zero `.env` file and zero secrets.

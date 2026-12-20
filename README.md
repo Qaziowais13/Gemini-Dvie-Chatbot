@@ -8,11 +8,11 @@
 
 ## 1. Three-Way Operating Role Model
 
-| Role | Responsibility |
-|---|---|
-| **Gemini Advisory** | Requirements governance, architecture & test-plan review, and phase-gate sign-off. |
+| Role                    | Responsibility                                                                                                             |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Gemini Advisory**     | Requirements governance, architecture & test-plan review, and phase-gate sign-off.                                         |
 | **Antigravity Builder** | Disciplined local execution, live verification, Git hygiene, living docs sync, and Phase 4+ vertical-slice implementation. |
-| **Gemini API Runtime** | Live Google Gemini Developer API (`v1beta` Free Tier) execution backend (`x-goog-api-key` header authentication). |
+| **Gemini API Runtime**  | Live Google Gemini Developer API (`v1beta` Free Tier) execution backend (`x-goog-api-key` header authentication).          |
 
 ---
 
@@ -41,19 +41,19 @@
 
 ## 5. Living Documentation Suite (`14` Docs inside `docs/`)
 
-| # | Document | Purpose |
-|---:|---|---|
-| 1 | [`docs/TASK_CHECKLIST.md`](docs/TASK_CHECKLIST.md) | Master 10-phase execution & gate tracker (`1.1` → `10.3`). |
-| 2 | [`docs/SRS.md`](docs/SRS.md) | Verified `1.1` env, `1.2` API matrix, `1.3` baseline, `FR-01`–`FR-14`, `NFR-01`–`NFR-08`, Risks `R-01`–`R-04`. |
-| 3 | [`docs/FEATURE_CATALOGUE.md`](docs/FEATURE_CATALOGUE.md) | Approved MVP (`F-01`–`F-08`), Stretch (`F-09`–`F-11`), and Out-of-Scope (`F-12`–`F-16`) catalogue. |
-| 4 | [`docs/RTM.md`](docs/RTM.md) | Requirements Traceability Matrix (`RTM v1.0`) mapping `FR`/`NFR` to features, tests, and phases. |
-| 5 | [`docs/ADRS.md`](docs/ADRS.md) | Architecture Decision Records (`ADR-001`–`ADR-006` accepted). |
-| 6 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layered Modular Monolith, SQLite schema/indexes, `server/uploads/` boundary & 20-turn context cap. |
-| 7 | [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md) | 9 `/api/v1` REST endpoints, formal `POST` SSE contract, Stop/Abort semantics & error status mapping. |
-| 8 | [`docs/UML_DIAGRAMS.md`](docs/UML_DIAGRAMS.md) | 5 approved Mermaid diagrams (Use Case, Component, ERD/Class, Multimodal SSE & Regenerate/Error sequences). |
-| 9 | [`docs/SECURITY_AND_CONVENTIONS.md`](docs/SECURITY_AND_CONVENTIONS.md) | 7 OWASP Top 10/ASVS trust boundaries & locked `ADR-006` TS/React/Node conventions. |
-| 10 | [`docs/MODULAR_BLUEPRINT.md`](docs/MODULAR_BLUEPRINT.md) | npm workspaces map (`shared/`, `server/`, `client/`), acyclic DAG layering & `85–90` LOC split policy. |
-| 11 | [`docs/VERTICAL_SLICE_PLAN.md`](docs/VERTICAL_SLICE_PLAN.md) | Locked vertical-slice backlog (`Slice 0A [4.1]` → `Slice F [6.3]` + conditional `Slice G [6.4]`) & Mermaid graph. |
-| 12 | [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) | ISTQB risk-based test matrix, ≤100 LOC test rule, automated gate commands & 6-point blocking DoD. |
-| 13 | [`docs/PROMPT_LOG.md`](docs/PROMPT_LOG.md) | Continuous secret-free prompt engineering & governance sign-off log. |
-| 14 | [`docs/LOC_LEDGER.md`](docs/LOC_LEDGER.md) | Project-wide exact physical LOC compliance ledger (`[System.IO.File]::ReadAllLines()`). |
+|   # | Document                                                               | Purpose                                                                                                           |
+| --: | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+|   1 | [`docs/TASK_CHECKLIST.md`](docs/TASK_CHECKLIST.md)                     | Master 10-phase execution & gate tracker (`1.1` → `10.3`).                                                        |
+|   2 | [`docs/SRS.md`](docs/SRS.md)                                           | Verified `1.1` env, `1.2` API matrix, `1.3` baseline, `FR-01`–`FR-14`, `NFR-01`–`NFR-08`, Risks `R-01`–`R-04`.    |
+|   3 | [`docs/FEATURE_CATALOGUE.md`](docs/FEATURE_CATALOGUE.md)               | Approved MVP (`F-01`–`F-08`), Stretch (`F-09`–`F-11`), and Out-of-Scope (`F-12`–`F-16`) catalogue.                |
+|   4 | [`docs/RTM.md`](docs/RTM.md)                                           | Requirements Traceability Matrix (`RTM v1.0`) mapping `FR`/`NFR` to features, tests, and phases.                  |
+|   5 | [`docs/ADRS.md`](docs/ADRS.md)                                         | Architecture Decision Records (`ADR-001`–`ADR-006` accepted).                                                     |
+|   6 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                         | Layered Modular Monolith, SQLite schema/indexes, `server/uploads/` boundary & 20-turn context cap.                |
+|   7 | [`docs/API_CONTRACTS.md`](docs/API_CONTRACTS.md)                       | 9 `/api/v1` REST endpoints, formal `POST` SSE contract, Stop/Abort semantics & error status mapping.              |
+|   8 | [`docs/UML_DIAGRAMS.md`](docs/UML_DIAGRAMS.md)                         | 5 approved Mermaid diagrams (Use Case, Component, ERD/Class, Multimodal SSE & Regenerate/Error sequences).        |
+|   9 | [`docs/SECURITY_AND_CONVENTIONS.md`](docs/SECURITY_AND_CONVENTIONS.md) | 7 OWASP Top 10/ASVS trust boundaries & locked `ADR-006` TS/React/Node conventions.                                |
+|  10 | [`docs/MODULAR_BLUEPRINT.md`](docs/MODULAR_BLUEPRINT.md)               | npm workspaces map (`shared/`, `server/`, `client/`), acyclic DAG layering & `85–90` LOC split policy.            |
+|  11 | [`docs/VERTICAL_SLICE_PLAN.md`](docs/VERTICAL_SLICE_PLAN.md)           | Locked vertical-slice backlog (`Slice 0A [4.1]` → `Slice F [6.3]` + conditional `Slice G [6.4]`) & Mermaid graph. |
+|  12 | [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md)                               | ISTQB risk-based test matrix, ≤100 LOC test rule, automated gate commands & 6-point blocking DoD.                 |
+|  13 | [`docs/PROMPT_LOG.md`](docs/PROMPT_LOG.md)                             | Continuous secret-free prompt engineering & governance sign-off log.                                              |
+|  14 | [`docs/LOC_LEDGER.md`](docs/LOC_LEDGER.md)                             | Project-wide exact physical LOC compliance ledger (`[System.IO.File]::ReadAllLines()`).                           |
