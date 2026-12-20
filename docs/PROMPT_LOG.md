@@ -44,7 +44,8 @@
 | `PROMPT-020` | `9.4`, `10.1`–`10.3` | Antigravity Builder → Final Closure (`v1.0.0`) | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-021` | `DVIE-00` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-022` | `DVIE-01` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-023` | `DVIE-02` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-023` | `DVIE-02` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-024` | `DVIE-03` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -179,6 +180,10 @@
 - **Objective:** Implement zero-dependency DVIE foundation (`shared/src/dvie.ts`, `shared/src/dvie-events.ts`, additive `'visual_status'`/`'visual_plan'` SSE events in `shared/src/sse.ts`), isolated `message_visuals` SQLite table + idempotent `ensureVisualsTable(db)` + parameterized `VisualRepo`, live filesystem-backed `repo-scanner.ts` + `self-arch-builder.ts` (`sourceType: 'verified_self_arch'`), `GET /api/v1/dvie/self-architecture` & `GET /api/v1/conversations/:id/visuals` (`dvie-controller.ts`), 4 modular test suites, and `ADR-007`.
 - **Verified Output:** Atomic commit `d68c30c` (`209` tracked files, `188/188` handwritten files `≤100` LOC, `96/96` offline tests green, `0` new packages, `0` secrets). Approved by Gemini Review & User Gate.
 
-### `PROMPT-023` — `DVIE-02`: AI Decision Engine, Structured Planner, Validator, Assets & Non-Fatal SSE Hook (`IN PROGRESS`)
+### `PROMPT-023` — `DVIE-02`: AI Decision Engine, Structured Planner, Validator, Assets & Non-Fatal SSE Hook (`APPROVED & ACHIEVED`)
 - **Objective:** Implement backend DVIE intelligence pipeline wired as a strictly non-fatal post-reply SSE side-channel (`visual_status` → `visual_plan` before `done`): optional `IAiProvider.generateStructuredJson?` + `gemini-json-runner.ts`, deterministic `visual-decision-engine.ts` (`0` AI calls on greetings & self-arch), strict Zod + graph-integrity `visual-plan-validator.ts` + `visual-plan-integrity.ts`, offline curated `asset-resolver.ts`, `visual-planner-schema.ts` + `visual-planner-service.ts`, fail-safe `dvie-service.ts`, optional `dvieMode` on `POST /messages/stream`, 4 offline + 1 gated live (`dvie-live.smoke.test.ts`) test suites.
-- **Constraints Applied:** Zero new packages (`package-lock.json` untouched); zero edits to prohibited near-cap files (`models.ts`, `interfaces.ts`, `message-repo.ts`, `file-validator.ts`, `self-arch-builder.ts`, `PromptComposer.tsx`, `use-chat-stream.ts`); every handwritten file `≤100` physical LOC; `105/105` offline + `6/6` live tests green; zero secrets leaked.
+- **Verified Output:** Atomic commit `cbcd413` (`223` tracked files, `202/202` handwritten files `≤100` LOC, `105/105` offline + `6/6` sequential live tests green, `0` new packages, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `PROMPT-024` — `DVIE-03`: Zero-Dep Interactive SVG Graph Engine, L1–L5 Hierarchy & Asset Cards (`IN PROGRESS`)
+- **Objective:** Build standalone zero-dependency React visualization components under `client/src/dvie/` (`visual-graph-validator.ts`, cycle-safe layered `dag-layout.ts` + `dag-depths.ts`/`dag-types.ts`, offline `asset-icon-map.ts`, `graph-selection.ts`, pure `viewBox` `use-graph-viewport.ts`, `InteractiveGraphCanvas`, `GraphSvgStage`, `GraphEdgeLayer`, `GraphNodeCard`, `GraphToolbar`, `NodeInspectorCard`, `HierarchyExplorer`, `HierarchyControls`, `HierarchyLevelGroup`, `AssetCardsStrip`), modular CSS (`dvie-graph.css`, `dvie-cards.css`, `dvie-inspector.css`, `dvie-hierarchy.css`, `dvie-assets.css` imported in `client/src/main.tsx`), and 4 modular Vitest/Testing Library suites (`visual-graph-validator.unit.test.ts`, `dag-layout.unit.test.ts`, `interactive-graph.test.tsx`, `hierarchy-explorer.test.tsx`).
+- **Constraints Applied:** Zero new npm packages (`package-lock.json` untouched); zero modifications to `App.tsx`, `AppShell.tsx`, `MessageBubble.tsx`, `use-chat-stream.ts`, `server/`, or `shared/`; strict `≤100` physical LOC on all `228/228` handwritten files; `111/111` offline tests green; zero `dangerouslySetInnerHTML`; zero secrets.

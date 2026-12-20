@@ -18,6 +18,11 @@ import './styles/composer.css';
 import './styles/attachments.css';
 import './styles/msg-attachments.css';
 import './styles/overlays.css';
+import './styles/dvie-graph.css';
+import './styles/dvie-cards.css';
+import './styles/dvie-inspector.css';
+import './styles/dvie-hierarchy.css';
+import './styles/dvie-assets.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {
