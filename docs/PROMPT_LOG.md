@@ -46,7 +46,8 @@
 | `PROMPT-022` | `DVIE-01` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-023` | `DVIE-02` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-024` | `DVIE-03` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
-| `PROMPT-025` | `DVIE-04` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
+| `PROMPT-025` | `DVIE-04` | Antigravity Builder → Gemini Review | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-026` | `DVIE-05` | Antigravity Builder (Awaiting Review) | `IN PROGRESS` | 2026-12-20 |
 
 ---
 
@@ -189,6 +190,10 @@
 - **Objective:** Build standalone zero-dependency React visualization components under `client/src/dvie/` (`visual-graph-validator.ts`, cycle-safe layered `dag-layout.ts` + `dag-depths.ts`/`dag-types.ts`, offline `asset-icon-map.ts`, `graph-selection.ts`, pure `viewBox` `use-graph-viewport.ts`, `InteractiveGraphCanvas`, `GraphSvgStage`, `GraphEdgeLayer`, `GraphNodeCard`, `GraphToolbar`, `NodeInspectorCard`, `HierarchyExplorer`, `HierarchyControls`, `HierarchyLevelGroup`, `AssetCardsStrip`), modular CSS (`dvie-graph.css`, `dvie-cards.css`, `dvie-inspector.css`, `dvie-hierarchy.css`, `dvie-assets.css` imported in `client/src/main.tsx`), and 4 modular Vitest/Testing Library suites (`visual-graph-validator.unit.test.ts`, `dag-layout.unit.test.ts`, `interactive-graph.test.tsx`, `hierarchy-explorer.test.tsx`).
 - **Verified Output:** Atomic commit `6e253b6` (`249` tracked files, `228/228` handwritten files `≤100` LOC, `111/111` offline tests green, `0` new packages, `0` secrets). Approved by Gemini Review & User Gate.
 
-### `PROMPT-025` — `DVIE-04`: Dual-Panel Workspace, SSE Visual Wiring, Per-Message Revisit & AI Status Pill (`IN PROGRESS`)
+### `PROMPT-025` — `DVIE-04`: Dual-Panel Workspace, SSE Visual Wiring, Per-Message Revisit & AI Status Pill (`APPROVED & ACHIEVED`)
 - **Objective:** Wire DVIE into the live app as an independent fail-safe dual-panel workspace: dispatch optional SSE `visual_status` & `visual_plan` frames in `sse-dispatcher.ts` + stream hooks (with optional non-default `dvieMode`), add `dvie-api.ts`, race-safe `use-dvie-loader.ts` + `use-dvie-state.ts` + `dvie-state-helpers.ts`, genuine state-driven `AssistantStatusPill.tsx`, `DvieTopBarActions.tsx`, `VisualPanelHeader.tsx`, `VisualPanelBody.tsx`, `VisualWorkspacePanel.tsx`, `DvieWorkspaceHost.tsx`, `DvieAppWorkspace.tsx`, modular `dvie/styles/dvie-{layout,panel,status}.css`, extract `UserBubble.tsx` from `MessageBubble.tsx`, add per-message `"View Visual"` revisit chip, add `rightActions?` (`TopBar`) and `visualPanel?` (`AppShell`) slots, and add modular workspace/integration/SSE tests.
-- **Constraints Applied:** Zero new packages (`package-lock.json` untouched); zero edits to `server/`, `shared/`, `PromptComposer.tsx`, `attachments.css`, `messages.css`, or `use-conversations.ts`; strict `≤100` physical LOC on all `246/246` handwritten files; `114/114` offline tests green; zero `dangerouslySetInnerHTML`; zero secrets.
+- **Verified Output:** Atomic commit `b8ff2ae` (`267` tracked files, `246/246` handwritten files `≤100` LOC, `114/114` offline tests green, `0` new packages, `0` secrets). Approved by Gemini Review & User Gate.
+
+### `PROMPT-026` — `DVIE-05`: "Customize Interface" Modal, Animated Ambient Backgrounds & Reduced Motion (`IN PROGRESS`)
+- **Objective:** Build presentation-only "Customize Interface" experience orthogonal to Light/Dark `data-theme`: schema-validated `interface-prefs.ts` (`localStorage['gemini-clone-ui-prefs']`), reactive `interface-prefs-store.ts`, preview/apply/cancel/reset `use-interface-prefs.ts`, pure-CSS GPU `AmbientBackground.tsx` (`none`/`gradient`/`aurora`/`particles`/`grid` + floating shapes + `prefers-reduced-motion` / `data-motion="reduced"`), accessible `CustomizeInterfaceModal.tsx` + `CustomizeControls.tsx` + `CustomizeAppearanceControls.tsx`, orthogonal CSS (`dvie-theme.css`, `dvie-ambient.css`, `dvie-ambient-fx.css`, `dvie-customize.css`), `AppShell`/`DvieWorkspaceHost` `backgroundLayer?` slots + `DvieTopBarActions` trigger, and 3 modular test suites.
+- **Constraints Applied:** Zero new packages (`package-lock.json` untouched); zero edits to `App.tsx`, `server/`, `shared/`, `use-chat-stream.ts`, `PromptComposer.tsx`, `attachments.css`, `messages.css`, `use-conversations.ts`, or `use-theme.ts`; strict `≤100` physical LOC on all `260/260` handwritten files; `120/120` offline tests green; zero `dangerouslySetInnerHTML`; zero secrets.

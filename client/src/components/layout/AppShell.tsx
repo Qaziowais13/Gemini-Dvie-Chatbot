@@ -9,6 +9,7 @@ export interface AppShellProps {
   readonly main?: ReactNode;
   readonly composer?: ReactNode;
   readonly visualPanel?: ReactNode;
+  readonly backgroundLayer?: ReactNode;
 }
 
 export function AppShell({
@@ -20,9 +21,11 @@ export function AppShell({
   main,
   composer,
   visualPanel,
+  backgroundLayer,
 }: AppShellProps) {
   return (
     <div className="app-shell">
+      {backgroundLayer}
       {sidebarOpen ? (
         <div className="sidebar-backdrop" onClick={onCloseSidebar} aria-hidden="true" />
       ) : null}

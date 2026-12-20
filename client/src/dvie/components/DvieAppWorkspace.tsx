@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DvieState } from '../hooks/use-dvie-state';
+import { AmbientBackground } from './AmbientBackground';
 import { DvieWorkspaceHost } from './DvieWorkspaceHost';
 import { VisualWorkspacePanel } from './VisualWorkspacePanel';
 
@@ -17,6 +18,7 @@ export function DvieAppWorkspace({ dvie, chatMain, composer }: DvieAppWorkspaceP
       mobileTab={dvie.mobileTab}
       onSelectMobileTab={dvie.setMobileTab}
       onExitFullscreen={() => dvie.setIsFullscreen(false)}
+      backgroundLayer={<AmbientBackground />}
       chatMain={chatMain}
       composer={composer}
       visualPanel={

@@ -1,0 +1,63 @@
+.dvie-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.dvie-chat-pane,
+.dvie-visual-pane,
+.dvie-mobile-switcher {
+  position: relative;
+  z-index: 1;
+}
+.dvie-ambient__gradient {
+  position: absolute;
+  inset: -25%;
+  opacity: calc(var(--dvie-bg-intensity, 0.6) * 0.24);
+  background:
+    radial-gradient(circle at 20% 20%, var(--spark-start), transparent 55%),
+    radial-gradient(circle at 80% 75%, var(--spark-end), transparent 55%);
+  animation: dvie-drift calc(20s * var(--dvie-anim-speed, 1)) ease-in-out infinite alternate;
+  will-change: transform;
+}
+.dvie-ambient__aurora {
+  position: absolute;
+  inset: -30%;
+  opacity: calc(var(--dvie-bg-intensity, 0.6) * 0.28);
+  background: conic-gradient(
+    from 120deg at 50% 50%,
+    var(--spark-start),
+    var(--spark-end),
+    transparent 65%,
+    var(--spark-start)
+  );
+  filter: blur(48px);
+  animation: dvie-aurora-spin calc(26s * var(--dvie-anim-speed, 1)) linear infinite;
+  will-change: transform;
+}
+.dvie-ambient__grid {
+  position: absolute;
+  inset: 0;
+  opacity: calc(var(--dvie-bg-intensity, 0.6) * 0.2);
+  background-image:
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+@keyframes dvie-drift {
+  from {
+    transform: translate3d(-2%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 2%, 0) scale(1.06);
+  }
+}
+@keyframes dvie-aurora-spin {
+  from {
+    transform: rotate(0deg) scale(1.05);
+  }
+  to {
+    transform: rotate(360deg) scale(1.05);
+  }
+}

@@ -11,6 +11,7 @@ export interface DvieWorkspaceHostProps {
   readonly chatMain: ReactNode;
   readonly composer: ReactNode;
   readonly visualPanel: ReactNode;
+  readonly backgroundLayer?: ReactNode;
 }
 
 export function DvieWorkspaceHost({
@@ -22,6 +23,7 @@ export function DvieWorkspaceHost({
   chatMain,
   composer,
   visualPanel,
+  backgroundLayer,
 }: DvieWorkspaceHostProps) {
   useEffect(() => {
     if (!isFullscreen) return;
@@ -38,6 +40,7 @@ export function DvieWorkspaceHost({
 
   return (
     <div className={splitClass}>
+      {backgroundLayer}
       {panelOpen && !isFullscreen ? (
         <div className="dvie-mobile-switcher" role="tablist" aria-label="Workspace pane">
           <button

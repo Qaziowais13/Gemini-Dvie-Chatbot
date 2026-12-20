@@ -1,6 +1,9 @@
 import type { DvieAssistantState } from '@gemini-clone/shared';
-import { PanelRight, PanelRightClose } from 'lucide-react';
+import { Palette, PanelRight, PanelRightClose } from 'lucide-react';
+import { useState } from 'react';
+import { useInterfacePrefs } from '../hooks/use-interface-prefs';
 import { AssistantStatusPill } from './AssistantStatusPill';
+import { CustomizeInterfaceModal } from './CustomizeInterfaceModal';
 
 export interface DvieTopBarActionsProps {
   readonly assistantState: DvieAssistantState;
@@ -15,9 +18,37 @@ export function DvieTopBarActions({
   panelOpen,
   onTogglePanel,
 }: DvieTopBarActionsProps) {
+  const uiPrefs = useInterfacePrefs();
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+
+  const openCustomize = () => {
+    uiPrefs.startPreview();
+    setCustomizeOpen(true);
+  };
+
+  const handleApply = () => {
+    uiPrefs.applyPrefs();
+    setCustomizeOpen(false);
+  };
+
+  const handleCancel = () => {
+    uiPrefs.cancelPreview();
+    setCustomizeOpen(false);
+  };
+
   return (
     <>
       <AssistantStatusPill state={assistantState} detailLabel={visualStageLabel} />
+      <button
+        type="button"
+        className="dvie-topbar-toggle"
+        onClick={openCustomize}
+        aria-label="Customize Interface"
+        title="Customize Interface"
+      >
+        <Palette size={14} aria-hidden="true" />
+        <span>Customize</span>
+      </button>
       <button
         type="button"
         className={`dvie-topbar-toggle${panelOpen ? ' dvie-topbar-toggle--open' : ''}`}
@@ -33,6 +64,14 @@ export function DvieTopBarActions({
         )}
         <span>Visuals</span>
       </button>
+      <CustomizeInterfaceModal
+        open={customizeOpen}
+        prefs={uiPrefs.prefs}
+        onChange={uiPrefs.updatePreview}
+        onApply={handleApply}
+        onCancel={handleCancel}
+        onReset={uiPrefs.resetDefaults}
+      />
     </>
   );
 }

@@ -26,6 +26,10 @@ import './styles/dvie-assets.css';
 import './dvie/styles/dvie-layout.css';
 import './dvie/styles/dvie-panel.css';
 import './dvie/styles/dvie-status.css';
+import './dvie/styles/dvie-theme.css';
+import './dvie/styles/dvie-ambient.css';
+import './dvie/styles/dvie-ambient-fx.css';
+import './dvie/styles/dvie-customize.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {
