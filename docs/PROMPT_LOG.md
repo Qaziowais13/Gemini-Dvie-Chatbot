@@ -51,6 +51,7 @@
 | `PROMPT-027` | `DVIE-06` | Antigravity Builder → Release Closure (`v1.1.0`) | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-028` | `DEF-002` Audit | Antigravity Builder (Read-Only Diagnosis) | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-029` | `DEF-002` (`v1.1.1`) | Antigravity Builder → Patch Release (`v1.1.1`) | `APPROVED & ACHIEVED` | 2026-12-20 |
+| `PROMPT-031` | UI Bug Fix | Antigravity Builder → Customize Apply Accent Fix | `APPROVED & ACHIEVED` | 2026-12-27 |
 
 ---
 
@@ -212,3 +213,7 @@
 ### `PROMPT-029` — `DEF-002` Patch (`v1.1.1`): Fix DVIE Decision Engine, Plan Normalizer, Stale Panel UX & System Prompt (`APPROVED & ACHIEVED`)
 - **Objective:** Broaden `visual-decision-engine.ts` with explicit visual-intent + general scientific/flow word stems while keeping greetings/math skipped and `isSelfArchitecture` strict; add `visual-plan-normalizer.ts` before strict Zod validation + raise `maxOutputTokens` to `4096`; inform `SYSTEM_INSTRUCTION` in `context-assembler.ts` about the built-in Visual Workspace; stop auto-opening panel on `'analyzing'` (`shouldAutoOpenVisualPanel`) and display a clear `'skipped'` notice over stale visuals in `VisualPanelBody.tsx`; add regression tests, verify live `mode: 'auto'` Circulatory System proof (`"Human Circulatory System Pathway"`, `5` nodes, `5` edges, `3` levels), commit cleanly, and tag **`v1.1.1`**.
 - **Constraints Applied:** Zero new packages (`package-lock.json` untouched); strict `≤100` physical LOC on all `262/262` handwritten files; `123/123` offline tests + live auto-mode proof green; zero `dangerouslySetInnerHTML`; zero secrets.
+
+### `PROMPT-031` — UI Bug Fix: Customize Interface Apply Button & Control Accent Color (`APPROVED & ACHIEVED`)
+- **Objective:** Fix unreadable white-background/light-text `Apply` button inside `CustomizeInterfaceModal` (root cause: `.btn-primary` used at `CustomizeInterfaceModal.tsx:74` was undefined in `buttons.css`, falling back to native browser light button background with inherited dark-theme `--text-primary` text) and match modal range slider/checkbox `accent-color` to active `var(--accent)` across all 4 accent presets and Light/Dark themes.
+- **Verified Output:** Defined `--on-accent` in `tokens.css`, WCAG `≥4.5:1` Light/Dark contrast tokens in `dvie-theme.css`, `.btn-primary` in `buttons.css`, `accent-color: var(--accent)` in `dvie-customize.css`, and regression assertion in `customize-interface.test.tsx`; all 5 automated gates green, `0` LOC violations, `0` secrets.

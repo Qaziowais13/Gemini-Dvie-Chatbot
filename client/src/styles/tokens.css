@@ -15,6 +15,7 @@
   --accent-hover: #1557b0;
   --accent-soft: #d3e3fd;
   --accent-text: #041e49;
+  --on-accent: #ffffff;
   --spark-start: #4285f4;
   --spark-end: #9b72cb;
   --danger: #b3261e;
@@ -50,6 +51,7 @@
   --accent-hover: #aecbfa;
   --accent-soft: #004a77;
   --accent-text: #c2e7ff;
+  --on-accent: #0b1120;
   --spark-start: #8ab4f8;
   --spark-end: #c58af9;
   --danger: #f28b82;

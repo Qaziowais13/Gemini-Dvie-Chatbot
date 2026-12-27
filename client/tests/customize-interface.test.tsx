@@ -27,11 +27,13 @@ describe('CustomizeInterfaceModal flow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Customize Interface' }));
     expect(screen.getByRole('dialog', { name: 'Customize Interface' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apply' })).toHaveClass('btn-primary');
 
     fireEvent.click(screen.getByRole('button', { name: 'Aurora Violet' }));
     fireEvent.click(screen.getByRole('button', { name: 'Aurora' }));
     expect(document.documentElement.getAttribute('data-accent')).toBe('aurora-violet');
     expect(document.documentElement.getAttribute('data-bg-style')).toBe('aurora');
+    expect(screen.getByRole('button', { name: 'Apply' })).toHaveClass('btn-primary');
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).toBeNull();

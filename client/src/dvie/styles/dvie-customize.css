@@ -84,3 +84,7 @@
   align-items: center;
   gap: 5px;
 }
+.dvie-cust-controls input[type='range'],
+.dvie-cust-controls input[type='checkbox'] {
+  accent-color: var(--accent);
+}
