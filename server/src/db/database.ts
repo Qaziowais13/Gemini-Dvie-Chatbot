@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { ensureVisualsTable } from '../dvie/dvie-schema.js';
+import { ensureVisuals3dTable } from '../dvie-3d/dvie-3d-schema.js';
 import { SCHEMA_SQL } from './schema.js';
 
 function ensureThinkingColumn(db: DatabaseSync): void {
@@ -26,5 +27,6 @@ export function openDatabase(dbPath: string): DatabaseSync {
   db.exec(SCHEMA_SQL);
   ensureThinkingColumn(db);
   ensureVisualsTable(db);
+  ensureVisuals3dTable(db);
   return db;
 }

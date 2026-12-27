@@ -5,6 +5,7 @@ import type { IAiProvider } from './ai/ai-provider.js';
 import type { ServerEnv } from './config/env.js';
 import type { ILogger } from './config/logger.js';
 import type { DvieControllerDeps } from './dvie/dvie-controller.js';
+import type { IScene3dService } from './dvie-3d/scene3d-service.js';
 import { createErrorMiddleware, notFoundMiddleware } from './middleware/error-middleware.js';
 import type { RateLimitConfig } from './middleware/rate-limiter.js';
 import { createApiRouter } from './routes/api-routes.js';
@@ -21,6 +22,7 @@ export interface AppDependencies {
   readonly regenerateService?: RegenerateService;
   readonly rateLimit?: RateLimitConfig;
   readonly dvie?: DvieControllerDeps;
+  readonly scene3dService?: IScene3dService;
 }
 
 export function createApp({
@@ -32,6 +34,7 @@ export function createApp({
   regenerateService,
   rateLimit,
   dvie,
+  scene3dService,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -47,6 +50,7 @@ export function createApp({
       regenerateService,
       rateLimit,
       dvie,
+      scene3dService,
     }),
   );
   app.use(notFoundMiddleware);

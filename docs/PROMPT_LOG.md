@@ -52,6 +52,7 @@
 | `PROMPT-028` | `DEF-002` Audit | Antigravity Builder (Read-Only Diagnosis) | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-029` | `DEF-002` (`v1.1.1`) | Antigravity Builder → Patch Release (`v1.1.1`) | `APPROVED & ACHIEVED` | 2026-12-20 |
 | `PROMPT-031` | UI Bug Fix | Antigravity Builder → Customize Apply Accent Fix | `APPROVED & ACHIEVED` | 2026-12-27 |
+| `PROMPT-033` | `3D-01` | Antigravity Builder → Shared 3D Contracts & Backend 3D APIs | `APPROVED & ACHIEVED` | 2026-12-27 |
 
 ---
 
@@ -217,3 +218,7 @@
 ### `PROMPT-031` — UI Bug Fix: Customize Interface Apply Button & Control Accent Color (`APPROVED & ACHIEVED`)
 - **Objective:** Fix unreadable white-background/light-text `Apply` button inside `CustomizeInterfaceModal` (root cause: `.btn-primary` used at `CustomizeInterfaceModal.tsx:74` was undefined in `buttons.css`, falling back to native browser light button background with inherited dark-theme `--text-primary` text) and match modal range slider/checkbox `accent-color` to active `var(--accent)` across all 4 accent presets and Light/Dark themes.
 - **Verified Output:** Defined `--on-accent` in `tokens.css`, WCAG `≥4.5:1` Light/Dark contrast tokens in `dvie-theme.css`, `.btn-primary` in `buttons.css`, `accent-color: var(--accent)` in `dvie-customize.css`, and regression assertion in `customize-interface.test.tsx`; all 5 automated gates green, `0` LOC violations, `0` secrets.
+
+### `PROMPT-033` — Slice `3D-01`: Shared 3D Contracts, `message_visuals_3d` Repo, Planner & 3D REST APIs (`APPROVED & ACHIEVED`)
+- **Objective:** Build the zero-new-package DVIE 3D foundation (`shared/src/dvie-3d.ts`, `message_visuals_3d` SQLite table + idempotent `ensureVisuals3dTable`, parameterized `Visual3dRepo`, `scene3d-schema.ts`, `scene3d-normalizer.ts`, Zod `scene3d-validator.ts`, `Scene3dPlannerService`, `Scene3dService`, `scene3d-controller.ts`, `POST /conversations/:id/messages/:messageId/visual-3d`, `GET /conversations/:id/visuals-3d`) with 4 modular test suites.
+- **Verified Output:** All 5 automated gates green (`lint`, `format:check`, `typecheck`, `test`, `build`), `0` LOC violations, `0` new packages, `0` secrets.

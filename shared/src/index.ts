@@ -61,3 +61,18 @@ export type {
   SseVisualPlanEvent,
   SseVisualStatusEvent,
 } from './dvie-events.js';
+
+export { PRIMITIVE_KINDS } from './dvie-3d.js';
+export type {
+  ConversationVisuals3dResponse,
+  GenerateScene3dRequest,
+  GenerateScene3dResponse,
+  PrimitiveKind,
+  SavedMessageVisual3d,
+  Scene3dFlow,
+  Scene3dNode,
+  Scene3dPlan,
+  Scene3dToggle,
+  Scene3dToggleKind,
+  Vec3,
+} from './dvie-3d.js';

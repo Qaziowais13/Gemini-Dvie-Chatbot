@@ -8,6 +8,9 @@ import { openDatabase } from './db/database.js';
 import { DvieService } from './dvie/dvie-service.js';
 import { VisualPlannerService } from './dvie/visual-planner-service.js';
 import { VisualRepo } from './dvie/visual-repo.js';
+import { Scene3dPlannerService } from './dvie-3d/scene3d-planner-service.js';
+import { Scene3dService } from './dvie-3d/scene3d-service.js';
+import { Visual3dRepo } from './dvie-3d/visual-3d-repo.js';
 import { AttachmentRepo } from './repositories/attachment-repo.js';
 import { ConversationRepo } from './repositories/conversation-repo.js';
 import { MessageRepo } from './repositories/message-repo.js';
@@ -49,6 +52,12 @@ export function buildServerRuntime(env: ServerEnv, logger: ILogger): ServerRunti
   const dvieService = aiProvider
     ? new DvieService({ visualRepo, planner: new VisualPlannerService(aiProvider), logger })
     : undefined;
+  const scene3dService = new Scene3dService({
+    conversationRepo,
+    messageRepo,
+    visual3dRepo: new Visual3dRepo(db),
+    planner: aiProvider ? new Scene3dPlannerService(aiProvider) : undefined,
+  });
   const runnerDeps = aiProvider
     ? {
         aiProvider,
@@ -75,6 +84,7 @@ export function buildServerRuntime(env: ServerEnv, logger: ILogger): ServerRunti
       chatMax: env.RATE_LIMIT_CHAT_MAX,
     },
     dvie: { visualRepo, conversationRepo },
+    scene3dService,
   });
 
   return { app, db };

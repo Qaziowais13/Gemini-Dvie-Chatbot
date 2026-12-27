@@ -9,6 +9,8 @@ import {
   type ModelsControllerRegistry,
 } from '../controllers/models-controller.js';
 import { createDvieController, type DvieControllerDeps } from '../dvie/dvie-controller.js';
+import { createScene3dController } from '../dvie-3d/scene3d-controller.js';
+import type { IScene3dService } from '../dvie-3d/scene3d-service.js';
 import {
   createChatRateLimiter,
   createGeneralRateLimiter,
@@ -26,6 +28,7 @@ export interface ApiRouterDependencies {
   readonly regenerateService?: RegenerateService;
   readonly rateLimit?: RateLimitConfig;
   readonly dvie?: DvieControllerDeps;
+  readonly scene3dService?: IScene3dService;
 }
 
 export function createApiRouter({
@@ -35,6 +38,7 @@ export function createApiRouter({
   regenerateService,
   rateLimit,
   dvie,
+  scene3dService,
 }: ApiRouterDependencies = {}): Router {
   const router = Router();
   const registry: ModelsControllerRegistry = aiProvider
@@ -52,6 +56,16 @@ export function createApiRouter({
   router.get('/dvie/self-architecture', dvieHandlers.getSelfArchitecture);
   if (dvie?.visualRepo && dvie.conversationRepo) {
     router.get('/conversations/:id/visuals', dvieHandlers.listConversationVisuals);
+  }
+  if (scene3dService) {
+    const s3d = createScene3dController(scene3dService);
+    const s3dLimiter = createChatRateLimiter(rateLimit);
+    router.get('/conversations/:id/visuals-3d', s3d.listConversationVisuals3d);
+    router.post(
+      '/conversations/:id/messages/:messageId/visual-3d',
+      s3dLimiter,
+      s3d.generateMessageVisual3d,
+    );
   }
 
   if (conversationService) {
