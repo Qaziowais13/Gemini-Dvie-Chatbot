@@ -71,3 +71,15 @@
 - **Visualization Modes & Views:** Switch between **`Auto`** (visualizes architectural/technical prompts and skips casual greetings), **`Explore`** (richer structural diagrams), or **`Off`** (text-only). Inside the panel, switch across **Graph** (drag to pan, scroll/buttons to zoom, Fit/Reset, click or press `Enter` on nodes for highlighted edges & details, `Esc` to clear), **Hierarchy** (collapsible L1–L5 levels, Overview/Detail density toggle, breadcrumbs), and **Assets** (curated component cards).
 - **App Architecture & Per-Message Revisit:** Click **App Architecture** in the visual panel header at any time to inspect the live verified repository architecture (`GET /api/v1/dvie/self-architecture`). Every assistant message with a saved visual displays a **View Visual** button so you can switch back to earlier diagrams seamlessly—even after reloading the conversation.
 - **Customize Interface (Presentation-Only):** Click **Customize** in the Top Bar to choose accent color presets (`Gemini Blue`, `Aurora Violet`, `Cyber Cyan`, `Emerald`), pure-CSS ambient backgrounds (`None`, `Gradient`, `Aurora`, `Particles`, `Grid`), intensity (`20%–100%`), animation speed, optional floating geometric shapes/particles, and **Reduced Motion** (`Full`, `Subtle`, `Reduced`). Changes preview live immediately; click **Apply** to save (`gemini-clone-ui-prefs`), **Cancel** (or `Esc`) to revert unsaved edits, or **Reset to Default** to restore baseline styling.
+
+---
+
+## 8. Interactive 3D Runtime View (`3D View` — `v1.2.0`)
+
+- **Opening 3D View:** After receiving an assistant reply on any topic (e.g., human circulatory system, tiled GPU GEMM matrix multiplication, or REST/SQLite request lifecycle), click **`3D View`** right beside **`App Architecture`** in the Visual Workspace header (or switch to the **`3D`** tab beside `Graph`, `Hierarchy`, and `Assets`). The Three.js engine loads lazily on demand and generates (or loads from cache) a domain-agnostic 3D simulation for that reply.
+- **Camera & Component Inspection:**
+  - **Left-drag** to orbit 360°, **scroll** to zoom in/out, and **right-drag** to pan.
+  - **Click any 3D component** to open the bottom inspector card displaying its name, category badge, color swatch, summary, and technical details.
+  - Click **Reset View** to restore the scene's default camera vantage point.
+- **Dynamic Flow & Layer Toggles:** Colored toggle pills are auto-generated for every scene's runtime flows and structural layers (for example, toggle **Oxygenated Flow** off while keeping **Deoxygenated Flow** animated, or toggle specific hardware/architecture layers on and off live).
+- **Runtime Simulation Controls:** Use **Play / Pause**, flow speed (**`0.5x`**, **`1x`**, **`2x`**), **Labels**, **Wireframe**, **Auto-Rotate**, and **Regenerate 3D** (forces a fresh 3D scene synthesis). If **Reduced Motion** is enabled, flow motion and auto-rotation start paused automatically; if WebGL is disabled in your browser, a clean fallback card keeps all component details accessible.

@@ -1,7 +1,7 @@
 # System Architecture Blueprint — Reconciled Release Architecture
 
-**Status:** Implemented & Verified (`2.1`–`v1.1.0`) | **Stack:** Frozen Option A (Full-Stack TypeScript — `ADR-001`, `ADR-007`)  
-**Reconciliation Note (`v1.1.0`):** Synchronized with `v1.0.0` core (`schema.ts`, `database.ts`, `gemini-request-builder.ts`, `F-09`) and `v1.1.0` Dynamic Visual Intelligence Engine (`server/src/dvie/`, `client/src/dvie/`, `message_visuals`).
+**Status:** Implemented & Verified (`2.1`–`v1.2.0`) | **Stack:** Frozen Option A (Full-Stack TypeScript — `ADR-001`–`ADR-008`)  
+**Reconciliation Note (`v1.2.0`):** Synchronized with `v1.0.0` core (`schema.ts`, `database.ts`, `gemini-request-builder.ts`, `F-09`), `v1.1.0`–`v1.1.1` DVIE 2D (`server/src/dvie/`, `client/src/dvie/`, `message_visuals`, `DEF-002`), and `v1.2.0` Domain-Agnostic 3D Runtime Visualizer (`server/src/dvie-3d/`, `client/src/dvie-3d/`, `message_visuals_3d`).
 
 ---
 
@@ -167,3 +167,19 @@ DVIE extends the Layered Modular Monolith as an **isolated, strictly non-fatal s
 - **Zero-Dependency Client Subsystem (`client/src/dvie/`):**
   - Cycle-safe layered DAG SVG layout (`dag-depths.ts`, `dag-layout.ts`, `visual-graph-validator.ts`), pure SVG `viewBox` zoom/pan (`use-graph-viewport.ts`), `InteractiveGraphCanvas` + `NodeInspectorCard`, L1–L5 `HierarchyExplorer`, and offline `AssetCardsStrip`.
   - Dual-panel host (`DvieWorkspaceHost` / `VisualWorkspacePanel`), race-safe `useDvieState` + per-message `"View Visual"` revisit, genuine state-driven `AssistantStatusPill`, and orthogonal presentation-only `CustomizeInterfaceModal` + pure-CSS GPU `AmbientBackground` (`localStorage['gemini-clone-ui-prefs']`, respecting `data-motion="reduced"` and `prefers-reduced-motion`).
+
+---
+
+## 6. Domain-Agnostic 3D Runtime Visualizer (`DVIE 3D` — `ADR-008`, `v1.2.0`)
+
+DVIE 3D adds an isolated, **on-demand** interactive 3D simulation pipeline alongside 2D DVIE without touching `message_visuals`, core chat streaming, or `client/src/App.tsx`:
+
+- **Isolated SQLite Table (`server/src/dvie-3d/dvie-3d-schema.ts`, `visual-3d-repo.ts`):** `ensureVisuals3dTable(db)` runs idempotently inside `openDatabase`, creating `message_visuals_3d` (`message_id TEXT PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE`, `domain TEXT NOT NULL`, `title TEXT NOT NULL`, `payload_json TEXT NOT NULL`, `created_at TEXT NOT NULL`). Conversation or message deletion cascades 3D cleanup automatically via `PRAGMA foreign_keys = ON`.
+- **Server Generation & Validation Pipeline (`server/src/dvie-3d/`):**
+  - `scene3d-controller.ts` & `scene3d-service.ts` serve `GET /api/v1/conversations/:id/visuals-3d` and `chatLimiter`-protected `POST /api/v1/conversations/:id/messages/:messageId/visual-3d` (returns cached DB row unless `force: true`, otherwise pairs the preceding user prompt + assistant reply and calls `Scene3dPlannerService`).
+  - `scene3d-schema.ts` defines the domain-agnostic Gemini `responseSchema`; `scene3d-primitives.ts` (`ensureReferencedToggles`) + `scene3d-normalizer.ts` + strict Zod `scene3d-validator.ts` sanitize colors/bounds, auto-register unlisted flow/layer toggle IDs, and enforce `1..28` nodes, `0..16` flows (`≥2` control points each), `0..16` toggles, and unique IDs.
+  - `upstream-error-matcher.ts` maps `@google/genai` `503 Service Unavailable / UNAVAILABLE` responses cleanly to retryable `502 UPSTREAM_ERROR`.
+- **Lazy-Loaded Client WebGL Engine (`client/src/dvie-3d/`):**
+  - Uses vanilla `three@^0.188.0` code-split via `React.lazy` + Rollup `manualChunks` (`vendor-three`: `583.68 kB` raw / `144.60 kB` gzip; `Scene3dCanvas`: `7.37 kB` raw / `3.33 kB` gzip) so initial app JS remains `82.88 kB` (`24.87 kB` gzip).
+  - Pure scene helpers (`scene3d-visibility.ts`, `scene3d-geometry.ts`, `scene3d-flows.ts`, `scene3d-labels.ts`, `scene3d-raycast.ts`, `scene3d-setup.ts`, `scene3d-scene-builder.ts`) render 8 `PrimitiveKind` shapes, `CatmullRomCurve3` curved tubes with glowing moving flow particles, canvas billboard labels, `OrbitControls`, and click-to-inspect raycasting with full GPU disposal on unmount.
+  - `Scene3dWorkspace` mounts inside the **`3D`** tab (triggered by the **`3D View`** button beside **`App Architecture`** in `VisualPanelHeader`), renders dynamic `plan.toggles` pills + runtime controls (`Play/Pause`, `0.5x/1x/2x`, `Labels`, `Wireframe`, `Auto-Rotate`, `Reset View`, `Regenerate 3D`), respects reduced-motion preferences, and falls back gracefully (`Scene3dFallback`) when WebGL is unavailable.

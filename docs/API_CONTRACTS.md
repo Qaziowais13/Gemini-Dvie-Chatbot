@@ -1,11 +1,11 @@
 # API & Streaming Contracts — `/api/v1` (Reconciled Release Specification)
 
-**Status:** Implemented & Verified (`2.3`–`v1.1.0` / `ADR-004`, `ADR-007`) | **Base Path:** `/api/v1`  
-**Transport:** REST JSON (`application/json`) for resource & DVIE read operations; `POST` Server-Sent Events (`text/event-stream`) for streaming generation, regeneration, and non-fatal DVIE visual side-channel events; `multipart/form-data` for multimodal message uploads.
+**Status:** Implemented & Verified (`2.3`–`v1.2.0` / `ADR-004`, `ADR-007`, `ADR-008`) | **Base Path:** `/api/v1`  
+**Transport:** REST JSON (`application/json`) for resource, DVIE 2D read, and on-demand DVIE 3D operations; `POST` Server-Sent Events (`text/event-stream`) for streaming generation, regeneration, and non-fatal DVIE visual side-channel events; `multipart/form-data` for multimodal message uploads.
 
 ---
 
-## 1. Endpoint Catalogue (11 `/api/v1` Endpoints)
+## 1. Endpoint Catalogue (13 `/api/v1` Endpoints)
 
 | # | Method & Path | Request Payload | Success Response | Purpose |
 |---|---|---|---|---|
@@ -19,7 +19,9 @@
 | **8** | `POST /api/v1/conversations/:id/messages/stream` | `multipart/form-data`: `content` (string), `modelId?`, `dvieMode?` (`'auto'\|'explore'\|'off'`), `files[]` (`≤3`, `≤10 MB` each, PNG/JPEG/WEBP/PDF) — or JSON `{ content, modelId?, dvieMode? }` | `200 OK` (`text/event-stream`) | Validates payload/magic bytes before flushing SSE headers, saves user turn & uploads, streams assistant `thinking`/`delta` via SSE, auto-titles on Turn 1, optionally emits non-fatal `visual_status`/`visual_plan`, and persists final status. |
 | **9** | `POST /api/v1/conversations/:id/regenerate` | `{ modelId?: VerifiedModelId }` | `200 OK` (`text/event-stream`) | Replaces trailing assistant reply for the latest user turn, reloads latest `20` non-error turns, and streams a fresh response over SSE. |
 | **10** | `GET /api/v1/dvie/self-architecture` | None | `200 OK` `{ visual: VisualPlan }` | Scans live repository `shared/src`, `server/src`, and `client/src` directories on disk to return a verified L1–L4 `VisualPlan` (`sourceType: 'verified_self_arch'`). |
-| **11** | `GET /api/v1/conversations/:id/visuals` | Path param `:id` (UUID) | `200 OK` `{ visuals: SavedMessageVisual[] }` | Returns persisted per-message DVIE `VisualPlan` records for the conversation (`400` bad UUID, `404` unknown conversation). |
+| **11** | `GET /api/v1/conversations/:id/visuals` | Path param `:id` (UUID) | `200 OK` `{ visuals: SavedMessageVisual[] }` | Returns persisted per-message DVIE 2D `VisualPlan` records for the conversation (`400` bad UUID, `404` unknown conversation). |
+| **12** | `GET /api/v1/conversations/:id/visuals-3d` | Path param `:id` (UUID) | `200 OK` `{ visuals3d: SavedMessageVisual3d[] }` | Returns persisted per-message DVIE 3D `Scene3dPlan` records from `message_visuals_3d` ordered chronologically (`400` bad UUID, `404` unknown conversation). |
+| **13** | `POST /api/v1/conversations/:id/messages/:messageId/visual-3d` | Path params `:id`, `:messageId` (UUIDs); optional JSON `{ force?: boolean, modelId?: VerifiedModelId }` | `200 OK` `{ visual3d: SavedMessageVisual3d, cached: boolean }` | Protected by `chatLimiter` (`15 req / 60s`). Returns cached 3D plan unless `force === true`; otherwise synthesizes a domain-agnostic normalized & Zod-validated `Scene3dPlan` from the preceding user prompt + assistant reply and persists it to `message_visuals_3d`. |
 
 ### Key Payload Invariants
 - All `:id` parameters MUST validate as UUID (`400 VALIDATION_ERROR` otherwise).
@@ -89,4 +91,4 @@ All non-2xx JSON responses and SSE `error` events conform strictly to a single n
 | **`422`** | `SAFETY_BLOCKED` | `false` | Upstream Gemini response blocked by safety/recitation/prohibited-content policy finish reason. |
 | **`429`** | `RATE_LIMITED` | `true` | Local `express-rate-limit` triggered or Gemini Developer API Free-Tier `RESOURCE_EXHAUSTED` quota exceeded. |
 | **`504`** | `UPSTREAM_TIMEOUT` | `true` | Gemini API call exceeded mandatory `30s` (`AbortSignal.timeout(30000)`) deadline. |
-| **`502` / `503` / `500`** | `UPSTREAM_ERROR` / `INTERNAL_ERROR` | `true` (`502`) / `false` (`503`/`500`) | Upstream Gemini service/network failure (`502`), unconfigured AI provider (`503`), or unexpected internal server fault (`500`), normalized via `ErrorClassifier`. |
+| **`502` / `503` / `500`** | `UPSTREAM_ERROR` / `INTERNAL_ERROR` | `true` (`502`) / `false` (`503`/`500`) | Upstream Gemini service/network/503 `UNAVAILABLE` demand spikes (`502`, retryable), unconfigured AI provider (`503`), or unexpected internal server fault (`500`), normalized via `ErrorClassifier`. |

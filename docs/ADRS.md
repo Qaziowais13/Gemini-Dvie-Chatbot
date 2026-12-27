@@ -142,3 +142,24 @@ Integrating the optional **Dynamic Visual Intelligence Engine (DVIE)** on top of
 - Zero new npm dependencies; `package-lock.json` remains unchanged and React 19 compatibility is preserved.
 - Deleting any message or conversation automatically cascades deletion to `message_visuals` via `PRAGMA foreign_keys = ON`.
 - Subsequent DVIE slices (`DVIE-02` AI planner, `DVIE-03` SVG interactive graph, `DVIE-04` dual-panel UI, `DVIE-05` Customize Interface) plug cleanly into established seams with zero regression risk to core chat.
+
+---
+
+## ADR-008: Vanilla Three.js WebGL Engine, Declarative Zod-Validated `Scene3dPlan` & Isolated `message_visuals_3d` Table
+- **Status:** `ACCEPTED` (Implemented in `3D-01`–`3D-03`, `v1.2.0`)
+- **Date:** 2026-12-27
+- **Decision Makers:** User Gate, Gemini Advisory, Antigravity Builder
+
+### Context
+Extending DVIE with domain-agnostic, interactive 3D runtime visualizations (e.g., biological blood-flow pathways, tiled GPU GEMM arrays, software request/response pipelines) requires real WebGL camera controls, animated curved particle flows, dynamic flow/layer toggles, and per-message persistence—without introducing React 19 peer-dependency conflicts (`@react-three/fiber`), without executing untrusted AI-generated JavaScript/HTML in the browser, without inflating initial SPA load size, and without altering core chat or 2D DVIE modules.
+
+### Decision
+1. **Vanilla `three` (`^0.188.0`) + `@types/three` (`^0.188.0`) in `@gemini-clone/client` Only:** Mount a thin imperative Three.js controller (`buildScene3dController`) behind `React.lazy` + Rollup `manualChunks` (`vendor-three`), keeping initial app JS unchanged (`~82.88 kB` raw / `24.87 kB` gzip) and recursively disposing all Three.js geometries, materials, and canvas textures on unmount or scene change.
+2. **Declarative, Zod-Validated `Scene3dPlan` JSON (`shared/src/dvie-3d.ts`):** Gemini generates strictly structured JSON (`nodes`, `flows`, `toggles`, `cameraPosition`) normalized (`scene3d-normalizer.ts` + `ensureReferencedToggles`) and validated (`scene3d-validator.ts`: `1..28` nodes, `0..16` flows with `≥2` points, `0..16` toggles, valid `#RRGGBB` colors, finite `Vec3`, unique IDs) before storage or rendering—eliminating arbitrary code execution and XSS risk.
+3. **Isolated `message_visuals_3d` Table & On-Demand Endpoints (`server/src/dvie-3d/`):** Persist 3D plans in `message_visuals_3d` (`message_id TEXT PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE`, created idempotently via `ensureVisuals3dTable(db)`) served on-demand via `chatLimiter`-protected `POST /api/v1/conversations/:id/messages/:messageId/visual-3d` (with DB caching + `force` regeneration) and `GET /api/v1/conversations/:id/visuals-3d`.
+4. **Accessibility & Environment Resilience:** Auto-pause runtime animations and auto-rotate under `data-motion="reduced"` / `prefers-reduced-motion: reduce`, and render a graceful clickable-node fallback (`Scene3dFallback`) whenever WebGL is unavailable (e.g., headless `jsdom` or restricted browsers).
+
+### Consequences
+- Zero React 19 peer-dependency conflicts; zero changes to `server/` or `shared/` dependencies; `App.tsx` stays untouched (`100` LOC).
+- Users generate 3D scenes only when clicking **`3D View`** or the **`3D`** tab—protecting Gemini Free-Tier quotas on normal chat turns.
+- All `306/306` handwritten source, test, CSS, HTML & config files remain strictly `≤100` physical LOC with zero runtime circular imports.
