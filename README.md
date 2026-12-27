@@ -106,3 +106,9 @@ Open **`http://localhost:5173`** in a modern Chromium, Edge, or Firefox browser.
 |  17 | [`docs/ISO_25010_EVALUATION.md`](docs/ISO_25010_EVALUATION.md)         | ISO/IEC 25010 quality evaluation matrix backed by empirical QA & security evidence.                              |
 |  18 | [`docs/PROMPT_LOG.md`](docs/PROMPT_LOG.md)                             | Continuous secret-free prompt engineering & gate sign-off ledger.                                                |
 |  19 | [`docs/LOC_LEDGER.md`](docs/LOC_LEDGER.md)                             | Certified physical LOC ledger (`306/306` handwritten files `≤100` LOC, `0` violations).                          |
+
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Railway-8b5cf6?style=for-the-badge)](https://gemini-cloneclient-production.up.railway.app)
+
+> **Live App:** [https://gemini-cloneclient-production.up.railway.app](https://gemini-cloneclient-production.up.railway.app)
+> *(Note: hosted on Railway Free Plan — may take ~5–10 seconds to wake after idle time.)*
