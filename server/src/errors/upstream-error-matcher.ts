@@ -68,7 +68,7 @@ export function matchUpstreamError(err: unknown): UpstreamMatch | null {
   if (status === 429 || /RESOURCE_EXHAUSTED|RATE_LIMIT/.test(text)) {
     return hit(429, 'RATE_LIMITED', 'Gemini API rate limit exceeded. Please retry shortly.', true);
   }
-  if (status === 502 || status === 503 || codeText === 'UNAVAILABLE') {
+  if (status === 502 || status === 503 || /UNAVAILABLE|503 SERVICE UNAVAILABLE/.test(text)) {
     return hit(502, 'UPSTREAM_ERROR', 'Upstream AI service is temporarily unavailable.', true);
   }
   return null;

@@ -35,3 +35,43 @@ export function normalizeVec3(
     clampNum(Number(v[2]), min, max),
   ];
 }
+
+export function ensureReferencedToggles(
+  nodes: readonly unknown[],
+  flows: readonly unknown[],
+  toggles: readonly unknown[],
+  maxToggles = 16,
+): unknown[] {
+  const result = [...toggles];
+  const existing = new Set<string>();
+  for (const t of result) {
+    if (isObj(t) && typeof t.id === 'string') existing.add(t.id);
+  }
+  for (const f of flows) {
+    if (result.length >= maxToggles || !isObj(f) || typeof f.toggleId !== 'string') continue;
+    if (!existing.has(f.toggleId)) {
+      existing.add(f.toggleId);
+      result.push({
+        id: f.toggleId,
+        label: clampStr(f.label, 60, f.toggleId),
+        kind: 'flow',
+        color: normalizeHex(f.particleColor, '#ef4444'),
+        defaultOn: true,
+      });
+    }
+  }
+  for (const n of nodes) {
+    if (result.length >= maxToggles || !isObj(n) || typeof n.layerId !== 'string') continue;
+    if (!existing.has(n.layerId)) {
+      existing.add(n.layerId);
+      result.push({
+        id: n.layerId,
+        label: clampStr(n.category, 60, n.layerId),
+        kind: 'layer',
+        color: normalizeHex(n.color, '#6366f1'),
+        defaultOn: true,
+      });
+    }
+  }
+  return result;
+}

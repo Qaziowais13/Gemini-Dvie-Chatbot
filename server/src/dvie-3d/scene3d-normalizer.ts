@@ -3,6 +3,7 @@ import {
   HEX_RE,
   clampNum,
   clampStr,
+  ensureReferencedToggles,
   isObj,
   normalizeHex,
   normalizeVec3,
@@ -23,12 +24,12 @@ function normNode(n: unknown, idx: number): unknown {
     label: clampStr(n.label, 80, `Component ${idx + 1}`),
     category: clampStr(n.category, 40, 'component'),
     primitive,
-    position: normalizeVec3(n.position, -8, 8, [idx * 1.2 - 2, 0, 0]),
-    scale: normalizeVec3(n.scale, 0.15, 4, [1, 1, 1]),
+    position: normalizeVec3(n.position, -20, 20, [idx * 1.2 - 2, 0, 0]),
+    scale: normalizeVec3(n.scale, 0.1, 8, [1, 1, 1]),
     ...(Array.isArray(n.rotation) && n.rotation.length >= 3
       ? { rotation: normalizeVec3(n.rotation, -6.3, 6.3, [0, 0, 0]) }
       : {}),
-    color: normalizeHex(n.color, '#60a5fa'),
+    color: normalizeHex(n.color, '#6366f1'),
     ...(opacity !== undefined ? { opacity } : {}),
     layerId: clampStr(n.layerId, 48, 'layer_main'),
     summary: clampStr(n.summary, 240, 'Interactive 3D scene element.'),
@@ -42,9 +43,9 @@ function normFlow(f: unknown, idx: number): unknown {
   const points = rawPts
     .filter((pt) => Array.isArray(pt) && pt.length >= 3)
     .slice(0, 12)
-    .map((pt) => normalizeVec3(pt, -8, 8, [0, 0, 0]));
+    .map((pt) => normalizeVec3(pt, -20, 20, [0, 0, 0]));
   const count =
-    typeof f.particleCount === 'number' ? Math.round(clampNum(f.particleCount, 2, 16)) : undefined;
+    typeof f.particleCount === 'number' ? Math.round(clampNum(f.particleCount, 2, 60)) : undefined;
   const tubeColor =
     typeof f.tubeColor === 'string' && HEX_RE.test(f.tubeColor.trim())
       ? f.tubeColor.trim().toLowerCase()
@@ -75,14 +76,12 @@ function normToggle(t: unknown, idx: number): unknown {
 
 export function normalizeRawScene3dPlan(raw: unknown): unknown {
   if (!isObj(raw)) return raw;
-  const nodes = Array.isArray(raw.nodes) ? raw.nodes.slice(0, 24).map(normNode) : raw.nodes;
-  const flows = Array.isArray(raw.flows)
-    ? raw.flows
-        .slice(0, 12)
-        .map(normFlow)
-        .filter((f) => isObj(f) && Array.isArray(f.points) && f.points.length >= 2)
-    : [];
-  const toggles = Array.isArray(raw.toggles) ? raw.toggles.slice(0, 10).map(normToggle) : [];
+  const nodes = Array.isArray(raw.nodes) ? raw.nodes.map(normNode) : raw.nodes;
+  const flows = Array.isArray(raw.flows) ? raw.flows.map(normFlow) : [];
+  const baseToggles = Array.isArray(raw.toggles) ? raw.toggles.slice(0, 16).map(normToggle) : [];
+  const toggles = Array.isArray(nodes)
+    ? ensureReferencedToggles(nodes, flows, baseToggles, 16)
+    : baseToggles;
   return {
     title: clampStr(raw.title, 120, 'Interactive 3D Scene'),
     domain: clampStr(raw.domain, 60, 'General'),

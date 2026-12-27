@@ -13,9 +13,9 @@ const nodeSchema = z.object({
   primitive: z.enum(PRIMITIVE_KINDS),
   position: finiteVec3,
   scale: z.tuple([
-    z.number().min(0.1).max(5),
-    z.number().min(0.1).max(5),
-    z.number().min(0.1).max(5),
+    z.number().min(0.1).max(8),
+    z.number().min(0.1).max(8),
+    z.number().min(0.1).max(8),
   ]),
   rotation: finiteVec3.optional(),
   color: hexColor,
@@ -32,7 +32,7 @@ const flowSchema = z.object({
   particleColor: hexColor,
   tubeColor: hexColor.optional(),
   speed: z.number().min(0.1).max(4),
-  particleCount: z.number().int().min(2).max(16).optional(),
+  particleCount: z.number().int().min(2).max(60).optional(),
   bidirectional: z.boolean().optional(),
   toggleId: z.string().min(1).max(48),
 });
@@ -50,9 +50,9 @@ const scene3dPlanSchema = z.object({
   domain: z.string().min(1).max(60),
   summary: z.string().min(1).max(320),
   cameraPosition: finiteVec3.optional(),
-  nodes: z.array(nodeSchema).min(1).max(24),
-  flows: z.array(flowSchema).max(12),
-  toggles: z.array(toggleSchema).max(10),
+  nodes: z.array(nodeSchema).min(1).max(28),
+  flows: z.array(flowSchema).max(16),
+  toggles: z.array(toggleSchema).max(16),
 });
 
 function assertUniqueIds(items: readonly { readonly id: string }[], label: string): void {

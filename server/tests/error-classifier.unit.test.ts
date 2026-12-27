@@ -64,6 +64,12 @@ describe('error classifier', () => {
     const upstream503 = classifyError({ status: 503, message: 'Service Unavailable' });
     expect(upstream503.httpStatus).toBe(502);
     expect(upstream503.payload.error).toMatchObject({ code: 'UPSTREAM_ERROR', retryable: true });
+
+    const sdk503 = classifyError(
+      new Error('got status: 503 Service Unavailable. {"status":"UNAVAILABLE"}'),
+    );
+    expect(sdk503.httpStatus).toBe(502);
+    expect(sdk503.payload.error).toMatchObject({ code: 'UPSTREAM_ERROR', retryable: true });
   });
 
   it('sanitizes unknown errors to 500 INTERNAL_ERROR with zero leaks', () => {
