@@ -25,16 +25,26 @@ function resolveManualChunk(id: string): string | undefined {
   return undefined;
 }
 
+// The browser calls /api on the client's own origin; this forwards it to the API server.
+const apiProxy = {
+  '/api': {
+    target: process.env.API_URL ?? 'http://localhost:8000',
+    changeOrigin: true,
+  },
+};
+
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8000',
-        changeOrigin: true,
-      },
-    },
+    proxy: apiProxy,
+  },
+  // Serves the production build (`npm run start`), e.g. on Railway.
+  preview: {
+    host: '0.0.0.0',
+    port: Number(process.env.PORT ?? 4173),
+    allowedHosts: [process.env.RAILWAY_PUBLIC_DOMAIN ?? ''].filter(Boolean),
+    proxy: apiProxy,
   },
   build: {
     chunkSizeWarningLimit: 650,
