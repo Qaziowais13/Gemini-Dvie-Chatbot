@@ -10,7 +10,7 @@ export const DVIE_MODE_STORAGE_KEY = 'gemini-clone-dvie-mode';
 export const SELF_ARCH_KEY = '__self_architecture__';
 
 export type DvieMobileTab = 'chat' | 'visual';
-export type DviePanelTab = 'graph' | 'hierarchy' | 'assets';
+export type DviePanelTab = 'graph' | 'hierarchy' | 'assets' | '3d';
 
 const BUILDING_STAGES: ReadonlySet<VisualStatusStage> = new Set([
   'analyzing',

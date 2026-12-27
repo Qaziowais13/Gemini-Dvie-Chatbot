@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react';
+import { useScene3dState } from '../dvie-3d/hooks/use-scene3d-state';
 import { deriveAssistantState } from '../dvie/hooks/dvie-state-helpers';
 import { useDvieState } from '../dvie/hooks/use-dvie-state';
+import {
+  deriveActiveError,
+  findLatestModelMessageId,
+  hasModelStreamDelta,
+} from './app-state-helpers';
 import { useChatStream } from './use-chat-stream';
 import { useConversations } from './use-conversations';
 import { useModels } from './use-models';
@@ -11,19 +17,20 @@ export function useAppState() {
   const { theme, toggleTheme } = useTheme();
   const conv = useConversations();
   const files = usePendingFiles();
-  const dvie = useDvieState(conv.activeId);
+  const dvieBase = useDvieState(conv.activeId);
   const activeConv = conv.conversations.find((c) => c.id === conv.activeId) ?? null;
-  const models = useModels({
-    activeConversation: activeConv,
-    onPersistModel: conv.updateModel,
+  const models = useModels({ activeConversation: activeConv, onPersistModel: conv.updateModel });
+  const scene3d = useScene3dState({
+    activeConversationId: conv.activeId,
+    selectedModelId: models.selectedModelId,
   });
   const dvieCallbacks = useMemo(
     () => ({
-      mode: dvie.dvieMode,
-      onVisualStatus: dvie.handleVisualStatus,
-      onVisualPlan: dvie.handleVisualPlan,
+      mode: dvieBase.dvieMode,
+      onVisualStatus: dvieBase.handleVisualStatus,
+      onVisualPlan: dvieBase.handleVisualPlan,
     }),
-    [dvie.dvieMode, dvie.handleVisualPlan, dvie.handleVisualStatus],
+    [dvieBase.dvieMode, dvieBase.handleVisualPlan, dvieBase.handleVisualStatus],
   );
   const chat = useChatStream({
     activeId: conv.activeId,
@@ -34,31 +41,25 @@ export function useAppState() {
   });
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const activeError =
-    chat.error ??
-    (files.fileError
-      ? { message: files.fileError, retryable: false }
-      : conv.error
-        ? { message: conv.error, retryable: false }
-        : null);
-
-  const lastMsg = chat.messages[chat.messages.length - 1];
-  const hasReceivedDelta =
-    chat.isStreaming &&
-    lastMsg?.role === 'model' &&
-    (lastMsg.content.length > 0 || Boolean(lastMsg.thinking));
+  const activeError = deriveActiveError(chat.error, files.fileError, conv.error);
+  const latestAssistantMessageId = findLatestModelMessageId(chat.messages);
   const assistantState = deriveAssistantState({
     isStreaming: chat.isStreaming,
     hasError: Boolean(activeError),
-    hasReceivedDelta,
-    visualStage: dvie.visualStage,
+    hasReceivedDelta: hasModelStreamDelta(chat.messages, chat.isStreaming),
+    visualStage: dvieBase.visualStage,
     hasMessages: chat.messages.length > 0,
   });
+
+  const dvie = { ...dvieBase, scene3d, latestAssistantMessageId };
 
   const selectThread = (id: string | null) => {
     conv.setActiveId(id);
     files.clearFiles();
-    if (id === null) dvie.clearForNewChat();
+    if (id === null) {
+      dvieBase.clearForNewChat();
+      scene3d.clearForNewChat();
+    }
     setSidebarOpen(false);
   };
 

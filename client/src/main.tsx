@@ -30,6 +30,8 @@ import './dvie/styles/dvie-theme.css';
 import './dvie/styles/dvie-ambient.css';
 import './dvie/styles/dvie-ambient-fx.css';
 import './dvie/styles/dvie-customize.css';
+import './dvie-3d/styles/dvie-3d.css';
+import './dvie-3d/styles/dvie-3d-controls.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {

@@ -2,10 +2,10 @@
 
 **Policy (`ADR-006` / `3.1`):** Every tracked repository file is recorded with its exact verified physical line count (`[System.IO.File]::ReadAllLines()`). All `handwritten source`, `test source`, and `config` files MUST stay strictly `≤ 100` physical lines (ESLint `max-lines: 100` with `skipBlankLines: false, skipComments: false` enforced across `.ts`/`.tsx`). `package-lock.json` is tracked under prior Gate `3.4` / Gate `5.2` / `3D-02` approval as a generated lockfile exception.
 
-**Last Verified:** 2026-12-27 (PROMPT-033 — Slice 3D-01 Shared 3D Contracts & Backend 3D APIs)  
+**Last Verified:** 2026-12-27 (PROMPT-034 — Slice 3D-02 Vanilla Three.js WebGL Renderer, Runtime Flows, Dynamic Toggles & 3D View)  
 **Handwritten Source / Test / Config Violations (`> 100` LOC):** `0`
 
-## Tracked File Audit (`298` Tracked Files)
+## Tracked File Audit (`326` Tracked Files)
 
 | File Path | Category | Physical LOC | Applicable Policy | Compliance Status |
 |---|---|---:|---|---|
@@ -16,7 +16,7 @@
 | `.prettierrc` | `config` | 8 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `README.md` | `documentation` | 107 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `client/index.html` | `handwritten source` | 12 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `client/package.json` | `config` | 32 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/package.json` | `config` | 34 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/App.tsx` | `handwritten source` | 100 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/components/chat/CodeBlock.tsx` | `handwritten source` | 54 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/components/chat/EmptyWelcome.tsx` | `handwritten source` | 53 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -37,13 +37,34 @@
 | `client/src/components/layout/TopBar.tsx` | `handwritten source` | 52 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/components/sidebar/ConversationItem.tsx` | `handwritten source` | 88 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/components/sidebar/Sidebar.tsx` | `handwritten source` | 83 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/components/Scene3dCanvas.tsx` | `handwritten source` | 100 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/components/Scene3dFallback.tsx` | `handwritten source` | 32 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/components/Scene3dNodeCard.tsx` | `handwritten source` | 35 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/components/Scene3dRuntimeActions.tsx` | `handwritten source` | 97 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/components/Scene3dStatusView.tsx` | `handwritten source` | 63 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/components/Scene3dToggleBar.tsx` | `handwritten source` | 45 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/components/Scene3dWorkspace.tsx` | `handwritten source` | 80 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/hooks/scene3d-state-types.ts` | `handwritten source` | 43 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/hooks/use-scene3d-controls.ts` | `handwritten source` | 31 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/hooks/use-scene3d-loader.ts` | `handwritten source` | 56 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/hooks/use-scene3d-state.ts` | `handwritten source` | 92 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/services/scene3d-api.ts` | `handwritten source` | 28 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/styles/dvie-3d-controls.css` | `handwritten source` | 97 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/styles/dvie-3d.css` | `handwritten source` | 93 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/utils/scene3d-flows.ts` | `handwritten source` | 77 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/utils/scene3d-geometry.ts` | `handwritten source` | 71 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/utils/scene3d-labels.ts` | `handwritten source` | 45 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/utils/scene3d-raycast.ts` | `handwritten source` | 27 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/utils/scene3d-scene-builder.ts` | `handwritten source` | 95 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/utils/scene3d-setup.ts` | `handwritten source` | 53 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie-3d/utils/scene3d-visibility.ts` | `handwritten source` | 42 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/AmbientBackground.tsx` | `handwritten source` | 41 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/AssetCardsStrip.tsx` | `handwritten source` | 47 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/AssistantStatusPill.tsx` | `handwritten source` | 48 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/CustomizeAppearanceControls.tsx` | `handwritten source` | 70 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/CustomizeControls.tsx` | `handwritten source` | 97 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/CustomizeInterfaceModal.tsx` | `handwritten source` | 82 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `client/src/dvie/components/DvieAppWorkspace.tsx` | `handwritten source` | 44 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie/components/DvieAppWorkspace.tsx` | `handwritten source` | 58 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/DvieTopBarActions.tsx` | `handwritten source` | 77 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/DvieWorkspaceHost.tsx` | `handwritten source` | 82 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/GraphEdgeLayer.tsx` | `handwritten source` | 58 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -55,9 +76,11 @@
 | `client/src/dvie/components/HierarchyLevelGroup.tsx` | `handwritten source` | 68 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/InteractiveGraphCanvas.tsx` | `handwritten source` | 95 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/components/NodeInspectorCard.tsx` | `handwritten source` | 100 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `client/src/dvie/components/VisualPanelBody.tsx` | `handwritten source` | 87 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `client/src/dvie/components/VisualPanelHeader.tsx` | `handwritten source` | 81 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `client/src/dvie/components/VisualWorkspacePanel.tsx` | `handwritten source` | 85 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie/components/VisualPanelBanners.tsx` | `handwritten source` | 56 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie/components/VisualPanelBody.tsx` | `handwritten source` | 69 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie/components/VisualPanelHeader.tsx` | `handwritten source` | 97 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie/components/VisualPanelTabs.tsx` | `handwritten source` | 34 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/dvie/components/VisualWorkspacePanel.tsx` | `handwritten source` | 93 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/hooks/dvie-state-helpers.ts` | `handwritten source` | 78 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/hooks/use-dvie-loader.ts` | `handwritten source` | 86 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/hooks/use-dvie-state.ts` | `handwritten source` | 91 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -79,19 +102,20 @@
 | `client/src/dvie/utils/interface-prefs-store.ts` | `handwritten source` | 43 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/utils/interface-prefs.ts` | `handwritten source` | 83 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/dvie/utils/visual-graph-validator.ts` | `handwritten source` | 61 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/hooks/app-state-helpers.ts` | `handwritten source` | 36 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/hooks/chat-stream-handlers.ts` | `handwritten source` | 84 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/hooks/chat-stream-helpers.ts` | `handwritten source` | 85 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/hooks/conversation-helpers.ts` | `handwritten source` | 27 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/hooks/stream-actions.ts` | `handwritten source` | 94 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/hooks/stream-runner.ts` | `handwritten source` | 77 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `client/src/hooks/use-app-state.ts` | `handwritten source` | 94 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/hooks/use-app-state.ts` | `handwritten source` | 95 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/hooks/use-chat-stream.ts` | `handwritten source` | 95 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/hooks/use-conversations.ts` | `handwritten source` | 95 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/hooks/use-models.ts` | `handwritten source` | 66 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/hooks/use-pending-files.ts` | `handwritten source` | 64 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/hooks/use-theme.ts` | `handwritten source` | 36 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/hooks/use-thread-loader.ts` | `handwritten source` | 34 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `client/src/main.tsx` | `handwritten source` | 43 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/main.tsx` | `handwritten source` | 45 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/services/conversation-api.ts` | `handwritten source` | 45 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/services/http-client.ts` | `handwritten source` | 62 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/services/models-api.ts` | `handwritten source` | 6 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -109,7 +133,7 @@
 | `client/src/styles/dvie-graph.css` | `handwritten source` | 79 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/styles/dvie-hierarchy.css` | `handwritten source` | 85 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/styles/dvie-inspector.css` | `handwritten source` | 53 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `client/src/styles/global.css` | `handwritten source` | 52 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/src/styles/global.css` | `handwritten source` | 75 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/styles/layout.css` | `handwritten source` | 52 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/styles/markdown.css` | `handwritten source` | 51 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/src/styles/messages.css` | `handwritten source` | 96 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -137,6 +161,7 @@
 | `client/tests/error-recovery.test.tsx` | `test source` | 97 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/file-guards.test.ts` | `test source` | 44 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/helpers/dvie-test-fixtures.ts` | `test source` | 58 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/tests/helpers/scene3d-test-fixtures.ts` | `test source` | 91 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/hierarchy-explorer.test.tsx` | `test source` | 80 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/interactive-graph.test.tsx` | `test source` | 90 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/interface-prefs.unit.test.ts` | `test source` | 77 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -144,21 +169,24 @@
 | `client/tests/markdown-sanitizer.test.tsx` | `test source` | 49 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/model-selector.test.tsx` | `test source` | 40 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/scaffold.test.tsx` | `test source` | 35 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/tests/scene3d-visibility.unit.test.ts` | `test source` | 35 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/tests/scene3d-workspace.test.tsx` | `test source` | 54 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/sidebar-crud.test.tsx` | `test source` | 86 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/sse-client.unit.test.ts` | `test source` | 82 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/thinking-accordion.test.tsx` | `test source` | 63 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tests/visual-graph-validator.unit.test.ts` | `test source` | 54 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/tests/visual-panel-3d-button.test.tsx` | `test source` | 46 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/tsconfig.json` | `config` | 11 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `client/vite.config.ts` | `config` | 45 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
+| `client/vite.config.ts` | `config` | 47 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `client/vitest.config.ts` | `config` | 10 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `docs/ADRS.md` | `documentation` | 144 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/API_CONTRACTS.md` | `documentation` | 92 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/ARCHITECTURE.md` | `documentation` | 169 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/FEATURE_CATALOGUE.md` | `documentation` | 93 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/ISO_25010_EVALUATION.md` | `documentation` | 27 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/LOC_LEDGER.md` | `documentation` | 318 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/LOC_LEDGER.md` | `documentation` | 346 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/MODULAR_BLUEPRINT.md` | `documentation` | 105 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
-| `docs/PROMPT_LOG.md` | `documentation` | 224 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
+| `docs/PROMPT_LOG.md` | `documentation` | 228 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/QA_REPORT.md` | `documentation` | 149 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/RTM.md` | `documentation` | 50 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/SECURITY_AND_CONVENTIONS.md` | `documentation` | 50 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
@@ -171,7 +199,7 @@
 | `docs/USER_MANUAL.md` | `documentation` | 73 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `docs/VERTICAL_SLICE_PLAN.md` | `documentation` | 48 | Tracked (Docs Exempt) | `TRACKED (Docs)` |
 | `eslint.config.mjs` | `config` | 53 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
-| `package-lock.json` | `generated lockfile` | 8267 | USER-APPROVED GENERATED EXCEPTION (Gate 3.4 / Gate 5.2) | `APPROVED EXCEPTION` |
+| `package-lock.json` | `generated lockfile` | 8332 | USER-APPROVED GENERATED EXCEPTION (Gate 3.4 / Gate 5.2) | `APPROVED EXCEPTION` |
 | `package.json` | `config` | 31 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/package.json` | `config` | 35 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
 | `server/src/ai/ai-provider.ts` | `handwritten source` | 49 | ≤ 100 LOC Hard Cap | `PASS (≤100)` |
@@ -310,9 +338,9 @@
 
 ## Summary Totals
 
-- **Total Tracked Files:** `298` (`183` handwritten source, `74` test source, `20` config, `1` generated lockfile, `20` documentation)
-- **Handwritten Source / Test / Config Physical LOC:** `17301` (`11944` source + `4972` test + `385` config; `277` files checked; max `100` LOC in `App.tsx`, `NodeInspectorCard.tsx`, `file-validator.ts`, `self-arch-builder.ts`, `visual-decision-engine.ts`; `0` violations)
-- **Documentation Physical LOC:** `2264` (`README.md` + `19` files in `docs/`)
-- **Generated Lockfile Physical LOC:** `8267` (`package-lock.json` — `USER-APPROVED GENERATED EXCEPTION`)
-- **Grand Total Physical LOC (All `298` Tracked Files):** `27832`
+- **Total Tracked Files:** `326` (`207` handwritten source, `78` test source, `20` config, `1` generated lockfile, `20` documentation)
+- **Handwritten Source / Test / Config Physical LOC:** `19005` (`13418` source + `5198` test + `389` config; `305` files checked; max `100` LOC in `App.tsx`, `NodeInspectorCard.tsx`, `Scene3dCanvas.tsx`, `file-validator.ts`, `self-arch-builder.ts`, `visual-decision-engine.ts`; `0` violations)
+- **Documentation Physical LOC:** `2296` (`README.md` + `19` files in `docs/`)
+- **Generated Lockfile Physical LOC:** `8332` (`package-lock.json` — `USER-APPROVED GENERATED EXCEPTION`)
+- **Grand Total Physical LOC (All `326` Tracked Files):** `29633`
 - **Secret-Scan Status:** `PASS` (`0` real keys/tokens in source, docs, or `client/dist/`; `.env` absent; `.env.example` placeholder `<GEMINI_API_KEY>` only)

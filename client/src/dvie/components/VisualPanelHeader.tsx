@@ -1,5 +1,5 @@
 import type { DvieMode } from '@gemini-clone/shared';
-import { Layers, Maximize2, Minimize2, Network, X } from 'lucide-react';
+import { Box, Layers, Maximize2, Minimize2, Network, X } from 'lucide-react';
 
 const MODES: readonly { readonly id: DvieMode; readonly label: string }[] = [
   { id: 'auto', label: 'Auto' },
@@ -10,8 +10,10 @@ const MODES: readonly { readonly id: DvieMode; readonly label: string }[] = [
 export interface VisualPanelHeaderProps {
   readonly dvieMode: DvieMode;
   readonly isFullscreen: boolean;
+  readonly is3dActive?: boolean;
   readonly onChangeMode: (mode: DvieMode) => void;
   readonly onLoadSelfArch: () => void;
+  readonly onOpen3dView?: () => void;
   readonly onToggleFullscreen: () => void;
   readonly onClose: () => void;
 }
@@ -19,8 +21,10 @@ export interface VisualPanelHeaderProps {
 export function VisualPanelHeader({
   dvieMode,
   isFullscreen,
+  is3dActive = false,
   onChangeMode,
   onLoadSelfArch,
+  onOpen3dView,
   onToggleFullscreen,
   onClose,
 }: VisualPanelHeaderProps) {
@@ -53,6 +57,18 @@ export function VisualPanelHeader({
           <Layers size={13} aria-hidden="true" />
           <span>App Architecture</span>
         </button>
+        {onOpen3dView ? (
+          <button
+            type="button"
+            className={`dvie-arch-btn${is3dActive ? ' dvie-3d-btn' : ''}`}
+            aria-pressed={is3dActive}
+            onClick={onOpen3dView}
+            title="Open interactive 3D runtime view"
+          >
+            <Box size={13} aria-hidden="true" />
+            <span>3D View</span>
+          </button>
+        ) : null}
         <button
           type="button"
           className="dvie-icon-btn"

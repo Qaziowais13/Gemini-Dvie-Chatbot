@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 
 function resolveManualChunk(id: string): string | undefined {
   if (!id.includes('node_modules')) return undefined;
+  if (id.includes('/three/') || id.includes('\\three\\')) return 'vendor-three';
   if (id.includes('highlight.js')) return 'vendor-highlight';
   if (id.includes('lucide-react')) return 'vendor-icons';
   if (
@@ -36,6 +37,7 @@ export default defineConfig({
     },
   },
   build: {
+    chunkSizeWarningLimit: 650,
     rollupOptions: {
       output: {
         manualChunks: resolveManualChunk,

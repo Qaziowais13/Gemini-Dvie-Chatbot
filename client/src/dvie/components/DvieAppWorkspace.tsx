@@ -1,16 +1,28 @@
 import type { ReactNode } from 'react';
+import type { Scene3dState } from '../../dvie-3d/hooks/scene3d-state-types';
+import { SELF_ARCH_KEY } from '../hooks/dvie-state-helpers';
 import type { DvieState } from '../hooks/use-dvie-state';
 import { AmbientBackground } from './AmbientBackground';
 import { DvieWorkspaceHost } from './DvieWorkspaceHost';
 import { VisualWorkspacePanel } from './VisualWorkspacePanel';
 
+export type DvieWorkspaceState = DvieState & {
+  readonly scene3d?: Scene3dState;
+  readonly latestAssistantMessageId?: string | null;
+};
+
 export interface DvieAppWorkspaceProps {
-  readonly dvie: DvieState;
+  readonly dvie: DvieWorkspaceState;
   readonly chatMain: ReactNode;
   readonly composer: ReactNode;
 }
 
 export function DvieAppWorkspace({ dvie, chatMain, composer }: DvieAppWorkspaceProps) {
+  const target3dMessageId =
+    dvie.activeMessageId && dvie.activeMessageId !== SELF_ARCH_KEY
+      ? dvie.activeMessageId
+      : (dvie.latestAssistantMessageId ?? null);
+
   return (
     <DvieWorkspaceHost
       panelOpen={dvie.panelOpen}
@@ -29,6 +41,8 @@ export function DvieAppWorkspace({ dvie, chatMain, composer }: DvieAppWorkspaceP
           visualStageLabel={dvie.visualStageLabel}
           dvieMode={dvie.dvieMode}
           isFullscreen={dvie.isFullscreen}
+          scene3d={dvie.scene3d}
+          target3dMessageId={target3dMessageId}
           onChangeMode={dvie.setDvieMode}
           onLoadSelfArch={() => void dvie.loadSelfArchitecture()}
           onSelectNode={dvie.setSelectedNodeId}

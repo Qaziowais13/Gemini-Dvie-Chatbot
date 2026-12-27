@@ -1,9 +1,11 @@
 import type { VisualPlan, VisualStatusStage } from '@gemini-clone/shared';
-import { AlertCircle, Compass, Loader2 } from 'lucide-react';
-import { isVisualBuildingStage, type DviePanelTab } from '../hooks/dvie-state-helpers';
+import { Scene3dWorkspace } from '../../dvie-3d/components/Scene3dWorkspace';
+import type { Scene3dState } from '../../dvie-3d/hooks/scene3d-state-types';
+import type { DviePanelTab } from '../hooks/dvie-state-helpers';
 import { AssetCardsStrip } from './AssetCardsStrip';
 import { HierarchyExplorer } from './HierarchyExplorer';
 import { InteractiveGraphCanvas } from './InteractiveGraphCanvas';
+import { VisualPanelBanners } from './VisualPanelBanners';
 
 export interface VisualPanelBodyProps {
   readonly activeTab: DviePanelTab;
@@ -11,6 +13,8 @@ export interface VisualPanelBodyProps {
   readonly selectedNodeId: string | null;
   readonly visualStage: VisualStatusStage;
   readonly visualStageLabel: string;
+  readonly scene3d?: Scene3dState;
+  readonly target3dMessageId?: string | null;
   readonly onSelectNode: (nodeId: string | null) => void;
   readonly onSelectAssetNode: (nodeId: string) => void;
 }
@@ -21,67 +25,45 @@ export function VisualPanelBody({
   selectedNodeId,
   visualStage,
   visualStageLabel,
+  scene3d,
+  target3dMessageId = null,
   onSelectNode,
   onSelectAssetNode,
 }: VisualPanelBodyProps) {
-  const isBuilding = isVisualBuildingStage(visualStage);
-
   return (
     <div className="dvie-panel-body">
-      {isBuilding ? (
-        <div className="dvie-stage-banner" role="status" aria-live="polite">
-          <Loader2 size={14} className="dvie-spin" aria-hidden="true" />
-          <span>{visualStageLabel || 'Building visual diagram...'}</span>
-        </div>
-      ) : null}
-      {visualStage === 'unavailable' ? (
-        <div className="dvie-unavailable-banner" role="status">
-          <AlertCircle size={14} aria-hidden="true" />
-          <span>
-            {visualStageLabel ||
-              'Visual unavailable for the latest reply — text answer is complete.'}
-          </span>
-        </div>
-      ) : null}
-      {visualStage === 'skipped' && activeVisual ? (
-        <div className="dvie-unavailable-banner" role="status">
-          <AlertCircle size={14} aria-hidden="true" />
-          <span>
-            Latest reply is text-only — switch to Explore or ask for a diagram to generate a new
-            visual.
-          </span>
-        </div>
-      ) : null}
-      {!activeVisual && !isBuilding ? (
-        <div className="dvie-empty-state">
-          <Compass size={26} className="dvie-empty-state__icon" aria-hidden="true" />
-          <p className="dvie-empty-state__title">No active visualization yet</p>
-          <p className="dvie-empty-state__hint">
-            Ask about an architecture, workflow, or pipeline, or click App Architecture above.
-          </p>
-        </div>
-      ) : null}
-      {activeVisual && activeTab === 'graph' ? (
-        <InteractiveGraphCanvas
-          plan={activeVisual}
-          selectedNodeId={selectedNodeId}
-          onSelectNode={onSelectNode}
-        />
-      ) : null}
-      {activeVisual && activeTab === 'hierarchy' ? (
-        <HierarchyExplorer
-          plan={activeVisual}
-          selectedNodeId={selectedNodeId}
-          onSelectNode={(id) => onSelectNode(id)}
-        />
-      ) : null}
-      {activeVisual && activeTab === 'assets' ? (
-        <AssetCardsStrip
-          assets={activeVisual.assets}
-          selectedNodeId={selectedNodeId}
-          onSelectNode={onSelectAssetNode}
-        />
-      ) : null}
+      {activeTab === '3d' && scene3d ? (
+        <Scene3dWorkspace scene3d={scene3d} targetMessageId={target3dMessageId} />
+      ) : (
+        <>
+          <VisualPanelBanners
+            activeVisual={activeVisual}
+            visualStage={visualStage}
+            visualStageLabel={visualStageLabel}
+          />
+          {activeVisual && activeTab === 'graph' ? (
+            <InteractiveGraphCanvas
+              plan={activeVisual}
+              selectedNodeId={selectedNodeId}
+              onSelectNode={onSelectNode}
+            />
+          ) : null}
+          {activeVisual && activeTab === 'hierarchy' ? (
+            <HierarchyExplorer
+              plan={activeVisual}
+              selectedNodeId={selectedNodeId}
+              onSelectNode={(id) => onSelectNode(id)}
+            />
+          ) : null}
+          {activeVisual && activeTab === 'assets' ? (
+            <AssetCardsStrip
+              assets={activeVisual.assets}
+              selectedNodeId={selectedNodeId}
+              onSelectNode={onSelectAssetNode}
+            />
+          ) : null}
+        </>
+      )}
     </div>
   );
 }
